@@ -21,6 +21,6 @@
 
 - [EDRDG 许可与更新条件](https://www.edrdg.org/edrdg/licence.html)
 - [JMdict 项目](https://www.edrdg.org/wiki/JMdict-EDICT_Dictionary_Project.html)
-- [JMnedict 项目](https://www.edrdg.org/wiki/ENAMDICT_JMnedict.html)
+- [JMnedict 项目](https://www.edrdg.org/enamdict/enamdict_doc.html)
 - [官方文件目录](https://www.edrdg.org/pub/Nihongo/)
 - [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)
