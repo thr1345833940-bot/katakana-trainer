@@ -377,6 +377,7 @@ export function Training({ seed, resumed, pools, knowledge, persistenceError,
           const feedbackStyle = feedback.current ? choice === visibleCard?.correct ? ' correct'
             : choice === feedback.current.choice ? ' incorrect' : '' : '';
           return <button type="button" key={index} lang="ja" className={'answer' + feedbackStyle}
+            style={{ '--answer-length': [...choice].length } as CSSProperties}
             disabled={!playing || !!feedback.current} onClick={(event) => answer(choice, inputFor(event))}>
             <kbd aria-hidden="true">{index + 1}</kbd><span>{choice}</span>
             {feedbackStyle === ' correct' && <Check size={16} aria-hidden="true" />}

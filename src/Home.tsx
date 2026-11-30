@@ -10,6 +10,7 @@ interface Props {
   config: Config;
   resume: RunState | null;
   onQuick: () => void;
+  onCombined: () => void;
   onSetup: (mode: Mode) => void;
 }
 
@@ -22,7 +23,7 @@ const samples: Record<Mode, [string, string]> = {
   mixed: ['カタカナ', 'シミュレーション'],
 };
 
-export function Home({ last, config, resume, onQuick, onSetup }: Props) {
+export function Home({ last, config, resume, onQuick, onCombined, onSetup }: Props) {
   const selected = resume ? phaseFor(resume).mode : last;
   const example = resume && currentCard(resume)?.cue;
   const language = samples[selected];
@@ -50,7 +51,7 @@ export function Home({ last, config, resume, onQuick, onSetup }: Props) {
 
     <section className="mode-section">
       <div className="section-heading"><h2>训练模式</h2>
-        <button type="button" className="text-button" onClick={() => onSetup('mixed')}>综合训练 <ArrowRight size={16} /></button></div>
+        <button type="button" className="text-button" onClick={onCombined}>开始综合训练 <ArrowRight size={16} /></button></div>
       <div className="mode-grid">
         {MODES.map((mode) => <button type="button" key={mode} className={'mode-card mode-' + mode}
           onClick={() => onSetup(mode)}>

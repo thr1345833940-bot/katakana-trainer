@@ -248,7 +248,7 @@ function App({ lexicon, storage, snapshot, offlineReady, install, onInstall }:
     onTheme={() => setPrefs({ ...prefs.current, theme: dark ? 'light' : 'dark' })}>
     {(persistenceError || routeError) && <Message error>{routeError || persistenceError}</Message>}
     {scene.screen === 'home' && <Home last={preferences.lastMode} config={configFor(preferences.lastMode)}
-      resume={checkpoint.current} onQuick={quick} onSetup={setup} />}
+      resume={checkpoint.current} onQuick={quick} onCombined={() => void start('mixed', configFor('mixed'))} onSetup={setup} />}
     {scene.screen === 'setup' && <Setup key={scene.mode} mode={scene.mode} lexicon={lexicon}
       libraries={libraries} tempWords={scene.context?.temp}
       initial={scene.context?.config ?? configFor(scene.mode)}

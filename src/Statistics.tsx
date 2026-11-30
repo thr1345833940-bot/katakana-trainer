@@ -72,10 +72,10 @@ export function Statistics({ events, libraries }: { events: readonly Observation
       </div>
       <div className="history-chart" aria-label="每日训练趋势">
         {history.map((day, index) => <div key={day.day} className="history-column">
-          <button type="button" aria-label={day.day + ' · ' + (chart === 'time' ? durationLabel(day.ms) : day.shown + ' 次曝光')}
+          <div role="img" aria-label={day.day + ' · ' + (chart === 'time' ? durationLabel(day.ms) : day.shown + ' 次曝光')}
             title={day.day + ' · ' + (chart === 'time' ? durationLabel(day.ms) : day.shown + ' 次曝光')}
             className={index === history.length - 1 ? 'is-today' : ''}>
-            <span style={{ height: 100 * values[index] / maximum + '%' }} /></button>
+            <span style={{ height: 100 * values[index] / maximum + '%' }} /></div>
           <small>{index % 3 === 0 || index === history.length - 1 ? day.day.slice(5) : ''}</small>
         </div>)}
       </div>

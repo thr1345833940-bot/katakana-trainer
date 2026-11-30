@@ -1,5 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
+import { BASIC } from '../src/kana';
 
 const customWords = ['システム', 'ガバナンス', 'パイプライン', 'ヴァージョン'];
 const prompt = (page: Page) => page.locator('.reading-stage .prompt');
@@ -141,7 +142,9 @@ test('quiz handles correct and wrong choices, records answer method, and reports
   await option(page, '统计').click();
   await page.getByLabel('输入方式').selectOption(info.project.name === 'mobile' ? '触屏' : '键盘');
   await expect(page.locator('.stats-kpis.compact .stat').filter({ hasText: '实际作答' })).toHaveText('实际作答1');
-  await expect(page.getByRole('button', { name: card, exact: true })).toBeVisible();
+  if (!BASIC.includes(card)) await page.getByText('浊音、半浊音与拗音', { exact: true }).click();
+  await page.getByRole('button', { name: card, exact: true }).click();
+  await expect(page.locator('.heat-detail')).toContainText('1 次作答');
 });
 
 test('JSON and CSV file previews, edit, rename, merge and delete vocabularies', async ({ page }) => {
@@ -276,8 +279,7 @@ test('similar-shape and novel-word drills run with the correct material', async 
   await end(page);
 });
 
-test('the combined plan advances and backgrounding pauses the active clock', async ({ page }, info) => {
-  test.skip(info.project.name !== 'desktop', 'Time simulation is browser-engine coverage.');
+test('the combined plan advances and backgrounding pauses the active clock', async ({ page }) => {
   await page.clock.install();
   await home(page);
   await page.locator('.mode-mixed').click();
