@@ -2,7 +2,7 @@
 
 在手机和电脑上练习片假名的视觉识别。支持单字符、相似字形、逐词闪读、连续滚动、单词测试及综合训练。
 
-当前版本 **v0.1.0**。 [GitHub 仓库](https://github.com/thr1345833940-bot/katakana-trainer) · [当前发布状态](docs/STATUS.md)
+当前版本 **v0.1.0**。 [开始训练](https://thr1345833940-bot.github.io/katakana-trainer/) · [GitHub 仓库](https://github.com/thr1345833940-bot/katakana-trainer) · [当前发布状态](docs/STATUS.md)
 
 ## 本地运行
 
@@ -27,7 +27,7 @@ npm run preview
 - 在训练配置中可勾选多个词库，选择 0%、25%、50%、75% 或 100%。同时训练陌生组合时，该比例应用于真实词。
 - 在「设置」可导出完整 JSON。新设备在同一位置选择文件并确认恢复。站点地址发生变化时可用备份迁移。
 
-## 首次发布到 GitHub Pages
+## 在新仓库重新部署
 
 创建专用账号下的全新仓库，名称建议为 katakana-trainer。免费 GitHub Pages 路径使用公开仓库。公开内容包括应用代码和授权公共词库。
 
