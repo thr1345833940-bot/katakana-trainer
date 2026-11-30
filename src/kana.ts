@@ -64,7 +64,7 @@ const DOUBLE_MORAE = [
 ];
 const GEMINATE_ONSETS = new Set([...'カキクケコサシスセソタチツテトパピプペポ']);
 
-export function novelWord(length: number, excluded: ReadonlySet<string>, random = Math.random) {
+export function novelWord(length: number, excluded: Pick<ReadonlySet<string>, 'has'>, random = Math.random) {
   if (!Number.isInteger(length) || length < 3 || length > MAX_WORD_LENGTH) {
     throw new Error('陌生组合需有 3 至 40 个字符。');
   }

@@ -138,11 +138,9 @@ export interface RunState {
   cursor: number;
   cards: Card[];
   generated: number;
-  realDraws: number;
   sourceBlock: Source[];
   totals: Totals;
   stepMs: number;
-  phaseFinished: boolean;
 }
 
 export function isReading(mode: Drill) {

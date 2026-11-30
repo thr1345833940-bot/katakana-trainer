@@ -1,0 +1,305 @@
+import { readFile } from 'node:fs/promises';
+import { expect, test, type Page } from '@playwright/test';
+
+const customWords = ['システム', 'ガバナンス', 'パイプライン', 'ヴァージョン'];
+const prompt = (page: Page) => page.locator('.reading-stage .prompt');
+const option = (page: Page, label: string) => page.getByRole('button', { name: label, exact: true });
+const source = (page: Page) => page.locator('.training-meta').locator(':scope > :last-child');
+
+async function home(page: Page) {
+  await page.goto('.');
+  await expect(page.getByRole('heading', { name: '片假名训练', exact: true })).toBeVisible();
+}
+
+async function saveVocabulary(page: Page) {
+  await option(page, '词库').click();
+  await option(page, '导入词汇').click();
+  await page.getByRole('textbox', { name: '原始材料' }).fill('ｼｽﾃﾑとシステム、ガバナンス、ﾊﾟｲﾌﾟﾗｲﾝ、ヴァージョン。');
+  await option(page, '提取并预览').click();
+  await expect(page.getByLabel('预览词表')).toHaveValue(customWords.join('\n'));
+  await expect(page.getByText('原始输入去除 1 个重复项，略过 0 个无效项。')).toBeVisible();
+  await page.getByLabel('新词库名称').fill('阅读材料');
+  await option(page, '保存词库').click();
+  await expect(page.getByRole('heading', { name: '阅读材料', exact: true })).toBeVisible();
+  await option(page, '训练台').click();
+}
+
+async function setupFlash(page: Page, ratio: 50 | 100) {
+  await page.locator('.mode-flash').click();
+  await option(page, '5 秒').click();
+  await option(page, ratio + '%').click();
+  await page.getByRole('checkbox', { name: /阅读材料/ }).check();
+  await option(page, '竖排').click();
+  await option(page, '开始训练').click();
+  await expect(prompt(page)).toBeVisible();
+  await option(page, '暂停').click();
+}
+
+async function end(page: Page) {
+  await option(page, '结束').click();
+  await expect(page.getByRole('heading', { name: '本次训练完成' })).toBeVisible();
+}
+
+function hira(kana: string) {
+  return [...kana].map((char) => /^[ァ-ヶ]$/u.test(char) ? String.fromCharCode(char.charCodeAt(0) - 0x60) : char).join('');
+}
+
+test('quick flash, pause, review, mark and resume survive a reload', async ({ page }) => {
+  await home(page);
+  await option(page, '开始训练').click();
+  const first = await prompt(page).innerText();
+  await expect(prompt(page)).not.toHaveText(first);
+  await option(page, '暂停').click();
+  await option(page, '上一个词').click();
+  await expect(prompt(page)).toHaveText(first);
+  await option(page, '标记难词').click();
+  await expect(option(page, '标记难词')).toHaveAttribute('aria-pressed', 'true');
+  await option(page, '返回训练台').click();
+  await page.reload();
+  await option(page, '继续训练').click();
+  await expect(page.getByText('已暂停', { exact: true })).toBeVisible();
+  await expect(prompt(page)).toHaveText(first);
+  await option(page, '继续').click();
+  await expect(prompt(page)).not.toHaveText(first);
+  await end(page);
+  await expect(page.locator('.stat').filter({ hasText: '实际作答' })).toHaveText('实际作答0');
+});
+
+test('paste Japanese and train with 100% custom and exactly 50/50 after filtering', async ({ page }) => {
+  await home(page);
+  await saveVocabulary(page);
+  await setupFlash(page, 100);
+  await expect(prompt(page)).toHaveCSS('writing-mode', 'vertical-rl');
+  for (let i = 0; i < 4; i += 1) {
+    expect(customWords).toContain(await prompt(page).innerText());
+    await expect(source(page)).toContainText('自定义词库');
+    if (i < 3) await option(page, '跳过当前词').click();
+  }
+  await end(page);
+  await option(page, '返回训练台').click();
+  await setupFlash(page, 50);
+  const sources: string[] = [];
+  for (let i = 0; i < 8; i += 1) {
+    sources.push(await source(page).innerText());
+    if (i < 7) await option(page, '跳过当前词').click();
+  }
+  expect(sources.filter((value) => value === '自定义词库')).toHaveLength(4);
+  expect(sources.filter((value) => value.startsWith('公共词库'))).toHaveLength(4);
+  await end(page);
+  await option(page, '统计').click();
+  const coverage = page.getByRole('row').filter({ hasText: '阅读材料' });
+  await expect(coverage.getByRole('cell').first()).toHaveText('4');
+});
+
+test('treadmill advances smoothly, previews upcoming words and switches vertical columns', async ({ page }) => {
+  await home(page);
+  await page.locator('.mode-flow').click();
+  await option(page, '1 秒').click();
+  await option(page, '开始训练').click();
+  const word = page.getByTestId('prompt');
+  const first = await word.innerText();
+  const track = page.locator('.flow-track');
+  await expect(page.locator('.flow-cell').nth(1)).toBeVisible();
+  await expect.poll(() => track.evaluate((el) => getComputedStyle(el).transform)).not.toBe('matrix(1, 0, 0, 1, 0, 0)');
+  await expect(word).not.toHaveText(first);
+  if (await page.getByRole('button', { name: '暂停', exact: true }).isVisible()) await option(page, '暂停').click();
+  await option(page, '上一个词').click();
+  await option(page, '训练显示设置').click();
+  await option(page, '竖排').click();
+  await page.getByLabel('训练中显示密度').selectOption('7');
+  await expect(word.locator('span')).toHaveCSS('writing-mode', 'vertical-rl');
+  await option(page, '训练显示设置').click();
+  await option(page, '继续').click();
+  const verticalFirst = await word.innerText();
+  await expect(word).not.toHaveText(verticalFirst);
+  const visible = await page.getByTestId('reading-stage').boundingBox();
+  expect(visible?.height).toBeGreaterThan(160);
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(page.viewportSize()!.width);
+  await end(page);
+});
+
+test('quiz handles correct and wrong choices, records answer method, and reports statistics', async ({ page }, info) => {
+  await home(page);
+  await page.locator('.mode-kana').click();
+  await option(page, '开始训练').click();
+  const card = await prompt(page).innerText();
+  const answers = page.getByRole('group', { name: '答案选项' }).getByRole('button');
+  const options = await answers.locator('span').allTextContents();
+  const correct = options.indexOf(hira(card));
+  expect(correct).toBeGreaterThanOrEqual(0);
+  if (info.project.name === 'mobile') await answers.nth(correct).tap();
+  else await page.keyboard.press(String(correct + 1));
+  await expect(prompt(page)).not.toHaveText(card);
+  const afterCorrect = await prompt(page).innerText();
+  const answerOptions = await answers.locator('span').allTextContents();
+  const wrong = answerOptions.findIndex((text) => text !== hira(afterCorrect));
+  await answers.nth(wrong).click();
+  await expect(page.getByRole('status').filter({ hasText: '正确读法' })).toContainText(hira(afterCorrect));
+  await expect(prompt(page)).not.toHaveText(afterCorrect);
+  await end(page);
+  await expect(page.locator('.stat').filter({ hasText: '实际作答' })).toHaveText('实际作答2' + '50% 正确');
+  await option(page, '统计').click();
+  await page.getByLabel('输入方式').selectOption(info.project.name === 'mobile' ? '触屏' : '键盘');
+  await expect(page.locator('.stats-kpis.compact .stat').filter({ hasText: '实际作答' })).toHaveText('实际作答1');
+  await expect(page.getByRole('button', { name: card, exact: true })).toBeVisible();
+});
+
+test('JSON and CSV file previews, edit, rename, merge and delete vocabularies', async ({ page }) => {
+  await home(page);
+  await saveVocabulary(page);
+  await option(page, '词库').click();
+  await option(page, '导入词汇').click();
+  const file = page.getByLabel('导入词库文件');
+  await file.setInputFiles({
+    name: 'csv例.csv', mimeType: 'text/csv', buffer: Buffer.from('word,note\n"サーバー","a,b"\n"ﾃﾞｰﾀ","b"'),
+  });
+  await expect(page.getByLabel('预览词表')).toHaveValue('サーバー\nデータ');
+  await file.setInputFiles({
+    name: 'json例.json', mimeType: 'application/json', buffer: Buffer.from('{"words":["ﾌｧｲﾙ","マウス"]}'),
+  });
+  await expect(page.getByLabel('预览词表')).toHaveValue('ファイル\nマウス');
+  await option(page, '保存词库').click();
+  await expect(page.getByRole('heading', { name: 'json例', exact: true })).toBeVisible();
+  await page.getByLabel('词库名称', { exact: true }).fill('追加語');
+  await option(page, '重命名').click();
+  await expect(page.getByRole('heading', { name: '追加語' })).toBeVisible();
+  await page.getByLabel('添加片假名词').fill('ﾓﾆﾀｰ');
+  await option(page, '添加').click();
+  await option(page, '编辑 モニター').click();
+  await page.getByLabel('修改片假名词').fill('ディスプレイ');
+  await option(page, '保存').click();
+  await expect(option(page, '编辑 ディスプレイ')).toBeVisible();
+  await option(page, '移除 ディスプレイ').click();
+  await expect(option(page, '编辑 ディスプレイ')).toHaveCount(0);
+  await page.getByLabel('合并来源').selectOption({ label: '阅读材料' });
+  await option(page, '合并').click();
+  await expect(option(page, '编辑 システム')).toBeVisible();
+  await option(page, '删除词库').click();
+  await option(page, '确定删除').click();
+  await expect(page.getByRole('button', { name: /阅读材料/ })).toBeVisible();
+  await expect(page.getByRole('button', { name: /追加語/ })).toHaveCount(0);
+});
+
+test('temporary TXT library starts immediately and can be saved after training', async ({ page }) => {
+  await home(page);
+  await option(page, '词库').click();
+  await option(page, '导入词汇').click();
+  await page.getByLabel('导入词库文件').setInputFiles({
+    name: 'short.txt', mimeType: 'text/plain', buffer: Buffer.from('短文 データとﾒﾓﾘ。'),
+  });
+  await expect(page.getByLabel('预览词表')).toHaveValue('データ\nメモリ');
+  await option(page, '立即专项训练').click();
+  await expect(prompt(page)).toHaveText(/^(データ|メモリ)$/u);
+  await end(page);
+  await page.getByLabel('保存为新词库').fill('临时文章');
+  await option(page, '保存词库').click();
+  await expect(page.getByText('已保存为新词库。')).toBeVisible();
+  await option(page, '词库').click();
+  await expect(page.getByRole('button', { name: /临时文章/ })).toBeVisible();
+});
+
+test('continues offline at the Pages subpath after cached build and retains libraries', async ({ page, context }) => {
+  await home(page);
+  await saveVocabulary(page);
+  await page.evaluate(() => navigator.serviceWorker.ready.then(() => true));
+  await expect.poll(() => page.evaluate(() => !!navigator.serviceWorker.controller)).toBe(true);
+  expect(await page.evaluate(async () => (await navigator.serviceWorker.getRegistrations())[0].scope)).toMatch(/\/katakana-trainer\/$/u);
+  await context.setOffline(true);
+  await page.reload();
+  await expect(page.getByRole('heading', { name: '片假名训练' })).toBeVisible();
+  await setupFlash(page, 100);
+  await expect(source(page)).toContainText('自定义词库');
+  await end(page);
+  await option(page, '统计').click();
+  await expect(page.getByRole('row').filter({ hasText: '阅读材料' })).toBeVisible();
+  await context.setOffline(false);
+  const withoutWorker = await context.newPage();
+  await withoutWorker.goto('/sibling/');
+  expect(await withoutWorker.evaluate(() => navigator.serviceWorker.controller)).toBeNull();
+});
+
+test('full JSON backup preserves settings, words, actual answers and paused training', async ({ page, browser }) => {
+  await home(page);
+  await saveVocabulary(page);
+  await page.locator('.mode-kana').click();
+  await option(page, '开始训练').click();
+  const first = await prompt(page).innerText();
+  await page.getByRole('group', { name: '答案选项' }).getByRole('button', { name: hira(first), exact: true }).click();
+  await option(page, '返回训练台').click();
+  await option(page, '设置').click();
+  await option(page, '深色').click();
+  const downloadPromise = page.waitForEvent('download');
+  await option(page, '导出完整数据').click();
+  const download = await downloadPromise;
+  const file = await readFile((await download.path())!);
+  const backup = JSON.parse(file.toString('utf8'));
+  expect(backup.events.filter((event: { type: string }) => event.type === 'answer')).toHaveLength(1);
+  const other = await browser.newContext();
+  try {
+    const target = await other.newPage();
+    await target.goto(page.url());
+    await option(target, '设置').click();
+    await target.getByLabel('选择备份文件').setInputFiles({ name: 'copy.json', mimeType: 'application/json', buffer: file });
+    await option(target, '替换本地数据').click();
+    await expect(target.getByText('备份已恢复。')).toBeVisible();
+    await expect(target.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await option(target, '词库').click();
+    await expect(target.getByRole('button', { name: /阅读材料/ })).toBeVisible();
+    await option(target, '训练台').click();
+    await option(target, '继续训练').click();
+    await expect(target.getByText('已暂停', { exact: true })).toBeVisible();
+    await expect(target.getByText('题作答', { exact: false })).toContainText('1');
+  } finally {
+    await other.close();
+  }
+});
+
+test('similar-shape and novel-word drills run with the correct material', async ({ page }) => {
+  await home(page);
+  await page.locator('.mode-contrast').click();
+  await option(page, '开始训练').click();
+  await expect(prompt(page)).toHaveText(/^[ぁ-ゖ]+$/u);
+  const contrasts = page.getByRole('group', { name: '答案选项' }).getByRole('button');
+  const letters = await contrasts.locator('span').allTextContents();
+  expect(letters.length).toBeGreaterThanOrEqual(2);
+  expect(letters.every((letter) => /^[ァ-ヶ]+$/u.test(letter))).toBe(true);
+  await contrasts.first().click();
+  await end(page);
+  await option(page, '返回训练台').click();
+  await page.locator('.mode-word').click();
+  await option(page, '陌生组合').click();
+  await page.getByLabel('最短词长').fill('4');
+  await page.getByLabel('最长词长').fill('4');
+  await option(page, '开始训练').click();
+  await expect(prompt(page)).toHaveText(/^[ァ-ヶー]{4}$/u);
+  await expect(source(page)).toHaveText('陌生组合');
+  await end(page);
+});
+
+test('the combined plan advances and backgrounding pauses the active clock', async ({ page }, info) => {
+  test.skip(info.project.name !== 'desktop', 'Time simulation is browser-engine coverage.');
+  await page.clock.install();
+  await home(page);
+  await page.locator('.mode-mixed').click();
+  await option(page, '5 分钟').click();
+  await option(page, '开始训练').click();
+  await expect(page.getByRole('heading', { name: '单字符识别' })).toBeVisible();
+  await page.clock.runFor(31_000);
+  await expect(page.getByRole('heading', { name: '相似字形辨别' })).toBeVisible();
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { configurable: true, value: true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  const remaining = await page.locator('.training-clock').innerText();
+  await page.clock.runFor(5000);
+  await expect(page.getByText('已暂停', { exact: true })).toBeVisible();
+  await expect(page.locator('.training-clock')).toHaveText(remaining);
+  await page.evaluate(() => {
+    Reflect.deleteProperty(document, 'hidden');
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  await option(page, '继续').click();
+  await page.clock.runFor(47_000);
+  await expect(page.getByRole('heading', { name: '连续闪读' })).toBeVisible();
+  await end(page);
+});
