@@ -134,7 +134,9 @@ export function makePools(config: Config, lexicon: Lexicon, libraries: readonly 
   }
   const customIndex = new Set(custom);
   return {
-    public: lexicon.words.filter(eligible), custom: custom.filter(eligible),
+    public: lexicon.words.filter((word) => eligible(word) &&
+      (!config.publicCategory || lexicon.details?.[word]?.category === config.publicCategory)),
+    custom: custom.filter(eligible),
     known: { has: (word) => corpus.has(word) || customIndex.has(word) },
   };
 }
@@ -150,6 +152,7 @@ export function setupProblem(mode: Mode, config: Config, pools: Pools) {
     return '陌生组合至少需要 3 个字符，请提高最长词长。';
   if (mode === 'word' && config.wordMix === 'novel') return '';
   if (config.ratio > 0 && !pools.custom.length) return '自定义词库没有符合词长范围的词。请选择词库或调整范围与比例。';
+  if (config.publicCategory && !pools.public.length) return '所选分类没有符合条件的词。请调整词长或更换分类。';
   if (config.ratio < 100 && !pools.public.length) return '公共词库没有符合词长范围的词。请调整范围或所占比例。';
   return '';
 }

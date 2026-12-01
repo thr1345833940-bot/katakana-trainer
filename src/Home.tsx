@@ -37,7 +37,7 @@ export function Home({ last, config, resume, onQuick, onCombined, onSetup }: Pro
         <p>{resume ? '已练 ' + durationLabel(resume.elapsedMs) + ' · ' + resume.totals.shown + ' 次曝光'
           : [selected === 'flash' || selected === 'flow' ? config.seconds + ' 秒/词' : undefined, time,
             selected === 'flash' || selected === 'flow' || selected === 'word'
-              ? config.ratio ? '自定义 ' + config.ratio + '%' : '公共词库' : undefined].filter(Boolean).join(' · ')}</p>
+              ? config.publicCategory || (config.ratio ? '自定义 ' + config.ratio + '%' : '公共词库') : undefined].filter(Boolean).join(' · ')}</p>
         <div className="hero-actions">
           <Button variant="primary" onClick={onQuick}><Play size={18} fill="currentColor" />{resume ? '继续训练' : '开始训练'}</Button>
           <Button variant="quiet" onClick={() => onSetup(last)}><SlidersHorizontal size={17} /> 调整设置</Button>

@@ -207,6 +207,7 @@ output { font-variant-numeric: tabular-nums; font-weight: 680; }
 .ratio-bar { height: 8px; border-radius: 6px; background: var(--surface-strong); overflow: hidden; }
 .ratio-bar span { height: 100%; display: block; border-radius: inherit; background: var(--green); }
 .source-count { display: flex; justify-content: space-between; gap: 8px; color: var(--muted); font-size: 12px; }
+.public-category { display: grid; gap: 5px; color: var(--muted); font-size: 13px; }
 .library-picks { display: grid; gap: 4px; }
 .library-pick {
   display: flex; align-items: center; min-height: 42px; padding: 5px 8px; border: 1px solid var(--line);
@@ -348,6 +349,21 @@ tbody th { font-weight: 560; }
   display: grid; position: relative; place-items: center; min-width: 0;
   border: 1px solid var(--line); border-radius: var(--radius); background: var(--paper); overflow: hidden; container-type: size;
 }
+.reading-stage:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
+.reading-stage[tabindex] { cursor: pointer; user-select: none; touch-action: manipulation; }
+.word-details {
+  width: min(460px, calc(100% - 28px)); max-height: calc(100dvh - 36px);
+  overflow: auto; padding: 18px 20px; border: 1px solid var(--line); border-radius: var(--radius);
+  color: var(--ink); background: var(--paper); overflow-wrap: anywhere;
+}
+.word-details::backdrop { background: rgb(0 0 0 / 48%); }
+.word-details-heading { display: flex; align-items: start; justify-content: space-between; gap: 8px; }
+.word-details-heading h2 { font-family: var(--jp-sans); font-size: clamp(21px, 5vw, 31px); }
+.word-details-heading p, .word-details dt { color: var(--muted); font-size: 13px; }
+.word-details dl { margin: 12px 0 0; }
+.word-details dt { margin-top: 12px; font-weight: 700; }
+.word-details dd { margin: 3px 0 0; }
+.word-details ul { margin: 0; padding-inline-start: 19px; }
 .kana-text {
   display: block; font-size: min(var(--font-size), calc(89cqw / var(--glyphs))); font-weight: 610;
   line-height: 1.11; letter-spacing: -.025em; text-wrap: nowrap; color: inherit;

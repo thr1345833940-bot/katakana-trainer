@@ -13,7 +13,7 @@
 | 地名 | 950 |
 | 合计 | 11,846 |
 
-仅使用原样就是片假名的表记或无表记条目的原始片假名读法。NFKC 归一化、保留词内中点、筛选 2–26 字符、去重、过滤部分罕见及陈旧条目。JMdict 按领域、优先标记和稳定散列采样。JMnedict 取人地名标签。生成题排除用另有 131,542 个拼写。约 2.8 MB 的 JSON 包含训练词与排除集。语域及使用频度以具体场景为准。
+仅使用原样就是片假名的表记或无表记条目的原始片假名读法。NFKC 归一化、保留词内中点、筛选 2–26 字符、去重、过滤部分罕见及陈旧条目。JMdict 按领域、优先标记和稳定散列采样。JMnedict 取人地名标签。生成题排除用另有 131,542 个拼写。约 4.0 MB 的 JSON 包含训练词、排除集、逐词分类和详情。JMdict 的英文释义按义项保留，词源来自 lsource 字段。JMnedict 人地名显示词典收录的名称原文。语域及使用频度以具体场景为准。
 
 公共词库改编自 Electronic Dictionary Research and Development Group 的 JMdict 与 JMnedict，底层词典版权归 James William Breen 和 Electronic Dictionary Research and Development Group 所有。改编集合按 CC BY-SA 4.0 分发。词库、设置及使用公共词的题面均可进入站内署名。
 

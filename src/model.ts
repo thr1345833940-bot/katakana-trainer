@@ -27,6 +27,7 @@ export interface Config {
   minLength: number;
   maxLength: number;
   ratio: typeof RATIOS[number];
+  publicCategory?: string;
   libraryIds: string[];
   wordMix: 'real' | 'novel' | 'blend';
   direction: 'horizontal' | 'vertical';
@@ -67,11 +68,25 @@ export interface Library {
   updatedAt: number;
 }
 
+export interface WordOrigin {
+  language: string;
+  word?: string;
+  partial?: boolean;
+  wasei?: boolean;
+}
+
+export interface WordDetails {
+  category: string;
+  meanings?: string[][];
+  origins?: WordOrigin[];
+}
+
 export interface Lexicon {
   words: string[];
   excluded: string[];
   updated: string;
   counts: Record<string, number>;
+  details?: Record<string, WordDetails>;
 }
 
 export interface Card {

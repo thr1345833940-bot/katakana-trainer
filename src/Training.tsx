@@ -4,11 +4,11 @@ import {
 } from 'react';
 import {
   ArrowLeft, ArrowRight, Bookmark, Check, Expand, Pause, Play, Settings2, SkipBack,
-  SkipForward, Square, Timer,
+  SkipForward, Square, Timer, X,
 } from 'lucide-react';
 import {
   deviceType, durationLabel, isReading, localDay, MODE_INFO, SECONDS, type Card, type Config,
-  type Input, type Observation, type RunState,
+  type Input, type Lexicon, type Observation, type RunState,
 } from './model';
 import { confusedPairs } from './kana';
 import { currentCard, Deck, fillCards, type Knowledge, phaseFor, phasesFor, type Pools } from './training';
@@ -19,6 +19,7 @@ export interface TrainingProps {
   resumed: boolean;
   pools: Pools;
   knowledge: Knowledge;
+  lexicon: Lexicon;
   persistenceError: string;
   onCommit: (run: RunState | null, events: Observation[]) => void;
   onExit: () => void;
@@ -27,6 +28,7 @@ export interface TrainingProps {
 }
 
 type Feedback = { card: Card; choice: string; remainingMs: number };
+const languages = new Intl.DisplayNames(['zh-CN'], { type: 'language' });
 const sourceNames = { public: '公共词库', custom: '自定义词库', novel: '陌生组合', kana: '' };
 
 function inputFor(event: ReactMouseEvent<HTMLButtonElement>): Input {
@@ -45,13 +47,16 @@ function phaseDeadline(run: RunState) {
     .reduce((sum, phase) => sum + phase.seconds * 1000, 0);
 }
 
-export function Training({ seed, resumed, pools, knowledge, persistenceError,
+export function Training({ seed, resumed, pools, knowledge, lexicon, persistenceError,
   onCommit, onExit, onFinish, onDisplaySettings }: TrainingProps) {
   const [run] = useState(() => structuredClone(seed));
   const [deck] = useState(() => new Deck(pools, knowledge));
   const [device] = useState(deviceType);
   const [playing, setPlaying] = useState(!resumed && !document.hidden);
   const [openedSettings, setOpenedSettings] = useState(false);
+  const [detailWord, setDetailWord] = useState<string | null>(null);
+  const detailDialog = useRef<HTMLDialogElement>(null);
+  const firstClick = useRef<{ word: string; time: number; x: number; y: number } | null>(null);
   const [displaySecond, setDisplaySecond] = useState(Math.floor(run.elapsedMs / 1000));
   const [, redraw] = useState(0);
   const drive = useRef({ playing, ended: false, previous: 0, written: run.elapsedMs, second: displaySecond });
@@ -106,6 +111,29 @@ export function Training({ seed, resumed, pools, knowledge, persistenceError,
     setPlaying(false);
     save();
   }
+
+  function showDetails(word: string) {
+    firstClick.current = null;
+    if (drive.current.playing) stopPlaying();
+    setDetailWord(word);
+  }
+
+  function clickStage(event: ReactMouseEvent<HTMLElement>) {
+    if (!event.detail) return;
+    const previous = firstClick.current;
+    if (previous && event.timeStamp - previous.time <= 400 &&
+        Math.hypot(event.clientX - previous.x, event.clientY - previous.y) <= 36) {
+      showDetails(previous.word);
+      return;
+    }
+    firstClick.current = visibleCard?.kind === 'real'
+      ? { word: visibleCard.item, time: event.timeStamp, x: event.clientX, y: event.clientY }
+      : null;
+  }
+
+  useLayoutEffect(() => {
+    if (detailWord) detailDialog.current?.showModal();
+  }, [detailWord]);
 
   function toggle() {
     if (drive.current.ended) return;
@@ -258,7 +286,7 @@ export function Training({ seed, resumed, pools, knowledge, persistenceError,
 
   const shortcut = useRef<(event: KeyboardEvent) => void>(() => undefined);
   shortcut.current = (event) => {
-    if (event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (detailWord || event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
     const target = event.target as HTMLElement | null;
     if (target?.matches('input, select, textarea, [contenteditable=true]')) return;
     if (event.key === 'Escape' && drive.current.playing) stopPlaying();
@@ -301,8 +329,33 @@ export function Training({ seed, resumed, pools, knowledge, persistenceError,
   const direction = run.config.direction;
   const instruction = effective === 'contrast' ? '选出对应的片假名' : reading ? '读出或默读片假名' : '选出对应的平假名';
   const options = visibleCard?.options ?? [];
+  const details = detailWord ? lexicon.details?.[detailWord] : undefined;
 
   return <main ref={stageOwner} className="training">
+    {detailWord && <dialog ref={detailDialog} className="word-details" aria-labelledby="word-details-title"
+      onClose={() => setDetailWord(null)}>
+      <div className="word-details-heading">
+        <div><h2 id="word-details-title" lang="ja">{detailWord}</h2>
+          {details && <p>{details.category}</p>}</div>
+        <Button variant="quiet" className="icon-button" aria-label="关闭词条详情"
+          onClick={() => detailDialog.current?.close()}><X size={20} /></Button>
+      </div>
+      <dl>
+        <dt>{details?.category === '人名' || details?.category === '地名' ? '名称原文' : '词义'}</dt>
+        <dd>{details?.meanings?.length
+          ? <ul>{details.meanings.map((meaning) =>
+            <li key={JSON.stringify(meaning)} lang="en">{meaning.join('；')}</li>)}</ul>
+          : '暂无词义资料'}</dd>
+        {!!details?.origins?.length && <>
+          <dt>词源</dt>
+          <dd><ul>{details.origins.map((origin) => <li key={JSON.stringify(origin)}>
+            {origin.wasei ? '和制外来语（' + languages.of(origin.language) + '）' : languages.of(origin.language)}
+            {origin.word && <> · <span>{origin.word}</span></>}
+            {origin.partial && '（部分词源）'}
+          </li>)}</ul></dd>
+        </>}
+      </dl>
+    </dialog>}
     <header className="training-header">
       <Button className="icon-button" variant="quiet" aria-label="返回训练台" title="保存并返回训练台"
         onClick={() => { stopPlaying(); onExit(); }}><ArrowLeft size={21} /></Button>
@@ -350,7 +403,15 @@ export function Training({ seed, resumed, pools, knowledge, persistenceError,
           : <span>{visibleCard ? sourceNames[visibleCard.source] : ''}</span>}
       </div>
       <section className={'reading-stage ' + direction + (effective === 'flow' ? ' flow-stage' : '')}
-        aria-label="题目" data-testid="reading-stage">
+        aria-label="题目" data-testid="reading-stage" onClick={clickStage}
+        tabIndex={visibleCard?.kind === 'real' ? 0 : undefined}
+        title={visibleCard?.kind === 'real' ? '双击或按 Enter 查看词条详情' : undefined}
+        onKeyDown={(event) => {
+          if (event.key === 'Enter' && !event.repeat && visibleCard?.kind === 'real') {
+            event.preventDefault();
+            showDetails(visibleCard.item);
+          }
+        }}>
         {effective === 'flow' ? <>
           <div className="flow-guide" aria-hidden="true" />
           <div className="flow-track" ref={track} style={{

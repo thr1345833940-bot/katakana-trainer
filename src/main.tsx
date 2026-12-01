@@ -236,7 +236,7 @@ function App({ lexicon, storage, snapshot, offlineReady, install, onInstall }:
 
   if (scene.screen === 'training') {
     const { run, resumed, pools } = scene;
-    return <Training key={run.id} seed={run} resumed={resumed} pools={pools} knowledge={knowledge}
+    return <Training key={run.id} seed={run} resumed={resumed} pools={pools} knowledge={knowledge} lexicon={lexicon}
       persistenceError={persistenceError} onCommit={persist}
       onExit={() => { releaseAfterSave(); move('home'); }}
       onFinish={(finished) => { releaseAfterSave(); setScene({ screen: 'result', run: finished }); }}
@@ -256,7 +256,7 @@ function App({ lexicon, storage, snapshot, offlineReady, install, onInstall }:
       onStart={(config) => void start(scene.mode, config, scene.context?.temp)} />}
     {scene.screen === 'libraries' && <Libraries libraries={libraries} lexicon={lexicon} onSave={saveLibrary}
       onDelete={removeLibrary} onTemp={(words) => void start('flash', {
-        ...configFor('flash'), minutes: 5, ratio: 100, libraryIds: [], minLength: 1, maxLength: 40,
+        ...configFor('flash'), minutes: 5, ratio: 100, publicCategory: undefined, libraryIds: [], minLength: 1, maxLength: 40,
       }, words)} />}
     {scene.screen === 'stats' && <Statistics events={events.current} libraries={libraries} />}
     {scene.screen === 'settings' && <Settings theme={preferences.theme} offlineReady={offlineReady} install={install}

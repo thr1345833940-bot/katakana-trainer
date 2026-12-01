@@ -1,6 +1,7 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { BASIC } from '../src/kana';
+import type { Lexicon } from '../src/model';
 
 const customWords = ['システム', 'ガバナンス', 'パイプライン', 'ヴァージョン'];
 const prompt = (page: Page) => page.locator('.reading-stage .prompt');
@@ -304,4 +305,68 @@ test('the combined plan advances and backgrounding pauses the active clock', asy
   await page.clock.runFor(47_000);
   await expect(page.getByRole('heading', { name: '连续闪读' })).toBeVisible();
   await end(page);
+});
+
+test('public category training stays exclusive and word details pause the timer', async ({ page }, info) => {
+  const lexicon = JSON.parse(await readFile('public/lexicon.json', 'utf8')) as Lexicon;
+  const category = 'IT 与科技';
+  await home(page);
+  await page.locator('.mode-flash').click();
+  await option(page, '5 秒').click();
+  await option(page, '50%').click();
+  await page.getByLabel('公共词库分类').selectOption(category);
+  await expect(page.getByLabel('自定义词库比例')).toHaveCount(0);
+  await option(page, '开始训练').click();
+  const word = await prompt(page).innerText();
+  const entry = lexicon.details?.[word];
+  expect(entry?.category).toBe(category);
+  const stage = page.getByTestId('reading-stage');
+  if (info.project.name === 'mobile') {
+    await stage.tap();
+    await stage.tap();
+  } else {
+    await stage.dblclick();
+  }
+  const dialog = page.getByRole('dialog', { name: word });
+  await expect(dialog.getByText(entry!.meanings![0].join('；'), { exact: true })).toBeVisible();
+  await expect(option(page, '继续')).toBeVisible();
+  if (entry!.origins?.length) await expect(dialog.getByText('词源', { exact: true })).toBeVisible();
+  await dialog.getByRole('button', { name: '关闭词条详情' }).click();
+  await expect(dialog).toHaveCount(0);
+  for (let i = 0; i < 6; i += 1) {
+    await option(page, '跳过当前词').click();
+    expect(lexicon.details?.[await prompt(page).innerText()]?.category).toBe(category);
+  }
+  await option(page, '返回训练台').click();
+  await page.reload();
+  await option(page, '调整设置').click();
+  await expect(page.getByLabel('公共词库分类')).toHaveValue(category);
+});
+
+test('lookup shows the source language and spelling on the treadmill', async ({ page }, info) => {
+  await page.route('**/lexicon.json', (route) => route.fulfill({
+    json: {
+      words: ['カレー'], excluded: [], updated: '', counts: { '常用': 1 },
+      details: { 'カレー': { category: '常用', meanings: [['curry']], origins: [{ language: 'eng', word: 'curry' }] } },
+    },
+  }));
+  await home(page);
+  await page.locator('.mode-flow').click();
+  await option(page, '5 秒').click();
+  await option(page, '竖排').click();
+  await option(page, '开始训练').click();
+  const stage = page.getByTestId('reading-stage');
+  if (info.project.name === 'mobile') {
+    await stage.tap();
+    await stage.tap();
+  } else {
+    await stage.focus();
+    await stage.press('Enter');
+  }
+  const dialog = page.getByRole('dialog', { name: 'カレー' });
+  await expect(dialog.getByText('英语 · curry', { exact: true })).toBeVisible();
+  await expect(dialog.getByText('词源', { exact: true })).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(dialog).toHaveCount(0);
+  await expect(option(page, '继续')).toBeVisible();
 });

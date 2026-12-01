@@ -23,6 +23,7 @@ SCIENCE = {
     "anatomy", "biochemistry", "geology", "genetics", "microbiology", "ecology",
     "pharmacy", "paleontology", "food, cooking", "mathematics", "meteorology",
 }
+LANG = "{http://www.w3.org/XML/1998/namespace}lang"
 TARGETS = {"常用": 2200, "IT 与科技": 1600, "新闻与经济": 1300, "科学与动植物": 1700,
            "扩展外来语": 4200, "人名": 950, "地名": 950}
 
@@ -69,8 +70,55 @@ def stable_key(word):
     return hashlib.blake2b(word.encode(), digest_size=8).digest()
 
 
+def add_details(details, meanings, origins):
+    for meaning in meanings:
+        if meaning and meaning not in details["meanings"]:
+            details["meanings"].append(meaning)
+    for origin in origins:
+        if origin not in details["origins"]:
+            details["origins"].append(origin)
+
+
+def glosses(nodes):
+    return list(dict.fromkeys(
+        node.text.strip() for node in nodes
+        if node.get(LANG, "eng") == "eng" and node.text and node.text.strip()
+    ))
+
+
+def word_senses(entry, senses, word):
+    # Match spelling- and reading-restricted senses to this particular form.
+    written = bool(entry.findall("k_ele"))
+    readings = {
+        reading.findtext("reb") for reading in entry.findall("r_ele")
+        if (not written and spelling(reading.findtext("reb")) == word)
+        or (written and (not reading.findall("re_restr")
+                         or any(spelling(part.text) == word for part in reading.findall("re_restr"))))
+    }
+    for sense in senses:
+        spellings = sense.findall("stagk")
+        restricted_readings = sense.findall("stagr")
+        if spellings and not any(spelling(part.text) == word for part in spellings):
+            continue
+        if restricted_readings and not any(part.text in readings for part in restricted_readings):
+            continue
+        yield sense
+
+
+def word_origin(node):
+    origin = {"language": node.get(LANG, "eng")}
+    if node.text and node.text.strip():
+        origin["word"] = node.text.strip()
+    if node.get("ls_type") == "part":
+        origin["partial"] = True
+    if node.get("ls_wasei") == "y":
+        origin["wasei"] = True
+    return origin
+
+
 def build(cache):
     groups = defaultdict(dict)
+    details_by_group = defaultdict(dict)
     excluded = set()
     sources = []
     for name, filename in FILES.items():
@@ -112,20 +160,35 @@ def build(cache):
             for word, priority in forms:
                 bucket = "常用" if topic == "扩展外来语" and priority < 45 else topic
                 groups[bucket][word] = min(priority, groups[bucket].get(word, 100))
+                details = details_by_group[bucket].setdefault(word, {"meanings": [], "origins": []})
+                if name == "JMnedict":
+                    translations = (glosses(trans.findall("trans_det")) for trans in entry.findall("trans")
+                                    if any(part.text in ({"place name"} if topic == "地名"
+                                           else {"full name of a particular person", "surname"})
+                                           for part in trans.findall("name_type")))
+                    add_details(details, translations, [])
+                else:
+                    relevant = list(word_senses(entry, senses, word))
+                    add_details(details, (glosses(sense.findall("gloss")) for sense in relevant),
+                                (word_origin(node) for sense in relevant for node in sense.findall("lsource")))
 
     words = set()
     counts = Counter()
+    details = {}
     for topic, maximum in TARGETS.items():
         candidates = sorted(groups[topic], key=lambda word: (groups[topic][word], stable_key(word)))
         selected = [word for word in candidates if word not in words][:maximum]
         words.update(selected)
+        for word in selected:
+            entry = details_by_group[topic][word]
+            details[word] = {"category": topic, **{key: value for key, value in entry.items() if value}}
         counts[topic] = len(selected)
     if len(words) < 4000 or any(not counts[topic] for topic in TARGETS):
         raise ValueError(f"Unexpected corpus size or coverage: {len(words)} entries, {dict(counts)}")
     print(f"{len(words)} training entries, {len(excluded)} spellings excluded from novel words")
     print(dict(counts))
     return {"words": sorted(words), "excluded": sorted(excluded - words),
-            "counts": dict(counts), "updated": min(source["date"] for source in sources),
+            "counts": dict(counts), "details": dict(sorted(details.items())), "updated": min(source["date"] for source in sources),
             "sources": sources}
 
 

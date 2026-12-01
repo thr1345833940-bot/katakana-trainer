@@ -25,6 +25,7 @@ export function Setup({ mode, initial, lexicon, libraries, tempWords, onBack, on
   const problem = setupProblem(mode, config, pools);
   const hasWords = usesWords(mode);
   const usesReal = hasWords && (mode !== 'word' || config.wordMix !== 'novel');
+  const showCategories = hasWords && mode !== 'mixed' && !tempWords && !!(lexicon.details || config.publicCategory);
   const reader = mode === 'flash' || mode === 'flow' || mode === 'mixed';
   const patch = (change: Partial<Config>) => setConfig((value) => ({ ...value, ...change }));
   function toggleLibrary(id: string) {
@@ -51,7 +52,7 @@ export function Setup({ mode, initial, lexicon, libraries, tempWords, onBack, on
             selected={config.seconds} onChange={(seconds) => patch({ seconds })} />
         </section>}
 
-        {mode === 'word' && <section>
+        {mode === 'word' && !config.publicCategory && <section>
           <h2>出题材料</h2>
           <Segments<Config['wordMix']> label="出题材料" items={[
             { value: 'real', label: '实际词汇' }, { value: 'blend', label: '混合 · 20% 陌生组合' },
@@ -99,21 +100,36 @@ export function Setup({ mode, initial, lexicon, libraries, tempWords, onBack, on
       </div>
 
       <div className="setup-aside">
-        {usesReal && <section className="panel setup-panel sources-panel">
+        {(usesReal || showCategories) && <section className="panel setup-panel sources-panel">
           <h2>词库来源</h2>
           {tempWords && <p className="muted">临时词库 · {numberLabel(tempWords.length)} 个词</p>}
-          <Segments label="自定义词库比例" items={RATIOS.map((ratio) => ({ value: ratio, label: ratio + '%' }))}
-            selected={config.ratio} onChange={(ratio) => patch({ ratio })} />
-          <div className="ratio-bar" aria-hidden="true"><span style={{ width: config.ratio + '%' }} /></div>
-          <div className="source-count"><span>自定义 {config.ratio}% · {numberLabel(pools.custom.length)} 词</span>
-            <span>公共 {100 - config.ratio}% · {numberLabel(pools.public.length)} 词</span></div>
-          {config.ratio > 0 && !tempWords && <div className="library-picks">
-            {libraries.map((library) => <label key={library.id} className="library-pick">
-              <input type="checkbox" checked={config.libraryIds.includes(library.id)} onChange={() => toggleLibrary(library.id)} />
-              <span>{library.name}</span><small>{numberLabel(library.words.length)} 词</small>
-            </label>)}
-            {!libraries.length && <Button onClick={onLibraries}>导入词库</Button>}
-          </div>}
+          {showCategories && <label className="public-category">公共词库分类
+            <select value={config.publicCategory ?? ''} onChange={(event) => {
+              const category = event.target.value;
+              patch(category ? { publicCategory: category, ratio: 0, wordMix: 'real' } : { publicCategory: undefined });
+            }}>
+              <option value="">不限定分类</option>
+              {config.publicCategory && !Object.hasOwn(lexicon.counts, config.publicCategory) &&
+                <option value={config.publicCategory}>{config.publicCategory}（当前不可用）</option>}
+              {Object.entries(lexicon.counts).map(([category, count]) =>
+                <option value={category} key={category}>{category} · {numberLabel(count)} 词</option>)}
+            </select>
+          </label>}
+          {config.publicCategory && <p className="source-count">仅使用此分类 · {numberLabel(pools.public.length)} 个符合词长的词</p>}
+          {usesReal && !config.publicCategory && <>
+            <Segments label="自定义词库比例" items={RATIOS.map((ratio) => ({ value: ratio, label: ratio + '%' }))}
+              selected={config.ratio} onChange={(ratio) => patch({ ratio })} />
+            <div className="ratio-bar" aria-hidden="true"><span style={{ width: config.ratio + '%' }} /></div>
+            <div className="source-count"><span>自定义 {config.ratio}% · {numberLabel(pools.custom.length)} 词</span>
+              <span>公共 {100 - config.ratio}% · {numberLabel(pools.public.length)} 词</span></div>
+            {config.ratio > 0 && !tempWords && <div className="library-picks">
+              {libraries.map((library) => <label key={library.id} className="library-pick">
+                <input type="checkbox" checked={config.libraryIds.includes(library.id)} onChange={() => toggleLibrary(library.id)} />
+                <span>{library.name}</span><small>{numberLabel(library.words.length)} 词</small>
+              </label>)}
+              {!libraries.length && <Button onClick={onLibraries}>导入词库</Button>}
+            </div>}
+          </>}
         </section>}
         {mode === 'mixed' && <section className="panel setup-panel">
           <h2>{config.minutes ? '训练顺序' : '每轮训练顺序'}</h2>

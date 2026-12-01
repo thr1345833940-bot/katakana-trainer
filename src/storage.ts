@@ -121,7 +121,9 @@ function validConfig(value: unknown): value is Config {
     value.minLength <= value.maxLength && includes(RATIOS, value.ratio) && strings(value.libraryIds, 500) &&
     includes(['real', 'novel', 'blend'], value.wordMix) && includes(['horizontal', 'vertical'], value.direction) &&
     includes(['sans', 'serif'], value.font) && inRange(value.size, 24, 116) && inRange(value.lineGap, 8, 80) &&
-    includes([3, 5, 7], value.density);
+    includes([3, 5, 7], value.density) &&
+    (value.publicCategory === undefined ||
+      (text(value.publicCategory) && value.ratio === 0 && value.wordMix === 'real'));
 }
 
 function validPreferences(value: unknown): value is Preferences {
