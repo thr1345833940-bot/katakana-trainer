@@ -8,7 +8,8 @@ import {
 } from 'lucide-react';
 import {
   deviceType, durationLabel, isReading, localDay, MODE_INFO, SECONDS, type Card, type Config,
-  type FlashResult, type Input, type Lexicon, type Observation, type RunState, type Vocabulary, type WordOrigin,
+  type CustomWordDetails, type FlashResult, type Input, type Lexicon, type Observation, type RunState,
+  type Vocabulary, type WordDetails,
 } from './model';
 import { confusedPairs } from './kana';
 import { currentCard, Deck, fillCards, type Knowledge, phaseFor, phasesFor, type Pools } from './training';
@@ -133,7 +134,7 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, customDetai
   }
 
   function clickStage(event: ReactMouseEvent<HTMLElement>) {
-    if (!event.detail) return;
+    if (!event.detail || (event.target as Element).closest('summary')) return;
     const previous = firstClick.current;
     if (previous && event.timeStamp - previous.time <= 400 &&
         Math.hypot(event.clientX - previous.x, event.clientY - previous.y) <= 36) {
@@ -336,7 +337,7 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, customDetai
     const target = event.target as HTMLElement | null;
     if (target?.matches('input, select, textarea, [contenteditable=true]')) return;
     if (event.key === 'Escape' && drive.current.playing) stopPlaying();
-    else if (event.code === 'Space' && !target?.closest('button')) {
+    else if (event.code === 'Space' && !target?.closest('button, summary')) {
       event.preventDefault();
       toggle();
     } else if (reading && event.key === 'ArrowLeft') advance(-1);
@@ -384,10 +385,7 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, customDetai
     const custom = item.source === 'custom' ? customDetails?.[item.item] : undefined;
     const publicEntry = lexicon.details?.[item.item];
     return {
-      category: publicEntry?.category,
-      meanings: custom?.meanings.length ? custom.meanings : publicEntry?.meanings?.map((sense) => sense.join('；')),
-      meaningLanguage: custom?.meanings.length ? undefined : 'en',
-      origins: custom?.origins.length ? custom.origins : publicEntry?.origins,
+      category: publicEntry?.category, custom, publicEntry,
     };
   }
 
@@ -455,7 +453,7 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, customDetai
         tabIndex={visibleCard?.kind === 'real' ? 0 : undefined}
         title={visibleCard?.kind === 'real' ? '双击或按 Enter 查看词条详情' : undefined}
         onKeyDown={(event) => {
-          if (event.key === 'Enter' && !event.repeat && visibleCard?.kind === 'real') {
+          if (event.target === event.currentTarget && event.key === 'Enter' && !event.repeat && visibleCard?.kind === 'real') {
             event.preventDefault();
             showDetails(visibleCard);
           }
@@ -530,14 +528,36 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, customDetai
   </main>;
 }
 
-function WordInformation({ category, meanings, meaningLanguage, origins }: {
-  category?: string; meanings?: string[]; meaningLanguage?: string; origins?: WordOrigin[];
+function MeaningList({ meanings, language }: { meanings: string[]; language?: string }) {
+  return <ul lang={language}>{meanings.map((meaning, index) => <li key={index}>{meaning}</li>)}</ul>;
+}
+
+function WordInformation({ category, custom, publicEntry }: {
+  category?: string; custom?: CustomWordDetails; publicEntry?: WordDetails;
 }) {
+  const hasCustomMeanings = !!custom?.meanings.length;
+  const meanings = hasCustomMeanings ? custom.meanings : publicEntry?.chineseMeanings;
+  const english = hasCustomMeanings ? undefined : publicEntry?.meanings?.map((sense) => sense.join('；'));
+  const isName = category === '人名' || category === '地名';
+  const origins = custom?.origins.length ? custom.origins : publicEntry?.origins;
+  const showEnglishInline = isName || !meanings?.length;
   return <dl className="word-information">
-    <dt>{meaningLanguage === 'en' && (category === '人名' || category === '地名') ? '名称原文' : '词义'}</dt>
-    <dd>{meanings?.length
-      ? <ul>{meanings.map((meaning, index) => <li key={index} lang={meaningLanguage}>{meaning}</li>)}</ul>
-      : '暂无词义资料'}</dd>
+    {meanings?.length ? <>
+      <dt>{hasCustomMeanings ? '词义' : isName ? '中文名称与说明' : '中文释义'}</dt>
+      <dd>
+        <MeaningList meanings={meanings} language={hasCustomMeanings ? undefined : 'zh-CN'} />
+        {!!english?.length && !showEnglishInline && <details className="english-meanings">
+          <summary>英文释义</summary>
+          <MeaningList meanings={english} language="en" />
+        </details>}
+      </dd>
+    </> : !english?.length && <>
+      <dt>词义</dt><dd>暂无词义资料</dd>
+    </>}
+    {!!english?.length && showEnglishInline && <>
+      <dt>{isName ? category + '原文' : '英文释义'}</dt>
+      <dd><MeaningList meanings={english} language={isName ? undefined : 'en'} /></dd>
+    </>}
     {!!origins?.length && <>
       <dt>词源</dt>
       <dd><ul>{origins.map((origin, index) => <li key={index}>

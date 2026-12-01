@@ -17,6 +17,16 @@
 
 公共词库改编自 Electronic Dictionary Research and Development Group 的 JMdict 与 JMnedict，底层词典版权归 James William Breen 和 Electronic Dictionary Research and Development Group 所有。改编集合按 CC BY-SA 4.0 分发。词库、设置及使用公共词的题面均可进入站内署名。
 
+## 中文释义与英语音标
+
+- 简体中文释义主要来自 [Tomoshi（Y1Z）开放词典 2026-11-16 的 zh_defs](https://github.com/tomoshi-app/tomoshi-dict-data/releases/tag/v2026-11-16)，该数据基于 JMdict，按 CC BY-SA 4.0 授权。本站按片假名拼写和英文义项筛选、合并释义，补写来源没有覆盖的义项。
+- 人地名的中文名称参照 [Wikidata](https://www.wikidata.org/wiki/Wikidata:Licensing)（CC0）、[GeoNames](https://www.geonames.org/export/)（CC BY 4.0）及常用译名，按原名称和日文表记匹配。来源中可明确识别的地名所属国家和人名简注也可用中文提供。词典的名称原文一并显示。
+- 英语音标来自 [ipa-dict 的 en_US 数据](https://github.com/open-dict-data/ipa-dict)（MIT），按已有的英语词源原文完整匹配。缺少可确认音标时使用 `null`。
+
+`public/lexicon-zh.json` 保存这些补充信息并纳入离线缓存。每个片假名词以原英文义项数组的紧凑 JSON（例如 `["cache"]`）为键保存中文释义。`englishIpa` 以小写词源原文为键保存音标。刷新可增加或修订英文义项，浏览器只给吻合的义项应用中文释义。待补项仍可查看原英文。
+
+## 刷新
+
 运行 python3 scripts/refresh-corpus.py 下载官方文件并复现筛选。使用 --cache 参数从同一版原始压缩包复现。每周及主分支发布时更新，上游下载或校验失败时暂停当次发布。
 
 - [EDRDG 许可与更新条件](https://www.edrdg.org/edrdg/licence.html)

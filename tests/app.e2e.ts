@@ -2,6 +2,7 @@ import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { BASIC } from '../src/kana';
 import type { Lexicon } from '../src/model';
+import { applyLexiconSupplement } from '../src/lexicon';
 
 const customWords = ['システム', 'ガバナンス', 'パイプライン', 'ヴァージョン'];
 const prompt = (page: Page) => page.locator('.reading-stage .prompt');
@@ -214,6 +215,10 @@ test('continues offline at the Pages subpath after cached build and retains libr
   await context.setOffline(true);
   await page.reload();
   await expect(page.getByRole('heading', { name: '片假名训练' })).toBeVisible();
+  await expect.poll(() => page.evaluate(async () => {
+    const response = await fetch('./lexicon-zh.json');
+    return (await response.json()).meanings['キャッシュ']['["cache"]'];
+  })).toBe('缓存');
   await setupFlash(page, 100);
   await expect(source(page)).toContainText('自定义词库');
   await end(page);
@@ -312,6 +317,7 @@ test('the combined plan advances and backgrounding pauses the active clock', asy
 
 test('public category training stays exclusive and word details pause the timer', async ({ page }, info) => {
   const lexicon = JSON.parse(await readFile('public/lexicon.json', 'utf8')) as Lexicon;
+  applyLexiconSupplement(lexicon, JSON.parse(await readFile('public/lexicon-zh.json', 'utf8')));
   const category = 'IT 与科技';
   await home(page);
   await page.locator('.mode-flash').click();
@@ -331,7 +337,13 @@ test('public category training stays exclusive and word details pause the timer'
     await stage.dblclick();
   }
   const dialog = page.getByRole('dialog', { name: word });
-  await expect(dialog.getByText(entry!.meanings![0].join('；'), { exact: true })).toBeVisible();
+  const english = entry!.meanings![0].join('；');
+  if (entry!.chineseMeanings?.length) {
+    await expect(dialog.getByText(entry!.chineseMeanings[0], { exact: true })).toBeVisible();
+    await expect(dialog.getByText(english, { exact: true })).toBeHidden();
+    await dialog.locator('summary', { hasText: '英文释义' }).click();
+  }
+  await expect(dialog.getByText(english, { exact: true })).toBeVisible();
   await expect(option(page, '继续')).toBeVisible();
   if (entry!.origins?.length) await expect(dialog.getByText('词源', { exact: true })).toBeVisible();
   await dialog.getByRole('button', { name: '关闭词条详情' }).click();
@@ -344,6 +356,27 @@ test('public category training stays exclusive and word details pause the timer'
   await page.reload();
   await option(page, '调整设置').click();
   await expect(page.getByLabel('公共词库分类')).toHaveValue(category);
+});
+
+test('public flash timeout shows Chinese and protects against a stale sense match', async ({ page }) => {
+  await page.clock.install();
+  await page.route('**/lexicon.json', (route) => route.fulfill({
+    json: {
+      words: ['キャッシュ'], excluded: [], updated: '', counts: { 'IT 与科技': 1 },
+      details: { 'キャッシュ': { category: 'IT 与科技', meanings: [['cache'], ['a newer dictionary sense']] } },
+    },
+  }));
+  await home(page);
+  await page.locator('.mode-flash').click();
+  await option(page, '0.5 秒').click();
+  await option(page, '开始训练').click();
+  await expect(prompt(page)).toHaveText('キャッシュ');
+  await page.clock.runFor(2_000);
+  const review = page.getByLabel('超时词义');
+  await expect(review.getByText('缓存', { exact: true })).toBeVisible();
+  await expect(review.locator('ul[lang="zh-CN"] li')).toHaveCount(1);
+  await review.locator('summary').click();
+  await expect(review.getByText('a newer dictionary sense', { exact: true })).toBeVisible();
 });
 
 test('lookup shows the source language and spelling on the treadmill', async ({ page }, info) => {

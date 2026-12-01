@@ -10,6 +10,7 @@ import { Statistics } from './Statistics';
 import { Settings, type InstallPrompt } from './Settings';
 import { SessionResult } from './SessionResult';
 import { collectDetails, exportVocabulary, FILE_LIMIT, mergeVocabulary, validVocabularyDetails } from './import-words';
+import { applyLexiconSupplement, type LexiconSupplement } from './lexicon';
 import { defaultConfig, localDay, type Config, type Lexicon, type Library, type Mode, type Observation, type RunState, type Vocabulary } from './model';
 import { downloadJson, makeBackup, Storage, type Snapshot } from './storage';
 import { Knowledge, makePools, newRun, setupProblem, type Pools } from './training';
@@ -37,7 +38,7 @@ function clientAsset(name: string) {
 }
 
 async function bootstrap(): Promise<Loaded> {
-  const [lexicon, storage] = await Promise.all([
+  const [lexicon, supplement, storage] = await Promise.all([
     fetch(clientAsset('lexicon.json')).then(async (response) => {
       if (!response.ok) throw new Error('公共词库加载失败。首次打开时需要联网。');
       const data: Lexicon = await response.json();
@@ -45,8 +46,12 @@ async function bootstrap(): Promise<Loaded> {
         throw new Error('公共词库数据不可用。');
       return data;
     }),
+    fetch(clientAsset('lexicon-zh.json'))
+      .then(async (response): Promise<LexiconSupplement | undefined> => response.ok ? response.json() : undefined)
+      .catch(() => undefined),
     Storage.open(),
   ]);
+  applyLexiconSupplement(lexicon, supplement);
   return { lexicon, storage, snapshot: await storage.read() };
 }
 

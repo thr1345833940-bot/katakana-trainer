@@ -88,6 +88,7 @@ export interface CustomWordDetails {
 export interface WordDetails {
   category: string;
   meanings?: string[][];
+  chineseMeanings?: string[];
   origins?: WordOrigin[];
 }
 
