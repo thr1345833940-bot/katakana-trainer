@@ -360,6 +360,10 @@ tbody th { font-weight: 560; }
 .word-details-heading { display: flex; align-items: start; justify-content: space-between; gap: 8px; }
 .word-details-heading h2 { font-family: var(--jp-sans); font-size: clamp(21px, 5vw, 31px); }
 .word-details-heading p, .word-information dt { color: var(--muted); font-size: 13px; }
+.word-speech { margin-top: 5px; }
+.speech-button { min-height: 36px; padding: 4px 8px; color: var(--ink); font-size: 13px; }
+.speech-issue { color: var(--muted); font-size: 13px; margin: 2px 0; }
+.origin-speech { min-width: 36px; padding-inline: 6px; vertical-align: middle; }
 .word-information { margin: 12px 0 0; }
 .word-information dt { margin-top: 12px; font-weight: 700; }
 .word-information dd { margin: 3px 0 0; }
@@ -425,7 +429,8 @@ tbody th { font-weight: 560; }
 }
 .feedback {
   position: absolute; left: 50%; bottom: 5px; transform: translateX(-50%); padding: 2px 9px;
-  border-radius: 6px; font-size: 13px; visibility: hidden; white-space: nowrap;
+  width: max-content; max-width: calc(100% - 16px); overflow-wrap: anywhere; text-align: center;
+  border-radius: 6px; font-size: 13px; visibility: hidden;
 }
 .feedback.visible { visibility: visible; background: var(--stable); color: var(--ink); }
 .answers { container-type: inline-size; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }

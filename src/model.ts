@@ -98,6 +98,7 @@ export interface Lexicon {
   updated: string;
   counts: Record<string, number>;
   details?: Record<string, WordDetails>;
+  categoryWords?: Record<string, string[]>;
 }
 
 export interface Card {
@@ -109,6 +110,7 @@ export interface Card {
   options?: string[];
   familiar?: boolean;
   flashResult?: FlashResult;
+  wrongChoice?: string;
 }
 
 interface EventBase {

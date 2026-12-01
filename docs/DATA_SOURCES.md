@@ -17,6 +17,10 @@
 
 公共词库改编自 Electronic Dictionary Research and Development Group 的 JMdict 与 JMnedict，底层词典版权归 James William Breen 和 Electronic Dictionary Research and Development Group 所有。改编集合按 CC BY-SA 4.0 分发。词库、设置及使用公共词的题面均可进入站内署名。
 
+## IT技术
+
+`public/lexicon-it.json` 是「IT技术」分类的片假名拼写数组，首批 1,019 个词取自提供的《基本情報技術者（FE）》词库。分类只读取拼写，归一化后去重。同一个词可以属于原有分类与「IT技术」，公共词库总数按拼写去重，已收录词的释义和词源继续来自公共词库。后续可向该数组增补词条。文件参与离线缓存与公共词库合并，上游定期刷新只重建基础词库。
+
 ## 中文释义与英语音标
 
 - 简体中文释义主要来自 [Tomoshi（Y1Z）开放词典 2026-11-16 的 zh_defs](https://github.com/tomoshi-app/tomoshi-dict-data/releases/tag/v2026-11-16)，该数据基于 JMdict，按 CC BY-SA 4.0 授权。本站按片假名拼写和英文义项筛选、合并释义，补写来源没有覆盖的义项。

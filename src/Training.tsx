@@ -8,12 +8,12 @@ import {
 } from 'lucide-react';
 import {
   deviceType, durationLabel, isReading, localDay, MODE_INFO, SECONDS, type Card, type Config,
-  type CustomWordDetails, type FlashResult, type Input, type Lexicon, type Observation, type RunState,
-  type Vocabulary, type WordDetails,
+  type FlashResult, type Input, type Lexicon, type Observation, type RunState, type Vocabulary,
 } from './model';
 import { confusedPairs } from './kana';
 import { currentCard, Deck, fillCards, type Knowledge, phaseFor, phasesFor, type Pools } from './training';
 import { Button, Kana, Message, ModeIcon, Segments } from './ui';
+import { WordInformation } from './WordInformation';
 
 export interface TrainingProps {
   seed: RunState;
@@ -29,8 +29,6 @@ export interface TrainingProps {
   onDisplaySettings: (config: Config) => void;
 }
 
-type Feedback = { card: Card; choice: string; remainingMs: number };
-const languages = new Intl.DisplayNames(['zh-CN'], { type: 'language' });
 const sourceNames = { public: '公共词库', custom: '自定义词库', novel: '陌生组合', kana: '' };
 
 function inputFor(event: ReactMouseEvent<HTMLButtonElement>): Input {
@@ -54,7 +52,7 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, customDetai
   const [run] = useState(() => structuredClone(seed));
   const [deck] = useState(() => new Deck(pools, knowledge));
   const [device] = useState(deviceType);
-  const [playing, setPlaying] = useState(!resumed && !document.hidden);
+  const [playing, setPlaying] = useState(!resumed && !document.hidden && !currentCard(run)?.wrongChoice);
   const [openedSettings, setOpenedSettings] = useState(false);
   const [detailCard, setDetailCard] = useState<Card | null>(null);
   const detailDialog = useRef<HTMLDialogElement>(null);
@@ -62,7 +60,6 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, customDetai
   const [displaySecond, setDisplaySecond] = useState(Math.floor(run.elapsedMs / 1000));
   const [, redraw] = useState(0);
   const drive = useRef({ playing, ended: false, previous: 0, written: run.elapsedMs, second: displaySecond });
-  const feedback = useRef<Feedback | null>(null);
   const track = useRef<HTMLDivElement>(null);
   const flashProgress = useRef<HTMLSpanElement>(null);
   const stageOwner = useRef<HTMLElement>(null);
@@ -73,9 +70,9 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, customDetai
   const reading = isReading(effective);
   const flash = effective === 'flash';
   const card = currentCard(run);
-  const visibleCard = feedback.current?.card ?? card;
+  const wrongChoice = card?.wrongChoice;
   const flashReview = flash && card?.flashResult === 'timeout';
-  const marked = visibleCard && knowledge.get(visibleCard.item, visibleCard.kind)?.marked;
+  const marked = card && knowledge.get(card.item, card.kind)?.marked;
 
   function base(at = Date.now()) {
     return { id: crypto.randomUUID(), runId: run.id, at, day: localDay(at), mode: phaseFor(run).mode, device };
@@ -134,15 +131,15 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, customDetai
   }
 
   function clickStage(event: ReactMouseEvent<HTMLElement>) {
-    if (!event.detail || (event.target as Element).closest('summary')) return;
+    if (!event.detail || (event.target as Element).closest('button, summary')) return;
     const previous = firstClick.current;
     if (previous && event.timeStamp - previous.time <= 400 &&
         Math.hypot(event.clientX - previous.x, event.clientY - previous.y) <= 36) {
       showDetails(previous.card);
       return;
     }
-    firstClick.current = visibleCard?.kind === 'real'
-      ? { card: visibleCard, time: event.timeStamp, x: event.clientX, y: event.clientY }
+    firstClick.current = card?.kind === 'real'
+      ? { card, time: event.timeStamp, x: event.clientX, y: event.clientY }
       : null;
   }
 
@@ -153,7 +150,7 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, customDetai
   function toggle() {
     if (drive.current.ended) return;
     if (drive.current.playing) stopPlaying();
-    else if (!(flash && card?.flashResult)) startClock();
+    else if (!currentCard(run)?.wrongChoice && !(flash && card?.flashResult)) startClock();
   }
 
   function finish() {
@@ -203,7 +200,7 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, customDetai
 
   function answer(choice: string, input: Input) {
     const item = currentCard(run);
-    if (!item?.correct || !drive.current.playing || feedback.current || drive.current.ended) return;
+    if (!item?.correct || !drive.current.playing || item.wrongChoice || drive.current.ended) return;
     const hit = choice === item.correct;
     const time = Math.max(1, run.stepMs);
     const event: Observation = {
@@ -215,17 +212,17 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, customDetai
     if (hit) {
       run.totals.correct += 1;
       run.totals.correctMs.push(time);
-    }
-    run.cursor += 1;
-    run.stepMs = 0;
-    if (hit) {
-      display([event]);
+      advance(1, 0, [event]);
     } else {
-      feedback.current = { card: item, choice, remainingMs: 540 };
-      fillCards(run, deck, phaseFor(run).mode);
-      save([event]);
-      redraw((id) => id + 1);
+      item.wrongChoice = choice;
+      stopPlaying([event]);
     }
+  }
+
+  function nextAnswer() {
+    if (!currentCard(run)?.wrongChoice || drive.current.ended) return;
+    if (!document.hidden) startClock();
+    advance(1);
   }
 
   function mark() {
@@ -250,7 +247,6 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, customDetai
     run.stepMs = 0;
     run.cards = [];
     run.sourceBlock = [];
-    feedback.current = null;
     display();
   }
 
@@ -281,19 +277,11 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, customDetai
       nextPhase();
       return;
     }
-    if (feedback.current) {
-      feedback.current.remainingMs -= dt;
-      if (feedback.current.remainingMs <= 0) {
-        feedback.current = null;
-        display();
-      }
-    } else {
-      run.stepMs += dt;
-      if (isReading(mode)) setShift();
-      if (run.stepMs >= run.config.seconds * 1000) {
-        if (mode === 'flash') stopPlaying(recordFlash('timeout'));
-        else if (mode === 'flow') advance(1, run.stepMs - run.config.seconds * 1000);
-      }
+    run.stepMs += dt;
+    if (isReading(mode)) setShift();
+    if (run.stepMs >= run.config.seconds * 1000) {
+      if (mode === 'flash') stopPlaying(recordFlash('timeout'));
+      else if (mode === 'flow') advance(1, run.stepMs - run.config.seconds * 1000);
     }
     if (run.elapsedMs - clock.written >= 4000) save();
   };
@@ -341,14 +329,15 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, customDetai
       event.preventDefault();
       toggle();
     } else if (reading && event.key === 'ArrowLeft') advance(-1);
-    else if (reading && event.key === 'ArrowRight') {
+    else if ((reading || wrongChoice) && event.key === 'ArrowRight') {
       event.preventDefault();
-      if (flash) nextFlash();
+      if (wrongChoice) nextAnswer();
+      else if (flash) nextFlash();
       else advance(1);
     }
     else if (reading && event.key.toLowerCase() === 'm') mark();
     else if (!reading && /^[1-4]$/.test(event.key)) {
-      const choice = visibleCard?.options?.[Number(event.key) - 1];
+      const choice = card?.options?.[Number(event.key) - 1];
       if (choice) answer(choice, '键盘');
     }
   };
@@ -380,27 +369,30 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, customDetai
   const direction = run.config.direction;
   const instruction = effective === 'contrast' ? '选出对应的片假名'
     : flash ? '认出后点下一个' : reading ? '读出或默读片假名' : '选出对应的平假名';
-  const options = visibleCard?.options ?? [];
+  const options = card?.options ?? [];
   function information(item: Card) {
-    const custom = item.source === 'custom' ? customDetails?.[item.item] : undefined;
-    const publicEntry = lexicon.details?.[item.item];
     return {
-      category: publicEntry?.category, custom, publicEntry,
+      word: item.item,
+      custom: item.source === 'custom' ? customDetails?.[item.item] : undefined,
+      publicEntry: lexicon.details?.[item.item],
+      expandEnglish: flash,
+      localOnly: item.source === 'custom',
     };
   }
 
   const detailInfo = detailCard ? information(detailCard) : undefined;
+  const detailCategory = (detailCard?.source === 'public' && run.config.publicCategory) || detailInfo?.publicEntry?.category;
 
   return <main ref={stageOwner} className="training">
     {detailCard && detailInfo && <dialog ref={detailDialog} className="word-details" aria-labelledby="word-details-title"
       onClose={() => setDetailCard(null)}>
       <div className="word-details-heading">
         <div><h2 id="word-details-title" lang="ja">{detailCard.item}</h2>
-          {detailInfo.category && <p>{detailInfo.category}</p>}</div>
+          {detailCategory && <p>{detailCategory}</p>}</div>
         <Button variant="quiet" className="icon-button" aria-label="关闭词条详情"
           onClick={() => detailDialog.current?.close()}><X size={20} /></Button>
       </div>
-      <WordInformation {...detailInfo} />
+      <WordInformation key={detailCard.item} {...detailInfo} />
     </dialog>}
     <header className="training-header">
       <Button className="icon-button" variant="quiet" aria-label="返回训练台" title="保存并返回训练台"
@@ -443,19 +435,19 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, customDetai
 
     <div className={'training-main' + (reading ? ' is-reading' : '')}>
       <div className="training-meta">
-        <span>{flashReview ? '本词超时，查看词义' : playing ? instruction : '已暂停'}</span>
-        {visibleCard?.source === 'public'
-          ? <a href="./lexicon-license.html" target="_blank" rel="noopener">公共词库 · EDRDG</a>
-          : <span>{visibleCard ? sourceNames[visibleCard.source] : ''}</span>}
+        <span>{flashReview ? '本词超时，查看词义' : wrongChoice ? '答错，查看正确答案' : playing ? instruction : '已暂停'}</span>
+        {card?.source === 'public'
+          ? <a href="./lexicon-license.html" target="_blank" rel="noopener">公共词库</a>
+          : <span>{card ? sourceNames[card.source] : ''}</span>}
       </div>
       <section className={'reading-stage ' + direction + (effective === 'flow' ? ' flow-stage' : '') + (flashReview ? ' flash-revealed' : '')}
         aria-label="题目" data-testid="reading-stage" onClick={clickStage}
-        tabIndex={visibleCard?.kind === 'real' ? 0 : undefined}
-        title={visibleCard?.kind === 'real' ? '双击或按 Enter 查看词条详情' : undefined}
+        tabIndex={card?.kind === 'real' ? 0 : undefined}
+        title={card?.kind === 'real' ? '双击或按 Enter 查看词条详情' : undefined}
         onKeyDown={(event) => {
-          if (event.target === event.currentTarget && event.key === 'Enter' && !event.repeat && visibleCard?.kind === 'real') {
+          if (event.target === event.currentTarget && event.key === 'Enter' && !event.repeat && card?.kind === 'real') {
             event.preventDefault();
-            showDetails(visibleCard);
+            showDetails(card);
           }
         }}>
         {effective === 'flow' ? <>
@@ -474,22 +466,22 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, customDetai
               </div>;
             })}
           </div>
-        </> : visibleCard && <Kana word={visibleCard.cue} config={run.config} className="prompt" />}
+        </> : card && <Kana word={card.cue} config={run.config} className="prompt" />}
         {flash && !flashReview && <div className="flash-timer" aria-hidden="true"><span ref={flashProgress} /></div>}
-        {flashReview && visibleCard && <div className="flash-review" aria-label="超时词义" aria-live="polite">
-          <WordInformation {...information(visibleCard)} />
+        {flashReview && <div className="flash-review" aria-label="超时词义" aria-live="polite">
+          <WordInformation key={card.item} {...information(card)} />
         </div>}
-        {!reading && <span role="status" className={'feedback' + (feedback.current ? ' visible' : '')}>
-          {feedback.current && <>{effective === 'contrast' ? '正确字形' : '正确读法'} <b lang="ja">{feedback.current.card.correct}</b></>}
+        {!reading && <span role="status" className={'feedback' + (wrongChoice ? ' visible' : '')}>
+          {wrongChoice && <>{effective === 'contrast' ? '正确字形' : '正确读法'} <b lang="ja">{card.correct}</b></>}
         </span>}
       </section>
       {!reading && <div className={'answers' + (options.length === 3 ? ' three' : '')} role="group" aria-label="答案选项">
         {options.map((choice, index) => {
-          const feedbackStyle = feedback.current ? choice === visibleCard?.correct ? ' correct'
-            : choice === feedback.current.choice ? ' incorrect' : '' : '';
+          const feedbackStyle = wrongChoice ? choice === card.correct ? ' correct'
+            : choice === wrongChoice ? ' incorrect' : '' : '';
           return <button type="button" key={index} lang="ja" className={'answer' + feedbackStyle}
             style={{ '--answer-length': [...choice].length } as CSSProperties}
-            disabled={!playing || !!feedback.current} onClick={(event) => answer(choice, inputFor(event))}>
+            disabled={!playing} onClick={(event) => answer(choice, inputFor(event))}>
             <kbd aria-hidden="true">{index + 1}</kbd><span>{choice}</span>
             {feedbackStyle === ' correct' && <Check size={16} aria-hidden="true" />}
           </button>;
@@ -506,8 +498,10 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, customDetai
       <div className="transport">
         {reading && <Button className="icon-button" aria-label="上一个词" title="上一个词（←）"
           disabled={run.cursor <= run.sequenceStart} onClick={() => advance(-1)}><SkipBack size={18} /></Button>}
-        <Button variant={flash ? 'neutral' : 'primary'} disabled={flash && !!card?.flashResult} onClick={toggle}>
-          {playing ? <Pause size={18} /> : <Play size={18} />}{playing ? '暂停' : '继续'}</Button>
+        {wrongChoice
+          ? <Button variant="primary" title="下一题（→）" onClick={nextAnswer}>下一题<ArrowRight size={18} /></Button>
+          : <Button variant={flash ? 'neutral' : 'primary'} disabled={flash && !!card?.flashResult} onClick={toggle}>
+            {playing ? <Pause size={18} /> : <Play size={18} />}{playing ? '暂停' : '继续'}</Button>}
         {reading && <>
           {!flash && <Button className="icon-button" aria-label="跳过当前词" title="跳过当前词（→）"
             onClick={() => advance(1)}><SkipForward size={18} /></Button>}
@@ -519,53 +513,12 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, customDetai
       {flash && <Button variant="primary" className="flash-next" title="下一个（→）"
         onClick={nextFlash}>下一个<ArrowRight size={19} /></Button>}
       <div className="live-hint">
-        {reading ? <><ArrowRight size={13} /> {run.config.seconds} 秒{flash ? '限时' : '/词'}</> : <span>键盘 1–4 作答</span>}
+        {reading ? <><ArrowRight size={13} /> {run.config.seconds} 秒{flash ? '限时' : '/词'}</>
+          : <span>{wrongChoice ? '→ 下一题' : '键盘 1–4 作答'}</span>}
       </div>
     </footer>
     {phase.seconds > 0 && <div className="time-rule" aria-hidden="true">
       <span style={{ width: Math.max(0, 100 - (phaseDeadline(run) - run.elapsedMs) / phase.seconds / 10) + '%' }} />
     </div>}
   </main>;
-}
-
-function MeaningList({ meanings, language }: { meanings: string[]; language?: string }) {
-  return <ul lang={language}>{meanings.map((meaning, index) => <li key={index}>{meaning}</li>)}</ul>;
-}
-
-function WordInformation({ category, custom, publicEntry }: {
-  category?: string; custom?: CustomWordDetails; publicEntry?: WordDetails;
-}) {
-  const hasCustomMeanings = !!custom?.meanings.length;
-  const meanings = hasCustomMeanings ? custom.meanings : publicEntry?.chineseMeanings;
-  const english = hasCustomMeanings ? undefined : publicEntry?.meanings?.map((sense) => sense.join('；'));
-  const isName = category === '人名' || category === '地名';
-  const origins = custom?.origins.length ? custom.origins : publicEntry?.origins;
-  const showEnglishInline = isName || !meanings?.length;
-  return <dl className="word-information">
-    {meanings?.length ? <>
-      <dt>{hasCustomMeanings ? '词义' : isName ? '中文名称与说明' : '中文释义'}</dt>
-      <dd>
-        <MeaningList meanings={meanings} language={hasCustomMeanings ? undefined : 'zh-CN'} />
-        {!!english?.length && !showEnglishInline && <details className="english-meanings">
-          <summary>英文释义</summary>
-          <MeaningList meanings={english} language="en" />
-        </details>}
-      </dd>
-    </> : !english?.length && <>
-      <dt>词义</dt><dd>暂无词义资料</dd>
-    </>}
-    {!!english?.length && showEnglishInline && <>
-      <dt>{isName ? category + '原文' : '英文释义'}</dt>
-      <dd><MeaningList meanings={english} language={isName ? undefined : 'en'} /></dd>
-    </>}
-    {!!origins?.length && <>
-      <dt>词源</dt>
-      <dd><ul>{origins.map((origin, index) => <li key={index}>
-        {origin.wasei ? '和制外来语（' + languages.of(origin.language) + '）' : languages.of(origin.language)}
-        {origin.word && <> · <span lang={origin.language}>{origin.word}</span></>}
-        {origin.ipa && <> <span className="origin-ipa">{origin.ipa}</span></>}
-        {origin.partial && '（部分词源）'}
-      </li>)}</ul></dd>
-    </>}
-  </dl>;
 }

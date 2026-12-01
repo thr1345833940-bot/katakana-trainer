@@ -9,6 +9,23 @@ const prompt = (page: Page) => page.locator('.reading-stage .prompt');
 const option = (page: Page, label: string) => page.getByRole('button', { name: label, exact: true });
 const source = (page: Page) => page.locator('.training-meta').locator(':scope > :last-child');
 
+type TestVoice = { lang: string; localService: boolean };
+
+async function mockSpeech(page: Page, voices: TestVoice[]) {
+  await page.addInitScript((voiceList) => {
+    const calls: unknown[] = [];
+    Object.defineProperty(window, 'testSpeechCalls', { value: calls });
+    Object.defineProperty(window, 'speechSynthesis', { value: {
+      getVoices: () => voiceList,
+      cancel: () => calls.push('cancel'),
+      speak: (speech: SpeechSynthesisUtterance) => calls.push([speech.text, speech.lang, speech.voice?.localService]),
+    } });
+    Object.defineProperty(window, 'SpeechSynthesisUtterance', { value: class {
+      constructor(readonly text: string) {}
+    } });
+  }, voices);
+}
+
 async function home(page: Page) {
   await page.goto('.');
   await expect(page.getByRole('heading', { name: '片假名训练', exact: true })).toBeVisible();
@@ -141,6 +158,10 @@ test('quiz handles correct and wrong choices, records answer method, and reports
   const wrong = answerOptions.findIndex((text) => text !== hira(afterCorrect));
   await answers.nth(wrong).click();
   await expect(page.getByRole('status').filter({ hasText: '正确读法' })).toContainText(hira(afterCorrect));
+  await expect(prompt(page)).toHaveText(afterCorrect);
+  await expect(answers.nth(wrong)).toBeDisabled();
+  if (info.project.name === 'mobile') await option(page, '下一题').tap();
+  else await page.keyboard.press('ArrowRight');
   await expect(prompt(page)).not.toHaveText(afterCorrect);
   await end(page);
   await expect(page.locator('.stat').filter({ hasText: '实际作答' })).toHaveText('实际作答2' + '50% 正确');
@@ -219,6 +240,7 @@ test('continues offline at the Pages subpath after cached build and retains libr
     const response = await fetch('./lexicon-zh.json');
     return (await response.json()).meanings['キャッシュ']['["cache"]'];
   })).toBe('缓存');
+  expect(await page.evaluate(async () => (await (await fetch('./lexicon-it.json')).json()).length)).toBeGreaterThan(0);
   await setupFlash(page, 100);
   await expect(source(page)).toContainText('自定义词库');
   await end(page);
@@ -267,6 +289,7 @@ test('full JSON backup preserves settings, words, actual answers and paused trai
 });
 
 test('similar-shape and novel-word drills run with the correct material', async ({ page }) => {
+  await page.clock.install();
   await home(page);
   await page.locator('.mode-contrast').click();
   await option(page, '开始训练').click();
@@ -275,7 +298,22 @@ test('similar-shape and novel-word drills run with the correct material', async 
   const letters = await contrasts.locator('span').allTextContents();
   expect(letters.length).toBeGreaterThanOrEqual(2);
   expect(letters.every((letter) => /^[ァ-ヶ]+$/u.test(letter))).toBe(true);
-  await contrasts.first().click();
+  const contrastPrompt = await prompt(page).innerText();
+  const wrong = letters.findIndex((letter) => hira(letter) !== contrastPrompt);
+  await contrasts.nth(wrong).click();
+  const remaining = await page.locator('.training-clock').innerText();
+  await page.clock.runFor(3_000);
+  await expect(prompt(page)).toHaveText(contrastPrompt);
+  await expect(page.locator('.training-clock')).toHaveText(remaining);
+  await expect(contrasts.nth(wrong)).toHaveClass(/incorrect/u);
+  await option(page, '返回训练台').click();
+  await page.reload();
+  await option(page, '继续训练').click();
+  await expect(prompt(page)).toHaveText(contrastPrompt);
+  await expect(page.getByRole('status').filter({ hasText: '正确字形' })).toBeVisible();
+  await expect(page.locator('.training-counts')).toContainText('1 题作答');
+  await option(page, '下一题').click();
+  await expect(prompt(page)).not.toHaveText(contrastPrompt);
   await end(page);
   await option(page, '返回训练台').click();
   await page.locator('.mode-word').click();
@@ -285,6 +323,14 @@ test('similar-shape and novel-word drills run with the correct material', async 
   await option(page, '开始训练').click();
   await expect(prompt(page)).toHaveText(/^[ァ-ヶー]{4}$/u);
   await expect(source(page)).toHaveText('陌生组合');
+  const novel = await prompt(page).innerText();
+  const novelOptions = await contrasts.locator('span').allTextContents();
+  await contrasts.nth(novelOptions.findIndex((text) => text !== hira(novel))).click();
+  await page.clock.runFor(3_000);
+  await expect(prompt(page)).toHaveText(novel);
+  await expect(page.getByRole('status').filter({ hasText: '正确读法' })).toContainText(hira(novel));
+  await option(page, '下一题').click();
+  await expect(prompt(page)).not.toHaveText(novel);
   await end(page);
 });
 
@@ -297,6 +343,14 @@ test('the combined plan advances and backgrounding pauses the active clock', asy
   await expect(page.getByRole('heading', { name: '单字符识别' })).toBeVisible();
   await page.clock.runFor(31_000);
   await expect(page.getByRole('heading', { name: '相似字形辨别' })).toBeVisible();
+  const beforeReview = await prompt(page).innerText();
+  const choices = page.getByRole('group', { name: '答案选项' }).getByRole('button');
+  const labels = await choices.locator('span').allTextContents();
+  await choices.nth(labels.findIndex((choice) => hira(choice) !== beforeReview)).click();
+  await page.clock.runFor(50_000);
+  await expect(prompt(page)).toHaveText(beforeReview);
+  await expect(page.getByRole('heading', { name: '相似字形辨别' })).toBeVisible();
+  await option(page, '下一题').click();
   await page.evaluate(() => {
     Object.defineProperty(document, 'hidden', { configurable: true, value: true });
     document.dispatchEvent(new Event('visibilitychange'));
@@ -340,8 +394,7 @@ test('public category training stays exclusive and word details pause the timer'
   const english = entry!.meanings![0].join('；');
   if (entry!.chineseMeanings?.length) {
     await expect(dialog.getByText(entry!.chineseMeanings[0], { exact: true })).toBeVisible();
-    await expect(dialog.getByText(english, { exact: true })).toBeHidden();
-    await dialog.locator('summary', { hasText: '英文释义' }).click();
+    await expect(dialog.locator('summary', { hasText: '英文释义' })).toHaveCount(0);
   }
   await expect(dialog.getByText(english, { exact: true })).toBeVisible();
   await expect(option(page, '继续')).toBeVisible();
@@ -358,12 +411,37 @@ test('public category training stays exclusive and word details pause the timer'
   await expect(page.getByLabel('公共词库分类')).toHaveValue(category);
 });
 
+test('the IT technical category uses the supplied word membership', async ({ page }) => {
+  const words = new Set<string>(JSON.parse(await readFile('public/lexicon-it.json', 'utf8')));
+  await home(page);
+  await option(page, '词库').click();
+  await expect(page.locator('.public-library dt').filter({ hasText: /^IT技术$/u })).toBeVisible();
+  await option(page, '训练台').click();
+  await page.locator('.mode-flash').click();
+  await option(page, '5 秒').click();
+  const categories = page.getByLabel('公共词库分类');
+  await expect(categories.locator('option[value="IT技术"]')).toContainText(words.size.toLocaleString('zh-CN'));
+  await categories.selectOption('IT技术');
+  await option(page, '开始训练').click();
+  for (let i = 0; i < 6; i += 1) {
+    expect(words.has(await prompt(page).innerText())).toBe(true);
+    await option(page, '下一个').click();
+  }
+});
+
 test('public flash timeout shows Chinese and protects against a stale sense match', async ({ page }) => {
+  await mockSpeech(page, [
+    { lang: 'en-GB', localService: false },
+    { lang: 'en-US', localService: true },
+    { lang: 'ja-JP', localService: true },
+  ]);
   await page.clock.install();
+  await page.route('**/lexicon-it.json', (route) => route.fulfill({ json: [] }));
   await page.route('**/lexicon.json', (route) => route.fulfill({
     json: {
       words: ['キャッシュ'], excluded: [], updated: '', counts: { 'IT 与科技': 1 },
-      details: { 'キャッシュ': { category: 'IT 与科技', meanings: [['cache'], ['a newer dictionary sense']] } },
+      details: { 'キャッシュ': { category: 'IT 与科技', meanings: [['cache'], ['a newer dictionary sense']],
+        origins: [{ language: 'eng', word: 'cache' }] } },
     },
   }));
   await home(page);
@@ -371,15 +449,27 @@ test('public flash timeout shows Chinese and protects against a stale sense matc
   await option(page, '0.5 秒').click();
   await option(page, '开始训练').click();
   await expect(prompt(page)).toHaveText('キャッシュ');
+  expect(await page.evaluate(() => Reflect.get(window, 'testSpeechCalls'))).toEqual([]);
   await page.clock.runFor(2_000);
   const review = page.getByLabel('超时词义');
   await expect(review.getByText('缓存', { exact: true })).toBeVisible();
   await expect(review.locator('ul[lang="zh-CN"] li')).toHaveCount(1);
-  await review.locator('summary').click();
   await expect(review.getByText('a newer dictionary sense', { exact: true })).toBeVisible();
+  await review.getByRole('button', { name: '日语发音' }).click();
+  await review.getByRole('button', { name: '朗读英文释义' }).click();
+  await review.getByRole('button', { name: '英语词源发音 cache' }).click();
+  expect(await page.evaluate(() => Reflect.get(window, 'testSpeechCalls'))).toEqual([
+    'cancel', ['キャッシュ', 'ja-JP', true],
+    'cancel', ['cache. a newer dictionary sense', 'en-US', true],
+    'cancel', ['cache', 'en-US', true],
+  ]);
+  await option(page, '下一个').click();
+  await expect(review).toHaveCount(0);
+  expect(await page.evaluate(() => Reflect.get(window, 'testSpeechCalls').at(-1))).toBe('cancel');
 });
 
 test('lookup shows the source language and spelling on the treadmill', async ({ page }, info) => {
+  await page.route('**/lexicon-it.json', (route) => route.fulfill({ json: [] }));
   await page.route('**/lexicon.json', (route) => route.fulfill({
     json: {
       words: ['カレー'], excluded: [], updated: '', counts: { '常用': 1 },
@@ -408,6 +498,10 @@ test('lookup shows the source language and spelling on the treadmill', async ({ 
 });
 
 test('rich wordlist survives timeout, reload, temporary save and export', async ({ page }) => {
+  await mockSpeech(page, [
+    { lang: 'ja-JP', localService: true },
+    { lang: 'en-US', localService: false },
+  ]);
   await page.clock.install();
   await home(page);
   await option(page, '词库').click();
@@ -429,6 +523,10 @@ test('rich wordlist survives timeout, reload, temporary save and export', async 
   const review = page.getByLabel('超时词义');
   await expect(review.getByText('用于测试的自定义缓存释义')).toBeVisible();
   await expect(review.getByText('/kæʃ/')).toBeVisible();
+  await review.getByRole('button', { name: '日语发音' }).click();
+  await review.getByRole('button', { name: '英语词源发音 cache' }).click();
+  await expect(review.getByText('当前设备没有可用的本地英语语音。')).toBeVisible();
+  expect(await page.evaluate(() => Reflect.get(window, 'testSpeechCalls'))).toEqual(['cancel', ['キャッシュ', 'ja-JP', true]]);
   await expect(page.locator('.training-counts')).toContainText('1 超时');
   await page.clock.runFor(2_000);
   await expect(page.locator('.training-counts')).toContainText('1 超时');

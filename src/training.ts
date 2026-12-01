@@ -133,9 +133,14 @@ export function makePools(config: Config, lexicon: Lexicon, libraries: readonly 
     corpusIndex.set(lexicon, corpus);
   }
   const customIndex = new Set(custom);
+  const category = config.publicCategory;
+  let publicWords = lexicon.words;
+  if (category) {
+    const members = lexicon.categoryWords?.[category];
+    publicWords = Array.isArray(members) ? members : publicWords.filter((word) => lexicon.details?.[word]?.category === category);
+  }
   return {
-    public: lexicon.words.filter((word) => eligible(word) &&
-      (!config.publicCategory || lexicon.details?.[word]?.category === config.publicCategory)),
+    public: publicWords.filter(eligible),
     custom: custom.filter(eligible),
     known: { has: (word) => corpus.has(word) || customIndex.has(word) },
   };

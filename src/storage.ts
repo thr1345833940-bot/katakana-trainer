@@ -172,8 +172,10 @@ function validRun(value: unknown): value is RunState | null {
     (card.familiar === undefined || typeof card.familiar === 'boolean') &&
     (card.flashResult === undefined || includes(['recognized', 'timeout'], card.flashResult)) &&
     (card.options === undefined
-      ? card.correct === undefined
-      : strings(card.options, 4) && card.options.length >= 2 && text(card.correct) && card.options.includes(card.correct)));
+      ? card.correct === undefined && card.wrongChoice === undefined
+      : strings(card.options, 4) && card.options.length >= 2 && text(card.correct) && card.options.includes(card.correct) &&
+        (card.wrongChoice === undefined ||
+          (text(card.wrongChoice) && card.options.includes(card.wrongChoice) && card.wrongChoice !== card.correct))));
   const t = value.totals;
   return validCards && isObject(t) && count(t.shown) && count(t.answered) && count(t.correct) &&
     (t.flashRecognized === undefined || count(t.flashRecognized)) &&

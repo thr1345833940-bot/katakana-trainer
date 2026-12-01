@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { exportVocabulary, importWords, mergeVocabulary, mergeWords } from '../src/import-words';
 import { confusedPairs, hiragana, normalizeWord, novelWord, wordLength } from '../src/kana';
+import { addPublicCategory } from '../src/lexicon';
 import { byDifficulty, daily, rollup } from '../src/metrics';
 import { DEFAULT_PREFERENCES, defaultConfig, type Lexicon, type Observation } from '../src/model';
 import { makeBackup, readBackup } from '../src/storage';
@@ -66,6 +67,20 @@ it('round-trips meanings and IPA and rejects an English origin with an omitted I
 });
 
 describe('training schedule', () => {
+  it('adds a public category without counting overlapping words twice or changing their original category', () => {
+    const corpus = structuredClone(lexicon);
+    corpus.details = { 'カメラ': { category: '常用', meanings: [['camera']] } };
+    corpus.counts = { '常用': 1 };
+    addPublicCategory(corpus, 'IT技术', ['ｶﾒﾗ', 'カメラ', 'ピャミネ', 'バイナリ', 'invalid']);
+    const config = defaultConfig('flash');
+    expect(corpus.counts).toEqual({ '常用': 1, 'IT技术': 3 });
+    expect(makePools(config, corpus, []).public).toHaveLength(6);
+    expect(makePools({ ...config, publicCategory: '常用' }, corpus, []).public).toEqual(['カメラ']);
+    expect(makePools({ ...config, publicCategory: 'IT技术' }, corpus, []).public).toEqual(['カメラ', 'ピャミネ', 'バイナリ']);
+    expect(corpus.excluded).toEqual([]);
+    expect(corpus.details['カメラ'].meanings).toEqual([['camera']]);
+  });
+
   it('uses each exact public/custom ratio per four real draws', () => {
     for (const ratio of [0, 25, 50, 75, 100] as const) {
       const run = newRun('flash', { ...defaultConfig('flash'), ratio });

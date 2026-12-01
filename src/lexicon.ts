@@ -1,9 +1,27 @@
 import type { Lexicon } from './model';
+import { normalizeWord } from './kana';
 
 export interface LexiconSupplement {
   version: 1;
   meanings: Record<string, Record<string, string>>;
   englishIpa: Record<string, string>;
+}
+
+export function addPublicCategory(lexicon: Lexicon, category: string, input: unknown) {
+  if (!Array.isArray(input)) return;
+  const words = new Set<string>();
+  for (const entry of input) {
+    const word = typeof entry === 'string' ? normalizeWord(entry) : null;
+    if (word) words.add(word);
+  }
+  if (!words.size) return;
+
+  const details = lexicon.details ??= {};
+  for (const word of words) details[word] ??= { category };
+  lexicon.words = [...new Set([...lexicon.words, ...words])];
+  lexicon.excluded = lexicon.excluded.filter((word) => !words.has(word));
+  lexicon.counts[category] = words.size;
+  (lexicon.categoryWords ??= {})[category] = [...words];
 }
 
 export function applyLexiconSupplement(lexicon: Lexicon, supplement?: LexiconSupplement) {
