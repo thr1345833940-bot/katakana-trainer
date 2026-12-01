@@ -38,6 +38,10 @@ export function SessionResult({ run, libraries, onHome, onRepeat, onSaveTemp }:
       <Stat label="实际作答" value={numberLabel(totals.answered)}
         detail={totals.answered ? Math.round(totals.correct / totals.answered * 100) + '% 正确' : undefined} />
       <Stat label="正确耗时中位数" value={msLabel(median(totals.correctMs))} />
+      {(run.mode === 'flash' || totals.flashRecognized !== undefined || totals.flashTimeouts !== undefined) && <>
+        <Stat label="闪读限时识别" value={numberLabel(totals.flashRecognized ?? 0)} />
+        <Stat label="闪读超时" value={numberLabel(totals.flashTimeouts ?? 0)} />
+      </>}
     </div>
     {run.tempWords && <section className="panel setup-panel">
       <h2>临时词库 · {run.tempWords.length} 个词</h2>

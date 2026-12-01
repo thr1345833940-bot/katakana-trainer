@@ -9,8 +9,8 @@ import { Libraries } from './Libraries';
 import { Statistics } from './Statistics';
 import { Settings, type InstallPrompt } from './Settings';
 import { SessionResult } from './SessionResult';
-import { mergeWords } from './import-words';
-import { defaultConfig, localDay, type Config, type Lexicon, type Library, type Mode, type Observation, type RunState } from './model';
+import { collectDetails, exportVocabulary, FILE_LIMIT, mergeVocabulary, validVocabularyDetails } from './import-words';
+import { defaultConfig, localDay, type Config, type Lexicon, type Library, type Mode, type Observation, type RunState, type Vocabulary } from './model';
 import { downloadJson, makeBackup, Storage, type Snapshot } from './storage';
 import { Knowledge, makePools, newRun, setupProblem, type Pools } from './training';
 import { Button, Message } from './ui';
@@ -18,14 +18,18 @@ import './styles.css';
 
 type Scene =
   | { screen: Route }
-  | { screen: 'setup'; mode: Mode; context?: { temp: string[]; config: Config } }
-  | { screen: 'training'; run: RunState; pools: Pools; resumed: boolean }
+  | { screen: 'setup'; mode: Mode; context?: { temp: Vocabulary; config: Config } }
+  | { screen: 'training'; run: RunState; pools: Pools; resumed: boolean; customDetails?: Vocabulary['details'] }
   | { screen: 'result'; run: RunState };
 
 interface Loaded {
   lexicon: Lexicon;
   storage: Storage;
   snapshot: Snapshot;
+}
+
+function temporaryVocabulary(run: RunState): Vocabulary | undefined {
+  return run.tempWords ? { words: run.tempWords, details: run.tempDetails } : undefined;
 }
 
 function clientAsset(name: string) {
@@ -176,9 +180,9 @@ function App({ lexicon, storage, snapshot, offlineReady, install, onInstall }:
   }
 
   const configFor = (mode: Mode) => preferences.configs[mode] ?? defaultConfig(mode);
-  async function start(mode: Mode, config: Config, temp?: string[], resume?: RunState) {
+  async function start(mode: Mode, config: Config, temp?: Vocabulary, resume?: RunState) {
     if (starting.current) return;
-    const pools = makePools(config, lexicon, libraries, temp);
+    const pools = makePools(config, lexicon, libraries, temp?.words);
     const problem = setupProblem(mode, config, pools);
     if (problem) {
       setScene({ screen: 'setup', mode, context: temp ? { temp, config } : undefined });
@@ -193,13 +197,15 @@ function App({ lexicon, storage, snapshot, offlineReady, install, onInstall }:
         return;
       }
       releaseRun.current = lock;
-      const run = resume ?? newRun(mode, config, temp);
+      const run = resume ?? newRun(mode, config, temp?.words, temp?.details);
       if (!resume) {
         remember(mode, config, !!temp);
         persist(run, []);
       }
       setRouteError('');
-      setScene({ screen: 'training', run, pools, resumed: !!resume });
+      const customDetails = temp ? temp.details :
+        collectDetails(libraries.filter((library) => config.libraryIds.includes(library.id)));
+      setScene({ screen: 'training', run, pools, resumed: !!resume, customDetails });
     } catch (err) {
       releaseAfterSave();
       setRouteError((err as Error).message);
@@ -210,7 +216,7 @@ function App({ lexicon, storage, snapshot, offlineReady, install, onInstall }:
 
   function quick() {
     const run = checkpoint.current;
-    if (run) void start(run.mode, run.config, run.tempWords, run);
+    if (run) void start(run.mode, run.config, temporaryVocabulary(run), run);
     else void start(preferences.lastMode, configFor(preferences.lastMode));
   }
 
@@ -225,6 +231,10 @@ function App({ lexicon, storage, snapshot, offlineReady, install, onInstall }:
   }
 
   async function saveLibrary(library: Library) {
+    if (!validVocabularyDetails(library.details, library.words))
+      throw new Error('每词最多 12 条释义、8 条词源。请分开保存。');
+    if (new Blob([JSON.stringify(exportVocabulary(library.name, library))]).size > FILE_LIMIT)
+      throw new Error('词库文件超过 8 MB，请分开保存。');
     await storage.saveLibrary(library);
     setLibraries((list) => [library, ...list.filter((item) => item.id !== library.id)]);
   }
@@ -235,8 +245,9 @@ function App({ lexicon, storage, snapshot, offlineReady, install, onInstall }:
   }
 
   if (scene.screen === 'training') {
-    const { run, resumed, pools } = scene;
+    const { run, resumed, pools, customDetails } = scene;
     return <Training key={run.id} seed={run} resumed={resumed} pools={pools} knowledge={knowledge} lexicon={lexicon}
+      customDetails={customDetails}
       persistenceError={persistenceError} onCommit={persist}
       onExit={() => { releaseAfterSave(); move('home'); }}
       onFinish={(finished) => { releaseAfterSave(); setScene({ screen: 'result', run: finished }); }}
@@ -250,14 +261,14 @@ function App({ lexicon, storage, snapshot, offlineReady, install, onInstall }:
     {scene.screen === 'home' && <Home last={preferences.lastMode} config={configFor(preferences.lastMode)}
       resume={checkpoint.current} onQuick={quick} onCombined={() => void start('mixed', configFor('mixed'))} onSetup={setup} />}
     {scene.screen === 'setup' && <Setup key={scene.mode} mode={scene.mode} lexicon={lexicon}
-      libraries={libraries} tempWords={scene.context?.temp}
+      libraries={libraries} tempWords={scene.context?.temp.words}
       initial={scene.context?.config ?? configFor(scene.mode)}
       onBack={() => move(scene.context?.temp ? 'libraries' : 'home')} onLibraries={() => move('libraries')}
       onStart={(config) => void start(scene.mode, config, scene.context?.temp)} />}
     {scene.screen === 'libraries' && <Libraries libraries={libraries} lexicon={lexicon} onSave={saveLibrary}
-      onDelete={removeLibrary} onTemp={(words) => void start('flash', {
+      onDelete={removeLibrary} onTemp={(vocabulary) => void start('flash', {
         ...configFor('flash'), minutes: 5, ratio: 100, publicCategory: undefined, libraryIds: [], minLength: 1, maxLength: 40,
-      }, words)} />}
+      }, vocabulary)} />}
     {scene.screen === 'stats' && <Statistics events={events.current} libraries={libraries} />}
     {scene.screen === 'settings' && <Settings theme={preferences.theme} offlineReady={offlineReady} install={install}
       lexicon={lexicon} onTheme={(theme) => setPrefs({ ...prefs.current, theme })} onInstall={onInstall}
@@ -290,13 +301,14 @@ function App({ lexicon, storage, snapshot, offlineReady, install, onInstall }:
         }
       }} />}
     {scene.screen === 'result' && <SessionResult run={scene.run} libraries={libraries} onHome={() => move('home')}
-      onRepeat={() => void start(scene.run.mode, scene.run.config, scene.run.tempWords)}
+      onRepeat={() => void start(scene.run.mode, scene.run.config, temporaryVocabulary(scene.run))}
       onSaveTemp={async (name, target) => {
         const library = libraries.find((item) => item.id === target);
         if (target && !library) throw new Error('未找到目标词库。');
-        const words = scene.run.tempWords ?? [];
-        await saveLibrary(library ? { ...library, updatedAt: Date.now(), words: mergeWords(library.words, words) }
-          : { id: crypto.randomUUID(), name, words, updatedAt: Date.now() });
+        const vocabulary = temporaryVocabulary(scene.run);
+        if (!vocabulary) return;
+        await saveLibrary(library ? { ...library, updatedAt: Date.now(), ...mergeVocabulary(library, vocabulary) }
+          : { id: crypto.randomUUID(), name, ...vocabulary, updatedAt: Date.now() });
       }} />}
   </Shell>;
 }

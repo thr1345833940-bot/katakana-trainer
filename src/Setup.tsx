@@ -47,9 +47,10 @@ export function Setup({ mode, initial, lexicon, libraries, tempWords, onBack, on
         </section>
 
         {reader && <section>
-          <h2>每词间隔</h2>
-          <Segments label="每词间隔" items={SECONDS.map((seconds) => ({ value: seconds, label: seconds + ' 秒' }))}
+          <h2>{mode === 'flash' ? '每词限时' : '每词间隔'}</h2>
+          <Segments label={mode === 'flash' ? '每词限时' : '每词间隔'} items={SECONDS.map((seconds) => ({ value: seconds, label: seconds + ' 秒' }))}
             selected={config.seconds} onChange={(seconds) => patch({ seconds })} />
+          {mode === 'mixed' && <small>闪读环节按此限时识别，跑步机环节按此间隔换词。</small>}
         </section>}
 
         {mode === 'word' && !config.publicCategory && <section>

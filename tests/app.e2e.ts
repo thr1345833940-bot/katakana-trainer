@@ -47,9 +47,11 @@ function hira(kana: string) {
 }
 
 test('quick flash, pause, review, mark and resume survive a reload', async ({ page }) => {
+  await page.clock.install();
   await home(page);
   await option(page, '开始训练').click();
   const first = await prompt(page).innerText();
+  await option(page, '下一个').click();
   await expect(prompt(page)).not.toHaveText(first);
   await option(page, '暂停').click();
   await option(page, '上一个词').click();
@@ -61,10 +63,11 @@ test('quick flash, pause, review, mark and resume survive a reload', async ({ pa
   await option(page, '继续训练').click();
   await expect(page.getByText('已暂停', { exact: true })).toBeVisible();
   await expect(prompt(page)).toHaveText(first);
-  await option(page, '继续').click();
+  await option(page, '下一个').click();
   await expect(prompt(page)).not.toHaveText(first);
   await end(page);
   await expect(page.locator('.stat').filter({ hasText: '实际作答' })).toHaveText('实际作答0');
+  await expect(page.locator('.stat').filter({ hasText: '闪读限时识别' })).toHaveText('闪读限时识别1');
 });
 
 test('paste Japanese and train with 100% custom and exactly 50/50 after filtering', async ({ page }) => {
@@ -75,7 +78,7 @@ test('paste Japanese and train with 100% custom and exactly 50/50 after filterin
   for (let i = 0; i < 4; i += 1) {
     expect(customWords).toContain(await prompt(page).innerText());
     await expect(source(page)).toContainText('自定义词库');
-    if (i < 3) await option(page, '跳过当前词').click();
+    if (i < 3) await option(page, '下一个').click();
   }
   await end(page);
   await option(page, '返回训练台').click();
@@ -83,7 +86,7 @@ test('paste Japanese and train with 100% custom and exactly 50/50 after filterin
   const sources: string[] = [];
   for (let i = 0; i < 8; i += 1) {
     sources.push(await source(page).innerText());
-    if (i < 7) await option(page, '跳过当前词').click();
+    if (i < 7) await option(page, '下一个').click();
   }
   expect(sources.filter((value) => value === '自定义词库')).toHaveLength(4);
   expect(sources.filter((value) => value.startsWith('公共词库'))).toHaveLength(4);
@@ -334,7 +337,7 @@ test('public category training stays exclusive and word details pause the timer'
   await dialog.getByRole('button', { name: '关闭词条详情' }).click();
   await expect(dialog).toHaveCount(0);
   for (let i = 0; i < 6; i += 1) {
-    await option(page, '跳过当前词').click();
+    await option(page, '下一个').click();
     expect(lexicon.details?.[await prompt(page).innerText()]?.category).toBe(category);
   }
   await option(page, '返回训练台').click();
@@ -369,4 +372,49 @@ test('lookup shows the source language and spelling on the treadmill', async ({ 
   await page.keyboard.press('Escape');
   await expect(dialog).toHaveCount(0);
   await expect(option(page, '继续')).toBeVisible();
+});
+
+test('rich wordlist survives timeout, reload, temporary save and export', async ({ page }) => {
+  await page.clock.install();
+  await home(page);
+  await option(page, '词库').click();
+  await option(page, '导入词汇').click();
+  const sample = {
+    format: 'katakana-trainer-wordlist', version: 1, name: '测试术语',
+    words: [{ word: 'キャッシュ', meanings: ['用于测试的自定义缓存释义'],
+      origins: [{ language: 'en', word: 'cache', ipa: '/kæʃ/' }] }],
+  };
+  await page.getByLabel('导入词库文件').setInputFiles({
+    name: 'sample.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify(sample)),
+  });
+  await expect(page.getByLabel('新词库名称')).toHaveValue('测试术语');
+  await option(page, '立即专项训练').click();
+  await expect(prompt(page)).toHaveText('キャッシュ');
+  await expect(page.getByText('用于测试的自定义缓存释义')).toHaveCount(0);
+  await expect(option(page, '下一个')).toBeVisible();
+  await page.clock.runFor(2_000);
+  const review = page.getByLabel('超时词义');
+  await expect(review.getByText('用于测试的自定义缓存释义')).toBeVisible();
+  await expect(review.getByText('/kæʃ/')).toBeVisible();
+  await expect(page.locator('.training-counts')).toContainText('1 超时');
+  await page.clock.runFor(2_000);
+  await expect(page.locator('.training-counts')).toContainText('1 超时');
+  await option(page, '返回训练台').click();
+  await page.reload();
+  await option(page, '继续训练').click();
+  await expect(review.getByText('/kæʃ/')).toBeVisible();
+  await option(page, '下一个').click();
+  await expect(review).toHaveCount(0);
+  await option(page, '下一个').click();
+  await end(page);
+  await expect(page.locator('.stat').filter({ hasText: '闪读超时' })).toHaveText('闪读超时1');
+  await expect(page.locator('.stat').filter({ hasText: '闪读限时识别' })).toHaveText('闪读限时识别1');
+  await page.getByLabel('保存为新词库').fill(sample.name);
+  await option(page, '保存词库').click();
+  await option(page, '词库').click();
+  await page.getByRole('button', { name: /测试术语/ }).click();
+  const downloadPromise = page.waitForEvent('download');
+  await option(page, '导出 JSON').click();
+  const exported = JSON.parse(await readFile(await (await downloadPromise).path(), 'utf8'));
+  expect(exported).toEqual(sample);
 });

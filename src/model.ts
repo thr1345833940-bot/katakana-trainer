@@ -13,7 +13,7 @@ export const THEMES = ['light', 'dark', 'system'] as const;
 export type Theme = typeof THEMES[number];
 
 export const MODE_INFO: Record<Mode, { label: string; description: string }> = {
-  flash: { label: '连续闪读', description: '按节奏逐词呈现，默读或出声读' },
+  flash: { label: '连续闪读', description: '认出就点下一个，超时显示词义' },
   flow: { label: '片假名跑步机', description: '跟随滚动视线，提前看到下一词' },
   kana: { label: '单字符识别', description: '快速匹配假名和对应读音' },
   contrast: { label: '相似字形辨别', description: '集中练习 シ／ツ、ソ／ン 等字形' },
@@ -61,18 +61,28 @@ export interface Preferences {
 }
 export const DEFAULT_PREFERENCES: Preferences = { theme: 'system', lastMode: 'flash', configs: {} };
 
-export interface Library {
+export interface Vocabulary {
+  words: string[];
+  details?: Record<string, CustomWordDetails>;
+}
+
+export interface Library extends Vocabulary {
   id: string;
   name: string;
-  words: string[];
   updatedAt: number;
 }
 
 export interface WordOrigin {
   language: string;
   word?: string;
+  ipa?: string | null;
   partial?: boolean;
   wasei?: boolean;
+}
+
+export interface CustomWordDetails {
+  meanings: string[];
+  origins: WordOrigin[];
 }
 
 export interface WordDetails {
@@ -97,6 +107,7 @@ export interface Card {
   correct?: string;
   options?: string[];
   familiar?: boolean;
+  flashResult?: FlashResult;
 }
 
 interface EventBase {
@@ -114,10 +125,13 @@ interface ItemEvent extends EventBase {
   source: Source;
 }
 
+export type FlashResult = 'recognized' | 'timeout';
+
 export type Observation =
   | (EventBase & { type: 'time'; ms: number })
   | (ItemEvent & { type: 'show' })
   | (ItemEvent & { type: 'mark' })
+  | (ItemEvent & { type: 'flash'; result: FlashResult; ms: number })
   | (ItemEvent & {
     type: 'answer'; hit: boolean; ms: number; input: Input;
     familiar: boolean; confusions: [string, string][];
@@ -129,6 +143,8 @@ export interface Totals {
   correct: number;
   correctMs: number[];
   marked: number;
+  flashRecognized?: number;
+  flashTimeouts?: number;
 }
 
 export function emptyTotals(): Totals {
@@ -146,6 +162,7 @@ export interface RunState {
   mode: Mode;
   config: Config;
   tempWords?: string[];
+  tempDetails?: Vocabulary['details'];
   elapsedMs: number;
   phaseIndex: number;
   shownThrough: number;

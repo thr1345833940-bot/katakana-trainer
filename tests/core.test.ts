@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { importWords, mergeWords } from '../src/import-words';
+import { exportVocabulary, importWords, mergeVocabulary, mergeWords } from '../src/import-words';
 import { confusedPairs, hiragana, normalizeWord, novelWord, wordLength } from '../src/kana';
 import { byDifficulty, daily, rollup } from '../src/metrics';
 import { DEFAULT_PREFERENCES, defaultConfig, type Lexicon, type Observation } from '../src/model';
@@ -43,6 +43,26 @@ describe('word normalization and import', () => {
     expect(parsed.invalid).toBe(1);
     expect(mergeWords(parsed.words, ['カメラ', 'サーバー'])).toEqual(['カメラ', 'パソコン', 'サーバー']);
   });
+});
+
+it('round-trips meanings and IPA and rejects an English origin with an omitted IPA field', () => {
+  const origin = { language: 'en', word: 'cache', ipa: '/kæʃ/' };
+  const wordlist = {
+    format: 'katakana-trainer-wordlist', version: 1, name: '软件',
+    words: [
+      { word: 'ｷｬｯｼｭ', meanings: ['缓存'], origins: [{ ...origin, ipa: null }] },
+      { word: 'キャッシュ', meanings: [], origins: [origin] },
+    ],
+  };
+  const parsed = importWords(JSON.stringify(wordlist), 'json');
+  expect(parsed).toMatchObject({ name: '软件', words: ['キャッシュ'], duplicates: 1 });
+  const merged = mergeVocabulary({ words: ['サーバー', 'キャッシュ'] }, parsed);
+  expect(exportVocabulary('软件', merged).words).toEqual([
+    { word: 'サーバー', meanings: [], origins: [] },
+    { word: 'キャッシュ', meanings: ['缓存'], origins: [origin] },
+  ]);
+  const missingIpa = { ...wordlist, words: [{ ...wordlist.words[0], origins: [{ language: 'en', word: 'cache' }] }] };
+  expect(() => importWords(JSON.stringify(missingIpa), 'json')).toThrow('英语 IPA');
 });
 
 describe('training schedule', () => {

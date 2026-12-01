@@ -1,0 +1,33 @@
+{
+  "format": "katakana-trainer-wordlist",
+  "version": 1,
+  "name": "IT 基础术语示例",
+  "words": [
+    {
+      "word": "キャッシュ",
+      "meanings": [
+        "缓存。临时保存可重复访问的数据，以缩短后续读取时间。"
+      ],
+      "origins": [
+        {
+          "language": "en",
+          "word": "cache",
+          "ipa": "/kæʃ/"
+        }
+      ]
+    },
+    {
+      "word": "テスト",
+      "meanings": [
+        "测试。执行程序或检查结果，以发现缺陷。"
+      ],
+      "origins": [
+        {
+          "language": "en",
+          "word": "test",
+          "ipa": "/test/"
+        }
+      ]
+    }
+  ]
+}

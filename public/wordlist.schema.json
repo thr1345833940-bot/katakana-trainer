@@ -1,0 +1,120 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Katakana Trainer 自定义词库",
+  "type": "object",
+  "required": [
+    "format",
+    "version",
+    "name",
+    "words"
+  ],
+  "additionalProperties": false,
+  "properties": {
+    "format": {
+      "const": "katakana-trainer-wordlist"
+    },
+    "version": {
+      "const": 1
+    },
+    "name": {
+      "type": "string",
+      "minLength": 1,
+      "maxLength": 80,
+      "pattern": "\\S"
+    },
+    "words": {
+      "type": "array",
+      "maxItems": 20000,
+      "items": {
+        "$ref": "#/$defs/entry"
+      }
+    }
+  },
+  "$defs": {
+    "entry": {
+      "type": "object",
+      "required": [
+        "word",
+        "meanings",
+        "origins"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "word": {
+          "type": "string",
+          "maxLength": 50,
+          "pattern": "^(?=(?:・*[ァ-ヺー]){1,40}・*$)(?=[ァ-ヺー・]*[ァ-ヺ])[ァ-ヺー]+(?:・[ァ-ヺー]+)*$",
+          "description": "全角片假名，不计中点最多 40 字符；含中点最多 50 字符。"
+        },
+        "meanings": {
+          "type": "array",
+          "maxItems": 12,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 300,
+            "pattern": "\\S"
+          }
+        },
+        "origins": {
+          "type": "array",
+          "maxItems": 8,
+          "items": {
+            "$ref": "#/$defs/origin"
+          }
+        }
+      }
+    },
+    "origin": {
+      "type": "object",
+      "required": [
+        "language",
+        "word"
+      ],
+      "additionalProperties": false,
+      "properties": {
+        "language": {
+          "type": "string",
+          "pattern": "^[a-z]{2,3}$",
+          "description": "ISO 639 两位或三位小写语言代码。英语优先使用 en。"
+        },
+        "word": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "pattern": "\\S"
+        },
+        "ipa": {
+          "type": [
+            "string",
+            "null"
+          ],
+          "maxLength": 200,
+          "pattern": "^/[^/\\r\\n]+/$"
+        }
+      },
+      "if": {
+        "properties": {
+          "language": {
+            "enum": [
+              "en",
+              "eng"
+            ]
+          }
+        }
+      },
+      "then": {
+        "required": [
+          "ipa"
+        ]
+      },
+      "else": {
+        "not": {
+          "required": [
+            "ipa"
+          ]
+        }
+      }
+    }
+  }
+}

@@ -1,3 +1,4 @@
+import { validVocabularyDetails } from './import-words';
 import {
   DEFAULT_PREFERENCES, DURATIONS, MODES, RATIOS, SECONDS, THEMES, MAX_WORD_LENGTH,
   type Config, type Library, type Observation, type Preferences, type RunState,
@@ -133,7 +134,7 @@ function validPreferences(value: unknown): value is Preferences {
 }
 
 function validLibrary(value: unknown): value is Library {
-  return isObject(value) && text(value.id) && text(value.name, 80) && wordList(value.words) && count(value.updatedAt);
+  return isObject(value) && text(value.id) && text(value.name, 80) && wordList(value.words) && validVocabularyDetails(value.details, value.words) && count(value.updatedAt);
 }
 
 const kinds = ['kana', 'real', 'novel'];
@@ -146,6 +147,8 @@ function validEvent(value: unknown): value is Observation {
   if (value.type === 'time') return positive(value.ms);
   if (!validWord(value.item) || !includes(kinds, value.kind) || !includes(sources, value.source)) return false;
   if (value.type === 'show' || value.type === 'mark') return true;
+  if (value.type === 'flash') return value.mode === 'flash' && value.kind === 'real' &&
+    includes(['public', 'custom'], value.source) && includes(['recognized', 'timeout'], value.result) && positive(value.ms);
   return value.type === 'answer' && typeof value.hit === 'boolean' && positive(value.ms) &&
     typeof value.familiar === 'boolean' && includes(['触屏', '键盘', '鼠标', '其他'], value.input) &&
     Array.isArray(value.confusions) && value.confusions.length <= MAX_WORD_LENGTH &&
@@ -156,6 +159,7 @@ function validRun(value: unknown): value is RunState | null {
   if (value === null) return true;
   if (!isObject(value) || !text(value.id) || !includes(MODES, value.mode) || !validConfig(value.config) ||
     (value.tempWords !== undefined && !wordList(value.tempWords)) ||
+    !validVocabularyDetails(value.tempDetails, value.tempWords) ||
     !positive(value.elapsedMs) || !positive(value.stepMs) || !count(value.phaseIndex) ||
     !count(value.generated) ||
     !count(value.sequenceStart) || !count(value.cursor) || value.cursor < value.sequenceStart ||
@@ -166,11 +170,14 @@ function validRun(value: unknown): value is RunState | null {
   const validCards = value.cards.every((card: unknown) => isObject(card) &&
     validWord(card.item) && text(card.cue) && includes(kinds, card.kind) && includes(sources, card.source) &&
     (card.familiar === undefined || typeof card.familiar === 'boolean') &&
+    (card.flashResult === undefined || includes(['recognized', 'timeout'], card.flashResult)) &&
     (card.options === undefined
       ? card.correct === undefined
       : strings(card.options, 4) && card.options.length >= 2 && text(card.correct) && card.options.includes(card.correct)));
   const t = value.totals;
   return validCards && isObject(t) && count(t.shown) && count(t.answered) && count(t.correct) &&
+    (t.flashRecognized === undefined || count(t.flashRecognized)) &&
+    (t.flashTimeouts === undefined || count(t.flashTimeouts)) &&
     t.correct <= t.answered && count(t.marked) && Array.isArray(t.correctMs) &&
     t.correctMs.length === t.correct && t.correctMs.every(positive);
 }
@@ -203,8 +210,8 @@ export function readBackup(raw: string): Snapshot {
   };
 }
 
-export function downloadJson(filename: string, data: unknown) {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' }));
+export function downloadJson(filename: string, data: unknown, indent = 2) {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, indent)], { type: 'application/json' }));
   const link = document.createElement('a');
   link.href = url;
   link.download = filename;

@@ -39,7 +39,7 @@ export class Knowledge {
   }
 
   add(event: Observation) {
-    if (event.type === 'time') return;
+    if (event.type === 'time' || event.type === 'flash') return;
     const key = keyFor(event.item, event.kind);
     const record = this.items.get(key) ?? fresh();
     this.items.set(key, record);
@@ -104,9 +104,9 @@ export function phaseFor(run: RunState) {
   return phases[run.phaseIndex % phases.length];
 }
 
-export function newRun(mode: Mode, config: Config, tempWords?: string[]): RunState {
+export function newRun(mode: Mode, config: Config, tempWords?: string[], tempDetails?: RunState['tempDetails']): RunState {
   return {
-    id: crypto.randomUUID(), mode, config, tempWords, elapsedMs: 0, phaseIndex: 0,
+    id: crypto.randomUUID(), mode, config, tempWords, tempDetails, elapsedMs: 0, phaseIndex: 0,
     shownThrough: -1, cursor: 0, sequenceStart: 0, cards: [], generated: 0,
     sourceBlock: [], totals: emptyTotals(), stepMs: 0,
   };

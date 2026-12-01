@@ -36,7 +36,17 @@ export function daily(events: readonly Observation[], count: number, now = new D
     buckets.set(localDay(d.getTime()), []);
   }
   for (const event of events) buckets.get(event.day)?.push(event);
-  return [...buckets].map(([day, group]) => ({ day, ...rollup(group) }));
+  return [...buckets].map(([day, group]) => {
+    let flashRecognized = 0;
+    let flashTimeouts = 0;
+    for (const event of group) {
+      if (event.type === 'flash') {
+        if (event.result === 'recognized') flashRecognized += 1;
+        else flashTimeouts += 1;
+      }
+    }
+    return { day, ...rollup(group), flashRecognized, flashTimeouts };
+  });
 }
 
 export function byItem(events: readonly Observation[], kind: 'kana' | 'words') {

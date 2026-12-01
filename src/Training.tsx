@@ -8,7 +8,7 @@ import {
 } from 'lucide-react';
 import {
   deviceType, durationLabel, isReading, localDay, MODE_INFO, SECONDS, type Card, type Config,
-  type Input, type Lexicon, type Observation, type RunState,
+  type FlashResult, type Input, type Lexicon, type Observation, type RunState, type Vocabulary, type WordOrigin,
 } from './model';
 import { confusedPairs } from './kana';
 import { currentCard, Deck, fillCards, type Knowledge, phaseFor, phasesFor, type Pools } from './training';
@@ -20,6 +20,7 @@ export interface TrainingProps {
   pools: Pools;
   knowledge: Knowledge;
   lexicon: Lexicon;
+  customDetails?: Vocabulary['details'];
   persistenceError: string;
   onCommit: (run: RunState | null, events: Observation[]) => void;
   onExit: () => void;
@@ -47,29 +48,32 @@ function phaseDeadline(run: RunState) {
     .reduce((sum, phase) => sum + phase.seconds * 1000, 0);
 }
 
-export function Training({ seed, resumed, pools, knowledge, lexicon, persistenceError,
+export function Training({ seed, resumed, pools, knowledge, lexicon, customDetails, persistenceError,
   onCommit, onExit, onFinish, onDisplaySettings }: TrainingProps) {
   const [run] = useState(() => structuredClone(seed));
   const [deck] = useState(() => new Deck(pools, knowledge));
   const [device] = useState(deviceType);
   const [playing, setPlaying] = useState(!resumed && !document.hidden);
   const [openedSettings, setOpenedSettings] = useState(false);
-  const [detailWord, setDetailWord] = useState<string | null>(null);
+  const [detailCard, setDetailCard] = useState<Card | null>(null);
   const detailDialog = useRef<HTMLDialogElement>(null);
-  const firstClick = useRef<{ word: string; time: number; x: number; y: number } | null>(null);
+  const firstClick = useRef<{ card: Card; time: number; x: number; y: number } | null>(null);
   const [displaySecond, setDisplaySecond] = useState(Math.floor(run.elapsedMs / 1000));
   const [, redraw] = useState(0);
   const drive = useRef({ playing, ended: false, previous: 0, written: run.elapsedMs, second: displaySecond });
   const feedback = useRef<Feedback | null>(null);
   const track = useRef<HTMLDivElement>(null);
+  const flashProgress = useRef<HTMLSpanElement>(null);
   const stageOwner = useRef<HTMLElement>(null);
   const didInit = useRef(false);
 
   const phase = phaseFor(run);
   const effective = phase.mode;
   const reading = isReading(effective);
+  const flash = effective === 'flash';
   const card = currentCard(run);
   const visibleCard = feedback.current?.card ?? card;
+  const flashReview = flash && card?.flashResult === 'timeout';
   const marked = visibleCard && knowledge.get(visibleCard.item, visibleCard.kind)?.marked;
 
   function base(at = Date.now()) {
@@ -105,17 +109,27 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, persistence
     redraw((id) => id + 1);
   }
 
-  function stopPlaying() {
+  function pauseClock() {
     drive.current.playing = false;
     drive.current.previous = 0;
     setPlaying(false);
-    save();
   }
 
-  function showDetails(word: string) {
+  function stopPlaying(events: Observation[] = []) {
+    pauseClock();
+    save(events);
+  }
+
+  function startClock() {
+    drive.current.playing = true;
+    drive.current.previous = 0;
+    setPlaying(true);
+  }
+
+  function showDetails(card: Card) {
     firstClick.current = null;
     if (drive.current.playing) stopPlaying();
-    setDetailWord(word);
+    setDetailCard(card);
   }
 
   function clickStage(event: ReactMouseEvent<HTMLElement>) {
@@ -123,26 +137,22 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, persistence
     const previous = firstClick.current;
     if (previous && event.timeStamp - previous.time <= 400 &&
         Math.hypot(event.clientX - previous.x, event.clientY - previous.y) <= 36) {
-      showDetails(previous.word);
+      showDetails(previous.card);
       return;
     }
     firstClick.current = visibleCard?.kind === 'real'
-      ? { word: visibleCard.item, time: event.timeStamp, x: event.clientX, y: event.clientY }
+      ? { card: visibleCard, time: event.timeStamp, x: event.clientX, y: event.clientY }
       : null;
   }
 
   useLayoutEffect(() => {
-    if (detailWord) detailDialog.current?.showModal();
-  }, [detailWord]);
+    if (detailCard) detailDialog.current?.showModal();
+  }, [detailCard]);
 
   function toggle() {
     if (drive.current.ended) return;
     if (drive.current.playing) stopPlaying();
-    else {
-      drive.current.playing = true;
-      drive.current.previous = 0;
-      setPlaying(true);
-    }
+    else if (!(flash && card?.flashResult)) startClock();
   }
 
   function finish() {
@@ -153,12 +163,41 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, persistence
     onFinish(structuredClone(run));
   }
 
-  function advance(delta: number, remainder = 0) {
+  function advance(delta: number, remainder = 0, events: Observation[] = []) {
     if (run.cursor + delta < run.sequenceStart || drive.current.ended) return;
-    if (delta < 0) stopPlaying();
+    if (delta < 0) pauseClock();
+    firstClick.current = null;
     run.cursor += delta;
     run.stepMs = remainder;
-    display();
+    if (phaseFor(run).mode === 'flash' && currentCard(run)?.flashResult) pauseClock();
+    display(events);
+  }
+
+  function recordFlash(result: FlashResult): Observation[] {
+    const item = currentCard(run);
+    if (!item || item.flashResult) return [];
+    item.flashResult = result;
+    const key = result === 'recognized' ? 'flashRecognized' : 'flashTimeouts';
+    run.totals[key] = (run.totals[key] ?? 0) + 1;
+    return [{ ...base(), type: 'flash', result, ms: run.stepMs, item: item.item, kind: item.kind, source: item.source }];
+  }
+
+  function nextFlash() {
+    if (drive.current.ended) return;
+    const item = currentCard(run);
+    if (item?.flashResult) {
+      startClock();
+      advance(1);
+      return;
+    }
+    if (!drive.current.playing) {
+      advance(1);
+      return;
+    }
+    frameRef.current(performance.now());
+    if (drive.current.playing && !drive.current.ended && currentCard(run) === item) {
+      advance(1, 0, recordFlash('recognized'));
+    }
   }
 
   function answer(choice: string, input: Input) {
@@ -215,7 +254,9 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, persistence
   }
 
   function setShift() {
-    track.current?.style.setProperty('--progress', String(Math.min(1, run.stepMs / (run.config.seconds * 1000))));
+    const progress = Math.min(1, run.stepMs / (run.config.seconds * 1000));
+    track.current?.style.setProperty('--progress', String(progress));
+    if (flashProgress.current) flashProgress.current.style.width = progress * 100 + '%';
   }
 
   const frameRef = useRef<(wall: number) => void>(() => undefined);
@@ -223,7 +264,11 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, persistence
     const clock = drive.current;
     if (!clock.playing || clock.ended) return;
     const deadline = phaseDeadline(run);
-    const dt = clock.previous ? Math.min(250, wall - clock.previous, Math.max(0, deadline - run.elapsedMs)) : 0;
+    const mode = phaseFor(run).mode;
+    const wordDeadline = mode === 'flash' ? Math.max(0, run.config.seconds * 1000 - run.stepMs) : Infinity;
+    const dt = clock.previous
+      ? Math.min(250, Math.max(0, wall - clock.previous), Math.max(0, deadline - run.elapsedMs), wordDeadline)
+      : 0;
     clock.previous = wall;
     run.elapsedMs += dt;
     const second = Math.floor(run.elapsedMs / 1000);
@@ -243,10 +288,11 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, persistence
       }
     } else {
       run.stepMs += dt;
-      const mode = phaseFor(run).mode;
-      if (mode === 'flow') setShift();
-      if (isReading(mode) && run.stepMs >= run.config.seconds * 1000)
-        advance(1, run.stepMs - run.config.seconds * 1000);
+      if (isReading(mode)) setShift();
+      if (run.stepMs >= run.config.seconds * 1000) {
+        if (mode === 'flash') stopPlaying(recordFlash('timeout'));
+        else if (mode === 'flow') advance(1, run.stepMs - run.config.seconds * 1000);
+      }
     }
     if (run.elapsedMs - clock.written >= 4000) save();
   };
@@ -286,7 +332,7 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, persistence
 
   const shortcut = useRef<(event: KeyboardEvent) => void>(() => undefined);
   shortcut.current = (event) => {
-    if (detailWord || event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
+    if (detailCard || event.defaultPrevented || event.repeat || event.altKey || event.ctrlKey || event.metaKey) return;
     const target = event.target as HTMLElement | null;
     if (target?.matches('input, select, textarea, [contenteditable=true]')) return;
     if (event.key === 'Escape' && drive.current.playing) stopPlaying();
@@ -294,7 +340,11 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, persistence
       event.preventDefault();
       toggle();
     } else if (reading && event.key === 'ArrowLeft') advance(-1);
-    else if (reading && event.key === 'ArrowRight') advance(1);
+    else if (reading && event.key === 'ArrowRight') {
+      event.preventDefault();
+      if (flash) nextFlash();
+      else advance(1);
+    }
     else if (reading && event.key.toLowerCase() === 'm') mark();
     else if (!reading && /^[1-4]$/.test(event.key)) {
       const choice = visibleCard?.options?.[Number(event.key) - 1];
@@ -327,34 +377,32 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, persistence
   const availableTime = run.config.minutes ? Math.max(0, run.config.minutes * 60 - displaySecond) : displaySecond;
   const right = run.totals.answered ? Math.round(run.totals.correct / run.totals.answered * 100) + '%' : '—';
   const direction = run.config.direction;
-  const instruction = effective === 'contrast' ? '选出对应的片假名' : reading ? '读出或默读片假名' : '选出对应的平假名';
+  const instruction = effective === 'contrast' ? '选出对应的片假名'
+    : flash ? '认出后点下一个' : reading ? '读出或默读片假名' : '选出对应的平假名';
   const options = visibleCard?.options ?? [];
-  const details = detailWord ? lexicon.details?.[detailWord] : undefined;
+  function information(item: Card) {
+    const custom = item.source === 'custom' ? customDetails?.[item.item] : undefined;
+    const publicEntry = lexicon.details?.[item.item];
+    return {
+      category: publicEntry?.category,
+      meanings: custom?.meanings.length ? custom.meanings : publicEntry?.meanings?.map((sense) => sense.join('；')),
+      meaningLanguage: custom?.meanings.length ? undefined : 'en',
+      origins: custom?.origins.length ? custom.origins : publicEntry?.origins,
+    };
+  }
+
+  const detailInfo = detailCard ? information(detailCard) : undefined;
 
   return <main ref={stageOwner} className="training">
-    {detailWord && <dialog ref={detailDialog} className="word-details" aria-labelledby="word-details-title"
-      onClose={() => setDetailWord(null)}>
+    {detailCard && detailInfo && <dialog ref={detailDialog} className="word-details" aria-labelledby="word-details-title"
+      onClose={() => setDetailCard(null)}>
       <div className="word-details-heading">
-        <div><h2 id="word-details-title" lang="ja">{detailWord}</h2>
-          {details && <p>{details.category}</p>}</div>
+        <div><h2 id="word-details-title" lang="ja">{detailCard.item}</h2>
+          {detailInfo.category && <p>{detailInfo.category}</p>}</div>
         <Button variant="quiet" className="icon-button" aria-label="关闭词条详情"
           onClick={() => detailDialog.current?.close()}><X size={20} /></Button>
       </div>
-      <dl>
-        <dt>{details?.category === '人名' || details?.category === '地名' ? '名称原文' : '词义'}</dt>
-        <dd>{details?.meanings?.length
-          ? <ul>{details.meanings.map((meaning) =>
-            <li key={JSON.stringify(meaning)} lang="en">{meaning.join('；')}</li>)}</ul>
-          : '暂无词义资料'}</dd>
-        {!!details?.origins?.length && <>
-          <dt>词源</dt>
-          <dd><ul>{details.origins.map((origin) => <li key={JSON.stringify(origin)}>
-            {origin.wasei ? '和制外来语（' + languages.of(origin.language) + '）' : languages.of(origin.language)}
-            {origin.word && <> · <span>{origin.word}</span></>}
-            {origin.partial && '（部分词源）'}
-          </li>)}</ul></dd>
-        </>}
-      </dl>
+      <WordInformation {...detailInfo} />
     </dialog>}
     <header className="training-header">
       <Button className="icon-button" variant="quiet" aria-label="返回训练台" title="保存并返回训练台"
@@ -375,7 +423,7 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, persistence
     </header>
     {persistenceError && <Message error>{persistenceError}</Message>}
     {openedSettings && <section className="live-settings" aria-label="训练显示设置">
-      {reading && <label>速度<select aria-label="训练中速度" value={run.config.seconds}
+      {reading && <label>{flash ? '每词限时' : '速度'}<select aria-label="训练中速度" value={run.config.seconds}
         onChange={(event) => configure({ seconds: Number(event.target.value) as Config['seconds'] })}>
         {SECONDS.map((second) => <option key={second} value={second}>{second} 秒/词</option>)}
       </select></label>}
@@ -397,19 +445,19 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, persistence
 
     <div className={'training-main' + (reading ? ' is-reading' : '')}>
       <div className="training-meta">
-        <span>{playing ? instruction : '已暂停'}</span>
+        <span>{flashReview ? '本词超时，查看词义' : playing ? instruction : '已暂停'}</span>
         {visibleCard?.source === 'public'
           ? <a href="./lexicon-license.html" target="_blank" rel="noopener">公共词库 · EDRDG</a>
           : <span>{visibleCard ? sourceNames[visibleCard.source] : ''}</span>}
       </div>
-      <section className={'reading-stage ' + direction + (effective === 'flow' ? ' flow-stage' : '')}
+      <section className={'reading-stage ' + direction + (effective === 'flow' ? ' flow-stage' : '') + (flashReview ? ' flash-revealed' : '')}
         aria-label="题目" data-testid="reading-stage" onClick={clickStage}
         tabIndex={visibleCard?.kind === 'real' ? 0 : undefined}
         title={visibleCard?.kind === 'real' ? '双击或按 Enter 查看词条详情' : undefined}
         onKeyDown={(event) => {
           if (event.key === 'Enter' && !event.repeat && visibleCard?.kind === 'real') {
             event.preventDefault();
-            showDetails(visibleCard.item);
+            showDetails(visibleCard);
           }
         }}>
         {effective === 'flow' ? <>
@@ -429,6 +477,10 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, persistence
             })}
           </div>
         </> : visibleCard && <Kana word={visibleCard.cue} config={run.config} className="prompt" />}
+        {flash && !flashReview && <div className="flash-timer" aria-hidden="true"><span ref={flashProgress} /></div>}
+        {flashReview && visibleCard && <div className="flash-review" aria-label="超时词义" aria-live="polite">
+          <WordInformation {...information(visibleCard)} />
+        </div>}
         {!reading && <span role="status" className={'feedback' + (feedback.current ? ' visible' : '')}>
           {feedback.current && <>{effective === 'contrast' ? '正确字形' : '正确读法'} <b lang="ja">{feedback.current.card.correct}</b></>}
         </span>}
@@ -447,30 +499,53 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, persistence
       </div>}
     </div>
 
-    <footer className="training-footer">
+    <footer className={'training-footer' + (flash ? ' flash-footer' : '')}>
       <div className="training-counts">
-        {reading ? <><span><b>{run.totals.shown}</b> 次曝光</span><span><b>{run.totals.marked}</b> 个标记</span></>
+        {flash ? <><span><b>{run.totals.flashRecognized ?? 0}</b> 已识别</span><span><b>{run.totals.flashTimeouts ?? 0}</b> 超时</span></>
+          : reading ? <><span><b>{run.totals.shown}</b> 次曝光</span><span><b>{run.totals.marked}</b> 个标记</span></>
           : <><span><b>{run.totals.answered}</b> 题作答</span><span><b>{right}</b> 正确率</span></>}
       </div>
       <div className="transport">
         {reading && <Button className="icon-button" aria-label="上一个词" title="上一个词（←）"
           disabled={run.cursor <= run.sequenceStart} onClick={() => advance(-1)}><SkipBack size={18} /></Button>}
-        <Button variant="primary" onClick={toggle}>{playing ? <Pause size={18} /> : <Play size={18} />}
-          {playing ? '暂停' : '继续'}</Button>
+        <Button variant={flash ? 'neutral' : 'primary'} disabled={flash && !!card?.flashResult} onClick={toggle}>
+          {playing ? <Pause size={18} /> : <Play size={18} />}{playing ? '暂停' : '继续'}</Button>
         {reading && <>
-          <Button className="icon-button" aria-label="跳过当前词" title="跳过当前词（→）"
-            onClick={() => advance(1)}><SkipForward size={18} /></Button>
+          {!flash && <Button className="icon-button" aria-label="跳过当前词" title="跳过当前词（→）"
+            onClick={() => advance(1)}><SkipForward size={18} /></Button>}
           <Button className={'icon-button' + (marked ? ' is-marked' : '')} aria-label="标记难词" aria-pressed={!!marked}
             title={marked ? '已标记' : '标记难词（M）'} onClick={mark}><Bookmark size={18} fill={marked ? 'currentColor' : 'none'} /></Button>
         </>}
         <Button variant="quiet" className="finish-button" onClick={finish}><Square size={15} /> 结束</Button>
       </div>
+      {flash && <Button variant="primary" className="flash-next" title="下一个（→）"
+        onClick={nextFlash}>下一个<ArrowRight size={19} /></Button>}
       <div className="live-hint">
-        {reading ? <><ArrowRight size={13} /> {run.config.seconds} 秒/词</> : <span>键盘 1–4 作答</span>}
+        {reading ? <><ArrowRight size={13} /> {run.config.seconds} 秒{flash ? '限时' : '/词'}</> : <span>键盘 1–4 作答</span>}
       </div>
     </footer>
     {phase.seconds > 0 && <div className="time-rule" aria-hidden="true">
       <span style={{ width: Math.max(0, 100 - (phaseDeadline(run) - run.elapsedMs) / phase.seconds / 10) + '%' }} />
     </div>}
   </main>;
+}
+
+function WordInformation({ category, meanings, meaningLanguage, origins }: {
+  category?: string; meanings?: string[]; meaningLanguage?: string; origins?: WordOrigin[];
+}) {
+  return <dl className="word-information">
+    <dt>{meaningLanguage === 'en' && (category === '人名' || category === '地名') ? '名称原文' : '词义'}</dt>
+    <dd>{meanings?.length
+      ? <ul>{meanings.map((meaning, index) => <li key={index} lang={meaningLanguage}>{meaning}</li>)}</ul>
+      : '暂无词义资料'}</dd>
+    {!!origins?.length && <>
+      <dt>词源</dt>
+      <dd><ul>{origins.map((origin, index) => <li key={index}>
+        {origin.wasei ? '和制外来语（' + languages.of(origin.language) + '）' : languages.of(origin.language)}
+        {origin.word && <> · <span lang={origin.language}>{origin.word}</span></>}
+        {origin.ipa && <> <span className="origin-ipa">{origin.ipa}</span></>}
+        {origin.partial && '（部分词源）'}
+      </li>)}</ul></dd>
+    </>}
+  </dl>;
 }

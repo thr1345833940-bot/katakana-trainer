@@ -2,9 +2,9 @@ import { useMemo, useState, type ChangeEvent, type FormEvent } from 'react';
 import {
   ArrowDownToLine, ArrowLeft, BookOpenText, ChevronRight, Clipboard, Pencil, Play, Plus, Trash2, Upload,
 } from 'lucide-react';
-import { FILE_LIMIT, importWords, mergeWords, type ImportFormat, type ImportPreview } from './import-words';
+import { exportVocabulary, FILE_LIMIT, importWords, mergeVocabulary, mergeWords, type ImportFormat, type ImportPreview } from './import-words';
 import { normalizeWord } from './kana';
-import { numberLabel, type Lexicon, type Library } from './model';
+import { numberLabel, type Lexicon, type Library, type Vocabulary } from './model';
 import { downloadJson } from './storage';
 import { Button, Heading, Message, Segments } from './ui';
 
@@ -13,7 +13,7 @@ interface Props {
   lexicon: Lexicon;
   onSave: (library: Library) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
-  onTemp: (words: string[]) => void;
+  onTemp: (vocabulary: Vocabulary) => void;
 }
 
 type Section = { screen: 'list' | 'import' | 'new' } | { screen: 'edit'; id: string };
@@ -22,17 +22,17 @@ export function Libraries({ libraries, lexicon, onSave, onDelete, onTemp }: Prop
   const [section, setSection] = useState<Section>({ screen: 'list' });
   const editor = section.screen === 'edit' ? libraries.find((item) => item.id === section.id) : undefined;
   const list = () => setSection({ screen: 'list' });
-  const saveNew = async (name: string, words: string[]) => {
+  const saveNew = async (name: string, vocabulary: Vocabulary) => {
     const id = crypto.randomUUID();
-    await onSave({ id, name, words, updatedAt: Date.now() });
+    await onSave({ id, name, ...vocabulary, updatedAt: Date.now() });
     setSection({ screen: 'edit', id });
   };
 
   if (section.screen === 'import') return <ImportForm libraries={libraries} onBack={list} onCreate={saveNew}
-    onMerge={async (id, words) => {
+    onMerge={async (id, vocabulary) => {
       const selected = libraries.find((item) => item.id === id);
       if (!selected) return;
-      await onSave({ ...selected, words: mergeWords(selected.words, words), updatedAt: Date.now() });
+      await onSave({ ...selected, ...mergeVocabulary(selected, vocabulary), updatedAt: Date.now() });
       setSection({ screen: 'edit', id });
     }} onTemp={onTemp} />;
 
@@ -75,8 +75,8 @@ export function Libraries({ libraries, lexicon, onSave, onDelete, onTemp }: Prop
 }
 
 function ImportForm({ libraries, onBack, onCreate, onMerge, onTemp }: {
-  libraries: Library[]; onBack: () => void; onCreate: (name: string, words: string[]) => Promise<void>;
-  onMerge: (id: string, words: string[]) => Promise<void>; onTemp: (words: string[]) => void;
+  libraries: Library[]; onBack: () => void; onCreate: (name: string, vocabulary: Vocabulary) => Promise<void>;
+  onMerge: (id: string, vocabulary: Vocabulary) => Promise<void>; onTemp: (vocabulary: Vocabulary) => void;
 }) {
   const [format, setFormat] = useState<ImportFormat>('text');
   const [raw, setRaw] = useState('');
@@ -91,6 +91,7 @@ function ImportForm({ libraries, onBack, onCreate, onMerge, onTemp }: {
   function parse(text = raw, mode = format) {
     try {
       const next = importWords(text, mode);
+      if (next.name) setName(next.name);
       setPreview(next);
       setEdited(next.words.join('\n'));
       setError(next.words.length ? '' : '未找到可导入的片假名。');
@@ -121,12 +122,18 @@ function ImportForm({ libraries, onBack, onCreate, onMerge, onTemp }: {
     }
   }
 
+  function vocabulary(): Vocabulary {
+    const details = Object.fromEntries(corrected.words.flatMap((word) =>
+      preview?.details?.[word] ? [[word, preview.details[word]]] : []));
+    return { words: corrected.words, details };
+  }
+
   async function save(merge: boolean) {
     if (working || !corrected.words.length || corrected.invalid || corrected.limit) return;
     setWorking(true);
     try {
-      if (merge) await onMerge(target, corrected.words);
-      else await onCreate(name.trim(), corrected.words);
+      if (merge) await onMerge(target, vocabulary());
+      else await onCreate(name.trim(), vocabulary());
     } catch (err) {
       setError((err as Error).message);
     } finally {
@@ -162,11 +169,12 @@ function ImportForm({ libraries, onBack, onCreate, onMerge, onTemp }: {
         {!preview ? <p className="muted">提取后可以直接编辑词表，每行一个片假名词。</p> : <>
           <p className="muted">原始输入去除 {preview.duplicates} 个重复项，略过 {preview.invalid} 个无效项。</p>
           {preview.limit && <Message>已显示前 20,000 个有效词。需要保留其余词时，请分批导入。</Message>}
+          {preview.details && <p className="muted">{numberLabel(Object.keys(preview.details).length)} 个词带词条详情，资料按拼写保留。</p>}
           <textarea aria-label="预览词表" lang="ja" value={edited} maxLength={FILE_LIMIT}
             onChange={(event) => setEdited(event.target.value)} />
           {!!(corrected.invalid || corrected.limit) && <Message error>请修正无效片假名或超出上限的行。</Message>}
           {!!corrected.duplicates && <p className="muted">保存时将合并 {corrected.duplicates} 个重复项。</p>}
-          <Button variant="primary" onClick={() => onTemp(corrected.words)} disabled={!ready || working}>
+          <Button variant="primary" onClick={() => onTemp(vocabulary())} disabled={!ready || working}>
             <Play size={17} /> 立即专项训练
           </Button>
           <div className="inline-form">
@@ -189,7 +197,7 @@ function ImportForm({ libraries, onBack, onCreate, onMerge, onTemp }: {
 
 function LibraryEditor({ library, libraries, onSave, onCreate, onDelete, onBack }: {
   library?: Library; libraries: Library[]; onSave: (library: Library) => Promise<void>;
-  onCreate: (name: string, words: string[]) => Promise<void>; onDelete: (id: string) => Promise<void>; onBack: () => void;
+  onCreate: (name: string, vocabulary: Vocabulary) => Promise<void>; onDelete: (id: string) => Promise<void>; onBack: () => void;
 }) {
   const [name, setName] = useState(library?.name ?? '');
   const [entry, setEntry] = useState('');
@@ -217,7 +225,7 @@ function LibraryEditor({ library, libraries, onSave, onCreate, onDelete, onBack 
       setWorking(false);
     }
   }
-  function update(change: Partial<Pick<Library, 'name' | 'words'>>) {
+  function update(change: Partial<Pick<Library, 'name' | 'words' | 'details'>>) {
     if (!library) return Promise.resolve();
     return onSave({ ...library, ...change, updatedAt: Date.now() });
   }
@@ -233,7 +241,7 @@ function LibraryEditor({ library, libraries, onSave, onCreate, onDelete, onBack 
   return <>
     <Button variant="quiet" className="back-link" onClick={onBack}><ArrowLeft size={17} /> 词库</Button>
     <Heading title={library?.name ?? '新建词库'} tools={library && <Button onClick={() =>
-      downloadJson('katakana-vocabulary.json', { name: library.name, words: library.words })}>
+      downloadJson('katakana-vocabulary.json', exportVocabulary(library.name, library), 0)}>
       <ArrowDownToLine size={17} /> 导出 JSON
     </Button>}>{library && numberLabel(library.words.length) + ' 个词'}</Heading>
     {error && <Message error>{error}</Message>}
@@ -242,7 +250,7 @@ function LibraryEditor({ library, libraries, onSave, onCreate, onDelete, onBack 
         <h2>词库名称</h2>
         <form className="inline-form" onSubmit={(event) => {
           event.preventDefault();
-          if (name.trim()) void perform(() => library ? update({ name: name.trim() }) : onCreate(name.trim(), []));
+          if (name.trim()) void perform(() => library ? update({ name: name.trim() }) : onCreate(name.trim(), { words: [] }));
         }}>
           <input aria-label="词库名称" value={name} maxLength={80} onChange={(event) => setName(event.target.value)} />
           <Button type="submit" variant="primary" disabled={working || !name.trim() || library?.name === name.trim()}>
@@ -259,7 +267,7 @@ function LibraryEditor({ library, libraries, onSave, onCreate, onDelete, onBack 
               </select>
               <Button disabled={!mergeId || working} onClick={() => void perform(async () => {
                 const source = others.find((item) => item.id === mergeId);
-                if (source) await update({ words: mergeWords(library.words, source.words) });
+                if (source) await update(mergeVocabulary(library, source));
                 setMergeId('');
               })}>合并</Button>
             </div>
@@ -293,7 +301,13 @@ function LibraryEditor({ library, libraries, onSave, onCreate, onDelete, onBack 
               if (!value) { setError('请输入有效的片假名词。'); return; }
               if (value !== word && library.words.includes(value)) { setError('这个词已在词库中。'); return; }
               void perform(async () => {
-                await update({ words: library.words.map((item) => item === word ? value : item) });
+                const details = { ...library.details };
+                const previous = details[word];
+                if (value !== word && previous) {
+                  delete details[word];
+                  details[value] = previous;
+                }
+                await update({ words: library.words.map((item) => item === word ? value : item), details });
                 setEdit(null);
               });
             }}>
@@ -304,7 +318,11 @@ function LibraryEditor({ library, libraries, onSave, onCreate, onDelete, onBack 
               <Button variant="quiet" className="icon-button" aria-label={'编辑 ' + word}
                 onClick={() => { setEdit(word); setReplacement(word); }}><Pencil size={15} /></Button>
               <Button variant="quiet" className="icon-button" aria-label={'移除 ' + word} disabled={working}
-                onClick={() => void perform(() => update({ words: library.words.filter((item) => item !== word) }))}>
+                onClick={() => void perform(() => {
+                  const details = { ...library.details };
+                  delete details[word];
+                  return update({ words: library.words.filter((item) => item !== word), details });
+                })}>
                 <Trash2 size={15} />
               </Button>
             </>}

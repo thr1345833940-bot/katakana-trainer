@@ -36,6 +36,7 @@ export function Statistics({ events, libraries }: { events: readonly Observation
   const realActivity = useMemo(() => byItem(events.filter((event) => event.type === 'time' || event.kind === 'real'), 'words'), [events]);
   const summary = rollup(answers);
   const today = history[history.length - 1];
+  const hasFlashResults = history.some((day) => day.flashRecognized || day.flashTimeouts);
   const values = history.map((day) => chart === 'time' ? day.ms : day.shown);
   const maximum = Math.max(1, ...values);
   const confusions = topConfusions(answers);
@@ -81,10 +82,12 @@ export function Statistics({ events, libraries }: { events: readonly Observation
       </div>
       <details className="history-details"><summary>查看每日明细 <ChevronRight size={15} /></summary>
         <div className="table-wrap"><table><thead><tr><th scope="col">日期</th><th scope="col">活跃时间</th><th scope="col">曝光</th>
-          <th scope="col">作答</th><th scope="col">正确率</th><th scope="col">正确耗时中位数</th></tr></thead>
+          <th scope="col">作答</th><th scope="col">正确率</th><th scope="col">正确耗时中位数</th>
+          {hasFlashResults && <><th scope="col">闪读识别</th><th scope="col">闪读超时</th></>}</tr></thead>
           <tbody>{[...history].reverse().map((day) => <tr key={day.day}>
             <th scope="row">{day.day}</th><td>{durationLabel(day.ms)}</td><td>{day.shown}</td><td>{day.answered}</td>
-            <td>{accuracy(day)}</td><td>{msLabel(median(day.correctMs))}</td></tr>)}</tbody></table></div>
+            <td>{accuracy(day)}</td><td>{msLabel(median(day.correctMs))}</td>
+            {hasFlashResults && <><td>{day.flashRecognized}</td><td>{day.flashTimeouts}</td></>}</tr>)}</tbody></table></div>
       </details>
     </section>
 
