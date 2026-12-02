@@ -31,6 +31,29 @@ async function home(page: Page) {
   await expect(page.getByRole('heading', { name: '片假名训练', exact: true })).toBeVisible();
 }
 
+async function storedMarkedState(page: Page, word: string) {
+  return page.evaluate(async (item) => {
+    const name = 'katakana-trainer:' + new URL('.', location.href).pathname;
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open(name, 2);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const tx = db.transaction('events', 'readonly');
+    const records = await new Promise<Array<{ type?: string; kind?: string; item?: string; marked?: boolean;
+      markRevision?: number; at?: number }>>((resolve, reject) => {
+      const request = tx.objectStore('events').getAll();
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    db.close();
+    const marks = records.filter(event => event.type === 'mark' && event.kind === 'real' && event.item === item);
+    marks.sort((a, b) => (a.markRevision ?? 0) - (b.markRevision ?? 0) || (a.at ?? 0) - (b.at ?? 0));
+    const latest = marks.at(-1);
+    return latest ? latest.marked !== false : null;
+  }, word);
+}
+
 async function saveVocabulary(page: Page) {
   await option(page, '词库').click();
   await option(page, '导入词汇').click();
@@ -408,6 +431,7 @@ test('marked smart vocabulary can be searched, exported, practised and cancelled
   await page.getByLabel('选择 ' + word).check();
   await page.getByRole('button', { name: /取消所选标记/u }).click();
   await expect(page.getByText('没有符合搜索条件的词。', { exact: true })).toBeVisible();
+  await expect.poll(() => storedMarkedState(page, word)).toBe(false);
   await page.reload();
   await home(page);
   await option(page, '词库').click();
