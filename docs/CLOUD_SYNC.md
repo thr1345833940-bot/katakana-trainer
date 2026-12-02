@@ -51,14 +51,14 @@ users/{accountId}/training/{YYYY-MM}/{batchId}.json
 
 ~~~sh
 npx wrangler login
-npx wrangler deploy --config worker/wrangler.jsonc
+npx wrangler@4.170.0 deploy --config worker/wrangler.jsonc --keep-vars
 npx wrangler secret put LOGIN_HMAC_SECRET --config worker/wrangler.jsonc
 npx wrangler secret put SESSION_SIGNING_SECRET --config worker/wrangler.jsonc
 npx wrangler secret put GITHUB_TOKEN --config worker/wrangler.jsonc
 npx wrangler secret list --config worker/wrangler.jsonc
 ~~~
 
-也可在 Cloudflare 网站的 **Worker → Settings → Variables and Secrets** 把每项添加为 **Secret**。清单只核对名称和绑定类型。可选邀请码通过 `INVITE_CODE` Secret 设置，配合 `REQUIRE_INVITE` 使用。`PUBLIC_REGISTRATION` 控制注册是否开放。生产健康检查 `GET /v1/health` 应返回 HTTP 200，随后使用合成数据做登录、跨设备同步、重试和删除验收。
+也可在 Cloudflare 网站的 **Worker → Settings → Variables and Secrets** 把每项添加为 **Secret**。清单只核对名称和绑定类型。可选邀请码通过 `INVITE_CODE` Secret 设置，配合 `REQUIRE_INVITE` 使用。`PUBLIC_REGISTRATION` 控制注册是否开放。部署新版本后，`GET /v2/health` 应返回 HTTP 200 且 `protocol: 2`；兼容检查 `GET /v1/health` 应继续返回 HTTP 200 且 `protocol: 1`。随后使用合成数据做登录、跨设备同步、重试和删除验收。
 
 ## 认证、密钥与恢复
 

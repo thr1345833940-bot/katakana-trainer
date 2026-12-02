@@ -11,6 +11,7 @@
 | 本地 Playwright 浏览器运行 | 未执行成功：当前环境缺少 `chrome-headless-shell`，启动时报 `Executable doesn't exist`；先前下载浏览器时网络返回 403 |
 | GitHub Actions #28 | 提交 `95214ce` 上 48/48 项通过，移动与桌面 Chromium 各 24 项。 [运行记录](https://github.com/thr1345833940-bot/katakana-trainer/actions/runs/46952124786) |
 | GitHub Actions #29 | 提交 `f5ffb76` 上 48/48 项通过；测试先确认标记取消已写入 IndexedDB，再刷新检查持久化状态。 [运行记录](https://github.com/thr1345833940-bot/katakana-trainer/actions/runs/46954435336) |
+| GitHub Actions #30 | 提交 `0c57539` 上 47/48 项通过。唯一失败是测试用文本包含匹配「チ」，同时选中「チャ／チュ／チョ」；应用行为未报告失败。候选已改为按完整无障碍名称定位，等待复测。 [运行记录](https://github.com/thr1345833940-bot/katakana-trainer/actions/runs/46956623316) |
 | 线上 Worker | `/v1/health` 返回 HTTP 200、协议 1；`/v2/health` 尚不可用。当前环境无 `CLOUDFLARE_API_TOKEN`，Wrangler 报未认证，Worker v2 未部署 |
 | Pages、正式标签与 Release | v0.2.0 尚未发布；线上仍是 v0.1.0，v0.1.0 标签未改动 |
 

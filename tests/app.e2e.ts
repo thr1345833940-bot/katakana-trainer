@@ -250,7 +250,7 @@ test('quiz handles correct and wrong choices and reports separate character stat
     const section = CONTRACTED.includes(card) ? '拗音' : 'パピプペポ'.includes(card) ? '半浊音' : '浊音';
     await page.getByText(section, { exact: true }).click();
   }
-  await page.locator('.heat-grid button').filter({ hasText: card }).click();
+  await page.getByRole('button', { name: new RegExp('^' + card + ' ·') }).click();
   await expect(page.locator('.heat-detail')).toContainText('1 次作答');
 });
 
