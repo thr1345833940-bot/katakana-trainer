@@ -4,6 +4,7 @@ import argparse
 import gzip
 import hashlib
 import json
+import os
 import re
 import subprocess
 import unicodedata
@@ -200,10 +201,17 @@ def main():
     with TemporaryDirectory() as tmp:
         cache = args.cache or Path(tmp)
         if not args.cache:
-            for filename in FILES.values():
-                subprocess.run(["curl", "--fail", "--silent", "--show-error", "--location",
-                                "--retry", "2", "--max-time", "90", BASE_URL + filename,
-                                "--output", str(cache / filename)], check=True)
+            try:
+                for filename in FILES.values():
+                    subprocess.run(["curl", "--fail", "--silent", "--show-error", "--location",
+                                    "--retry", "2", "--connect-timeout", "12", "--max-time", "90",
+                                    BASE_URL + filename, "--output", str(cache / filename)], check=True)
+            except subprocess.CalledProcessError:
+                is_site_release = os.environ.get("GITHUB_EVENT_NAME") in {"push", "workflow_dispatch"}
+                if not is_site_release or not args.output.is_file():
+                    raise
+                print("::warning::EDRDG download failed. Using the checked-in corpus snapshot for this release.")
+                return
         result = build(cache)
     args.output.write_text(json.dumps(result, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 

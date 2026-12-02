@@ -35,7 +35,7 @@
 
 ## 刷新
 
-运行 python3 scripts/refresh-corpus.py 下载官方文件并复现筛选。使用 --cache 参数从同一版原始压缩包复现。每周及主分支发布时更新，上游下载或校验失败时暂停当次发布。
+运行 python3 scripts/refresh-corpus.py 下载官方文件并复现筛选。使用 --cache 参数从同一版原始压缩包复现。每周及主分支发布时尝试更新。主分支发布遇到下载失败时使用仓库中已核验的快照，定期刷新和数据校验出错时终止当次构建。
 
 - [EDRDG 许可与更新条件](https://www.edrdg.org/edrdg/licence.html)
 - [JMdict 项目](https://www.edrdg.org/wiki/JMdict-EDICT_Dictionary_Project.html)
