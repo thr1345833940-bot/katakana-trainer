@@ -43,8 +43,9 @@ export function codeProblem(input: unknown, creating = true): string {
 
 export function validPersonal(value: unknown): value is PersonalState {
   if (!only(value, 'preferences libraries deletedLibraries deletedWords') || !validPreferences(value.preferences) ||
-      !only(value.preferences, 'theme lastMode configs') || !Object.values(value.preferences.configs).every(config =>
-        only(config, 'minutes seconds minLength maxLength ratio publicCategory libraryIds wordMix direction font size lineGap density')) ||
+      !only(value.preferences, 'theme lastMode configs flashAutoSpeech flowAutoSpeech') ||
+      !Object.values(value.preferences.configs).every(config =>
+        only(config, 'minutes seconds minLength maxLength ratio publicCategory libraryIds wordMix direction font size lineGap density smartSources untrainedScope')) ||
       !Array.isArray(value.libraries) || value.libraries.length > 500 ||
       !Array.isArray(value.deletedLibraries) || value.deletedLibraries.length > 3000 ||
       !value.deletedLibraries.every(id => text(id)) || !isObject(value.deletedWords)) return false;
@@ -71,7 +72,13 @@ export function validPersonal(value: unknown): value is PersonalState {
 
 export function validCloudEvent(event: unknown): event is Observation {
   return validEvent(event) && MONTH.test(event.day.slice(0, 7)) &&
-    only(event, 'id runId at day mode device type item kind source result ms hit input familiar confusions');
+    only(event, 'id runId at day mode device type item kind source result ms hit input familiar confusions markRevision marked targetMs sessionMode');
+}
+
+export function extendedEvent(event: Observation) {
+  return event.type === 'mark' ? event.markRevision !== undefined
+    : event.type === 'time' ? event.targetMs !== undefined || event.sessionMode !== undefined
+    : event.type === 'flash' && event.targetMs !== undefined;
 }
 
 export function validBatch(value: unknown): value is Observation[] {
@@ -84,7 +91,8 @@ export function validHead(value: unknown): value is CloudHead {
   return isObject(value) && count(value.revision) && validPersonal(value.personal) && Array.isArray(value.batches) &&
     value.batches.length <= MAX_BATCHES && value.batches.every(batch =>
       isObject(batch) && typeof batch.month === 'string' && MONTH.test(batch.month) &&
-      typeof batch.id === 'string' && DIGEST.test(batch.id) && count(batch.bytes) && batch.bytes <= MAX_BATCH_BYTES) &&
+      typeof batch.id === 'string' && DIGEST.test(batch.id) && count(batch.bytes) && batch.bytes <= MAX_BATCH_BYTES &&
+      (batch.format === undefined || batch.format === 2)) &&
     new Set(value.batches.map(batch => batch.id)).size === value.batches.length;
 }
 

@@ -4,9 +4,11 @@ import {
 } from 'lucide-react';
 import { exportVocabulary, FILE_LIMIT, importWords, mergeVocabulary, mergeWords, type ImportFormat, type ImportPreview } from './import-words';
 import { normalizeWord } from './kana';
-import { numberLabel, type Lexicon, type Library, type Vocabulary } from './model';
+import { numberLabel, SMART_SOURCES, type Lexicon, type Library, type Mode, type SmartSource, type UntrainedScope, type Vocabulary } from './model';
 import { downloadJson } from './storage';
 import { Button, Heading, Message, Segments } from './ui';
+import { SmartLibrary } from './SmartLibrary';
+import { SMART_LABELS, type SmartVocabulary } from './smart-vocabulary';
 
 interface Props {
   libraries: Library[];
@@ -14,11 +16,14 @@ interface Props {
   onSave: (library: Library) => Promise<void>;
   onDelete: (id: string) => Promise<void>;
   onTemp: (vocabulary: Vocabulary) => void;
+  smart: SmartVocabulary;
+  onPractice: (mode: Mode, source: SmartSource, scope?: UntrainedScope) => void;
+  onUnmark: (words: string[]) => void;
 }
 
-type Section = { screen: 'list' | 'import' | 'new' } | { screen: 'edit'; id: string };
+type Section = { screen: 'list' | 'import' | 'new' } | { screen: 'edit'; id: string } | { screen: 'smart'; source: SmartSource };
 
-export function Libraries({ libraries, lexicon, onSave, onDelete, onTemp }: Props) {
+export function Libraries({ libraries, lexicon, onSave, onDelete, onTemp, smart, onPractice, onUnmark }: Props) {
   const [section, setSection] = useState<Section>({ screen: 'list' });
   const editor = section.screen === 'edit' ? libraries.find((item) => item.id === section.id) : undefined;
   const list = () => setSection({ screen: 'list' });
@@ -38,14 +43,27 @@ export function Libraries({ libraries, lexicon, onSave, onDelete, onTemp }: Prop
 
   if (section.screen === 'new' || editor) return <LibraryEditor key={editor?.id ?? 'new'} library={editor} libraries={libraries}
     onBack={list} onSave={onSave} onCreate={saveNew} onDelete={async (id) => { await onDelete(id); list(); }} />;
+  if (section.screen === 'smart') return <SmartLibrary key={section.source} source={section.source} smart={smart}
+    lexicon={lexicon} libraries={libraries} onBack={list} onPractice={onPractice} onUnmark={onUnmark} />;
 
   return <>
     <Heading title="词库" tools={<>
       <Button onClick={() => setSection({ screen: 'new' })}><Plus size={17} /> 新建</Button>
       <Button variant="primary" onClick={() => setSection({ screen: 'import' })}><Upload size={17} /> 导入词汇</Button>
-    </>}>公共词库与个人训练材料</Heading>
+    </>} />
 
     <div className="library-layout">
+      <section className="panel custom-library smart-library">
+        <div className="section-heading"><h2>智能词库</h2></div>
+        <div className="library-list">
+          {SMART_SOURCES.map(source => <button key={source} type="button" onClick={() => setSection({ screen: 'smart', source })}>
+            <span className="mode-icon"><BookOpenText size={18} /></span>
+            <span><strong>{SMART_LABELS[source]}</strong><small>{source === 'unseen' || source === 'untested'
+              ? '尚未训练 · 可选择词库范围' : numberLabel(smart.entries(source).length) + ' 个词'}</small></span>
+            <ChevronRight size={18} />
+          </button>)}
+        </div>
+      </section>
       <section className="panel public-library">
         <span className="page-mode-icon"><BookOpenText size={28} strokeWidth={1.6} /></span>
         <div><h2>公共词库</h2><p>内置 · 离线可用</p></div>

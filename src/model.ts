@@ -11,6 +11,10 @@ export const DURATIONS = [5, 10, 20, 30, 0] as const;
 export const MAX_WORD_LENGTH = 40;
 export const THEMES = ['light', 'dark', 'system'] as const;
 export type Theme = typeof THEMES[number];
+export const SMART_SOURCES = ['marked', 'errors', 'slow', 'timeouts', 'unseen', 'untested'] as const;
+export type SmartSource = typeof SMART_SOURCES[number];
+export type UntrainedScope = { type: 'public'; category?: string } | { type: 'library'; id: string };
+export type SpeechSetting = 'flashAutoSpeech' | 'flowAutoSpeech';
 
 export const MODE_INFO: Record<Mode, { label: string; description: string }> = {
   flash: { label: '连续闪读', description: '认出就点下一个，超时显示词义' },
@@ -29,6 +33,9 @@ export interface Config {
   ratio: typeof RATIOS[number];
   publicCategory?: string;
   libraryIds: string[];
+  smartSources?: SmartSource[];
+  untrainedScope?: UntrainedScope;
+  focusCharacters?: string[];
   wordMix: 'real' | 'novel' | 'blend';
   direction: 'horizontal' | 'vertical';
   font: 'sans' | 'serif';
@@ -58,6 +65,8 @@ export interface Preferences {
   theme: Theme;
   lastMode: Mode;
   configs: Partial<Record<Mode, Config>>;
+  flashAutoSpeech?: boolean;
+  flowAutoSpeech?: boolean;
 }
 export const DEFAULT_PREFERENCES: Preferences = { theme: 'system', lastMode: 'flash', configs: {} };
 
@@ -131,10 +140,10 @@ interface ItemEvent extends EventBase {
 export type FlashResult = 'recognized' | 'timeout';
 
 export type Observation =
-  | (EventBase & { type: 'time'; ms: number })
+  | (EventBase & { type: 'time'; ms: number; targetMs?: number; sessionMode?: Mode })
   | (ItemEvent & { type: 'show' })
-  | (ItemEvent & { type: 'mark' })
-  | (ItemEvent & { type: 'flash'; result: FlashResult; ms: number })
+  | (ItemEvent & { type: 'mark'; markRevision?: number; marked?: boolean })
+  | (ItemEvent & { type: 'flash'; result: FlashResult; ms: number; targetMs?: number })
   | (ItemEvent & {
     type: 'answer'; hit: boolean; ms: number; input: Input;
     familiar: boolean; confusions: [string, string][];
@@ -164,6 +173,8 @@ export interface RunState {
   id: string;
   mode: Mode;
   config: Config;
+  specialized?: boolean;
+  targetWords?: string[];
   tempWords?: string[];
   tempDetails?: Vocabulary['details'];
   tempLibraryId?: string;

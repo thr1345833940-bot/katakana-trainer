@@ -32,7 +32,7 @@ export class CloudClient {
     if (data !== undefined) headers.set('Content-Type', 'application/json');
     let response: Response;
     try {
-      response = await this.send(this.endpoint + '/v1/' + path, {
+      response = await this.send(this.endpoint + '/v2/' + path, {
         method: data === undefined ? 'GET' : 'POST', headers, credentials: 'omit',
         body: data === undefined ? undefined : JSON.stringify(data), cache: 'no-store', redirect: 'error',
         signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(45_000)]) : AbortSignal.timeout(45_000),
@@ -88,14 +88,15 @@ function pending(view: SyncView) {
 function cloudEvent(event: Observation): Observation {
   const { id, runId, at, day, mode, device, type } = event;
   const base = { id, runId, at, day, mode, device };
-  if (type === 'time') return { ...base, type, ms: event.ms };
+  if (type === 'time') return { ...base, type, ms: event.ms, targetMs: event.targetMs, sessionMode: event.sessionMode };
   const { item, kind, source } = event;
   const word = { ...base, item, kind, source };
   if (type === 'answer') {
     const { hit, ms, input, familiar, confusions } = event;
     return { ...word, type, hit, ms, input, familiar, confusions };
   }
-  if (type === 'flash') return { ...word, type, result: event.result, ms: event.ms };
+  if (type === 'flash') return { ...word, type, result: event.result, ms: event.ms, targetMs: event.targetMs };
+  if (type === 'mark') return { ...word, type, markRevision: event.markRevision, marked: event.marked };
   return { ...word, type };
 }
 

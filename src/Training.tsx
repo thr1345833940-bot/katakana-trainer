@@ -8,12 +8,13 @@ import {
 } from 'lucide-react';
 import {
   deviceType, durationLabel, isReading, localDay, MODE_INFO, SECONDS, type Card, type Config,
-  type FlashResult, type Input, type Lexicon, type Observation, type RunState, type Vocabulary,
+  type FlashResult, type Input, type Lexicon, type Observation, type Preferences, type RunState, type SpeechSetting, type Vocabulary,
 } from './model';
 import { confusedPairs } from './kana';
 import { currentCard, Deck, fillCards, type Knowledge, phaseFor, phasesFor, type Pools } from './training';
 import { Button, Kana, Message, ModeIcon, Segments } from './ui';
 import { WordInformation } from './WordInformation';
+import { primeSpeech, SPEECH_LABELS, speakText, stopSpeech } from './speech';
 
 export interface TrainingProps {
   seed: RunState;
@@ -22,6 +23,8 @@ export interface TrainingProps {
   knowledge: Knowledge;
   lexicon: Lexicon;
   customDetails?: Vocabulary['details'];
+  preferences: Preferences;
+  onSpeech: (setting: SpeechSetting, enabled: boolean) => void;
   persistenceError: string;
   onCommit: (run: RunState | null, events: Observation[]) => void;
   onExit: () => void;
@@ -47,7 +50,7 @@ function phaseDeadline(run: RunState) {
     .reduce((sum, phase) => sum + phase.seconds * 1000, 0);
 }
 
-export function Training({ seed, resumed, pools, knowledge, lexicon, customDetails, persistenceError,
+export function Training({ seed, resumed, pools, knowledge, lexicon, customDetails, preferences, onSpeech, persistenceError,
   onCommit, onExit, onFinish, onDisplaySettings }: TrainingProps) {
   const [run] = useState(() => structuredClone(seed));
   const [deck] = useState(() => new Deck(pools, knowledge));
@@ -55,6 +58,8 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, customDetai
   const [playing, setPlaying] = useState(!resumed && !document.hidden && !currentCard(run)?.wrongChoice);
   const [openedSettings, setOpenedSettings] = useState(false);
   const [detailCard, setDetailCard] = useState<Card | null>(null);
+  const [speechIssue, setSpeechIssue] = useState('');
+  const speechOwner = useRef({});
   const detailDialog = useRef<HTMLDialogElement>(null);
   const firstClick = useRef<{ card: Card; time: number; x: number; y: number } | null>(null);
   const [displaySecond, setDisplaySecond] = useState(Math.floor(run.elapsedMs / 1000));
@@ -73,6 +78,13 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, customDetai
   const wrongChoice = card?.wrongChoice;
   const flashReview = flash && card?.flashResult === 'timeout';
   const marked = card && knowledge.get(card.item, card.kind)?.marked;
+  const speechSetting = flash ? 'flashAutoSpeech' : 'flowAutoSpeech';
+
+  function autoSpeak(word: Card) {
+    speakText(speechOwner.current, word.item, 'ja', word.source === 'custom', issue => {
+      if (issue) setSpeechIssue(previous => previous || '自动发音不可用，可尝试手动播放。');
+    });
+  }
 
   function base(at = Date.now()) {
     return { id: crypto.randomUUID(), runId: run.id, at, day: localDay(at), mode: phaseFor(run).mode, device };
@@ -84,10 +96,12 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, customDetai
       const end = Date.now();
       const midnight = new Date(end).setHours(0, 0, 0, 0);
       const start = end - delta;
+      const targetMs = isReading(phaseFor(run).mode) ? run.config.seconds * 1000 : undefined;
+      const sessionMode = run.mode === 'mixed' ? run.mode : undefined;
       if (start < midnight) {
-        events.push({ ...base(midnight - 1), type: 'time', ms: midnight - start });
+        events.push({ ...base(midnight - 1), type: 'time', ms: midnight - start, targetMs, sessionMode });
       }
-      events.push({ ...base(end), type: 'time', ms: end - Math.max(start, midnight) });
+      events.push({ ...base(end), type: 'time', ms: end - Math.max(start, midnight), targetMs, sessionMode });
       drive.current.written = run.elapsedMs;
     }
     onCommit(finished ? null : run, events);
@@ -119,15 +133,17 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, customDetai
   }
 
   function startClock() {
+    primeSpeech();
     drive.current.playing = true;
     drive.current.previous = 0;
     setPlaying(true);
   }
 
-  function showDetails(card: Card) {
+  function showDetails(card: Card, fromDoubleClick = false) {
     firstClick.current = null;
     if (drive.current.playing) stopPlaying();
     setDetailCard(card);
+    if (fromDoubleClick && effective === 'flow' && preferences.flowAutoSpeech) autoSpeak(card);
   }
 
   function clickStage(event: ReactMouseEvent<HTMLElement>) {
@@ -135,11 +151,13 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, customDetai
     const previous = firstClick.current;
     if (previous && event.timeStamp - previous.time <= 400 &&
         Math.hypot(event.clientX - previous.x, event.clientY - previous.y) <= 36) {
-      showDetails(previous.card);
+      showDetails(previous.card, true);
       return;
     }
-    firstClick.current = card?.kind === 'real'
-      ? { card, time: event.timeStamp, x: event.clientX, y: event.clientY }
+    const cell = (event.target as Element).closest<HTMLElement>('[data-flow-index]');
+    const selected = cell ? run.cards[Number(cell.dataset.flowIndex)] : currentCard(run);
+    firstClick.current = selected?.kind === 'real'
+      ? { card: selected, time: event.timeStamp, x: event.clientX, y: event.clientY }
       : null;
   }
 
@@ -157,6 +175,7 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, customDetai
     if (drive.current.ended) return;
     drive.current.ended = true;
     drive.current.playing = false;
+    stopSpeech();
     save([], true);
     onFinish(structuredClone(run));
   }
@@ -164,7 +183,8 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, customDetai
   function advance(delta: number, remainder = 0, events: Observation[] = []) {
     if (run.cursor + delta < run.sequenceStart || drive.current.ended) return;
     if (delta < 0) pauseClock();
-    firstClick.current = null;
+    stopSpeech();
+    if (phaseFor(run).mode !== 'flow' || delta < 0) firstClick.current = null;
     run.cursor += delta;
     run.stepMs = remainder;
     if (phaseFor(run).mode === 'flash' && currentCard(run)?.flashResult) pauseClock();
@@ -177,7 +197,8 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, customDetai
     item.flashResult = result;
     const key = result === 'recognized' ? 'flashRecognized' : 'flashTimeouts';
     run.totals[key] = (run.totals[key] ?? 0) + 1;
-    return [{ ...base(), type: 'flash', result, ms: run.stepMs, item: item.item, kind: item.kind, source: item.source }];
+    return [{ ...base(), type: 'flash', result, ms: run.stepMs, targetMs: run.config.seconds * 1000,
+      item: item.item, kind: item.kind, source: item.source }];
   }
 
   function nextFlash() {
@@ -227,9 +248,13 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, customDetai
 
   function mark() {
     const item = currentCard(run);
-    if (!item || knowledge.get(item.item, item.kind)?.marked) return;
-    run.totals.marked += 1;
-    save([{ ...base(), type: 'mark', item: item.item, kind: item.kind, source: item.source }]);
+    if (item?.kind !== 'real') return;
+    const last = knowledge.markFor(item.item);
+    const marked = !last || last.marked === false;
+    if (marked) run.totals.marked += 1;
+    else if (last.runId === run.id) run.totals.marked = Math.max(0, run.totals.marked - 1);
+    save([{ ...base(), type: 'mark', item: item.item, kind: item.kind, source: item.source,
+      markRevision: (last?.markRevision ?? 0) + 1, marked }]);
     redraw((id) => id + 1);
   }
 
@@ -240,6 +265,8 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, customDetai
       return;
     }
     save();
+    stopSpeech();
+    firstClick.current = null;
     run.phaseIndex += 1;
     run.cursor = 0;
     run.sequenceStart = 0;
@@ -280,7 +307,12 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, customDetai
     run.stepMs += dt;
     if (isReading(mode)) setShift();
     if (run.stepMs >= run.config.seconds * 1000) {
-      if (mode === 'flash') stopPlaying(recordFlash('timeout'));
+      if (mode === 'flash') {
+        const word = currentCard(run);
+        const events = recordFlash('timeout');
+        stopPlaying(events);
+        if (word && events.length && preferences.flashAutoSpeech) autoSpeak(word);
+      }
       else if (mode === 'flow') advance(1, run.stepMs - run.config.seconds * 1000);
     }
     if (run.elapsedMs - clock.written >= 4000) save();
@@ -309,13 +341,17 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, customDetai
   const lifecycle = useRef(stopPlaying);
   lifecycle.current = stopPlaying;
   useEffect(() => {
-    const hide = () => { if (drive.current.playing) lifecycle.current(); };
+    const hide = () => {
+      stopSpeech(speechOwner.current);
+      if (drive.current.playing) lifecycle.current();
+    };
     const visibility = () => { if (document.hidden) hide(); };
     document.addEventListener('visibilitychange', visibility);
     window.addEventListener('pagehide', hide);
     return () => {
       document.removeEventListener('visibilitychange', visibility);
       window.removeEventListener('pagehide', hide);
+      stopSpeech(speechOwner.current);
     };
   }, []);
 
@@ -348,6 +384,7 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, customDetai
   }, []);
 
   function configure(patch: Partial<Config>) {
+    if (patch.seconds) save();
     run.config = { ...run.config, ...patch };
     if (patch.seconds) run.stepMs = 0;
     onDisplaySettings(run.config);
@@ -385,7 +422,7 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, customDetai
 
   return <main ref={stageOwner} className="training">
     {detailCard && detailInfo && <dialog ref={detailDialog} className="word-details" aria-labelledby="word-details-title"
-      onClose={() => setDetailCard(null)}>
+      onClose={() => { stopSpeech(speechOwner.current); setDetailCard(null); }}>
       <div className="word-details-heading">
         <div><h2 id="word-details-title" lang="ja">{detailCard.item}</h2>
           {detailCategory && <p>{detailCategory}</p>}</div>
@@ -393,10 +430,11 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, customDetai
           onClick={() => detailDialog.current?.close()}><X size={20} /></Button>
       </div>
       <WordInformation key={detailCard.item} {...detailInfo} />
+      {speechIssue && <p className="speech-issue" role="status">{speechIssue}</p>}
     </dialog>}
     <header className="training-header">
       <Button className="icon-button" variant="quiet" aria-label="返回训练台" title="保存并返回训练台"
-        onClick={() => { stopPlaying(); onExit(); }}><ArrowLeft size={21} /></Button>
+        onClick={() => { stopSpeech(); stopPlaying(); onExit(); }}><ArrowLeft size={21} /></Button>
       <div className="training-title">
         <span className="mode-icon"><ModeIcon mode={effective} size={18} /></span>
         <div><h1>{MODE_INFO[effective].label}</h1>
@@ -417,6 +455,13 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, customDetai
         onChange={(event) => configure({ seconds: Number(event.target.value) as Config['seconds'] })}>
         {SECONDS.map((second) => <option key={second} value={second}>{second} 秒/词</option>)}
       </select></label>}
+      {reading && <label className="check-control auto-speech-option">
+        <input type="checkbox" checked={!!preferences[speechSetting]} onChange={event => {
+          if (!event.target.checked) stopSpeech(speechOwner.current);
+          else primeSpeech();
+          onSpeech(speechSetting, event.target.checked);
+        }} /> {SPEECH_LABELS[speechSetting]}
+      </label>}
       <label>字号 <output>{run.config.size}</output><input aria-label="训练中字号" type="range" min={24} max={116} step={4}
         value={run.config.size} onChange={(event) => configure({ size: Number(event.target.value) })} /></label>
       <Segments label="训练中排版" selected={direction} items={[{ value: 'horizontal', label: '横排' }, { value: 'vertical', label: '竖排' }]}
@@ -440,7 +485,8 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, customDetai
           ? <a href="./lexicon-license.html" target="_blank" rel="noopener">公共词库</a>
           : <span>{card ? sourceNames[card.source] : ''}</span>}
       </div>
-      <section className={'reading-stage ' + direction + (effective === 'flow' ? ' flow-stage' : '') + (flashReview ? ' flash-revealed' : '')}
+      <section className={'reading-stage ' + direction + (effective === 'flow' ? ' flow-stage' : '') +
+        (flash ? ' flash-stage' : '') + (flashReview ? ' flash-revealed' : '')}
         aria-label="题目" data-testid="reading-stage" onClick={clickStage}
         tabIndex={card?.kind === 'real' ? 0 : undefined}
         title={card?.kind === 'real' ? '双击或按 Enter 查看词条详情' : undefined}
@@ -461,7 +507,8 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, customDetai
               if (offset < -2 || offset > Math.ceil(run.config.density * 0.63)) return null;
               return <div key={index + run.sequenceStart} aria-hidden={offset !== 0}
                 className={'flow-cell' + (offset === 0 ? ' current' : before ? ' before' : '')}
-                style={{ '--offset': offset } as CSSProperties} data-testid={offset === 0 ? 'prompt' : undefined}>
+                style={{ '--offset': offset } as CSSProperties} data-flow-index={index}
+                data-testid={offset === 0 ? 'prompt' : undefined}>
                 <Kana word={word.item} config={run.config} />
               </div>;
             })}
@@ -470,7 +517,10 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, customDetai
         {flash && !flashReview && <div className="flash-timer" aria-hidden="true"><span ref={flashProgress} /></div>}
         {flashReview && <div className="flash-review" aria-label="超时词义" aria-live="polite">
           <WordInformation key={card.item} {...information(card)} />
+          {speechIssue && <p className="speech-issue" role="status">{speechIssue}</p>}
         </div>}
+        {flash && <button type="button" className="flash-next" title="下一个（→）" aria-label="下一个"
+          onClick={nextFlash}><span aria-hidden="true">下一个 →</span></button>}
         {!reading && <span role="status" className={'feedback' + (wrongChoice ? ' visible' : '')}>
           {wrongChoice && <>{effective === 'contrast' ? '正确字形' : '正确读法'} <b lang="ja">{card.correct}</b></>}
         </span>}
@@ -489,15 +539,15 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, customDetai
       </div>}
     </div>
 
-    <footer className={'training-footer' + (flash ? ' flash-footer' : '')}>
+    <footer className="training-footer">
       <div className="training-counts">
         {flash ? <><span><b>{run.totals.flashRecognized ?? 0}</b> 已识别</span><span><b>{run.totals.flashTimeouts ?? 0}</b> 超时</span></>
           : reading ? <><span><b>{run.totals.shown}</b> 次曝光</span><span><b>{run.totals.marked}</b> 个标记</span></>
           : <><span><b>{run.totals.answered}</b> 题作答</span><span><b>{right}</b> 正确率</span></>}
       </div>
       <div className="transport">
-        {reading && <Button className="icon-button" aria-label="上一个词" title="上一个词（←）"
-          disabled={run.cursor <= run.sequenceStart} onClick={() => advance(-1)}><SkipBack size={18} /></Button>}
+        {reading && <Button aria-label="上一个词" title="上一个词（←）"
+          disabled={run.cursor <= run.sequenceStart} onClick={() => advance(-1)}><SkipBack size={17} /><span>上一个</span></Button>}
         {wrongChoice
           ? <Button variant="primary" title="下一题（→）" onClick={nextAnswer}>下一题<ArrowRight size={18} /></Button>
           : <Button variant={flash ? 'neutral' : 'primary'} disabled={flash && !!card?.flashResult} onClick={toggle}>
@@ -505,13 +555,13 @@ export function Training({ seed, resumed, pools, knowledge, lexicon, customDetai
         {reading && <>
           {!flash && <Button className="icon-button" aria-label="跳过当前词" title="跳过当前词（→）"
             onClick={() => advance(1)}><SkipForward size={18} /></Button>}
-          <Button className={'icon-button' + (marked ? ' is-marked' : '')} aria-label="标记难词" aria-pressed={!!marked}
-            title={marked ? '已标记' : '标记难词（M）'} onClick={mark}><Bookmark size={18} fill={marked ? 'currentColor' : 'none'} /></Button>
+          <Button className={marked ? 'is-marked' : ''} aria-label="标记难词" aria-pressed={!!marked}
+            title={marked ? '已标记，点击取消（M）' : '标记难词（M）'} onClick={mark}>
+            <Bookmark size={17} fill={marked ? 'currentColor' : 'none'} /><span>{marked ? '已标记' : '标记'}</span>
+          </Button>
         </>}
-        <Button variant="quiet" className="finish-button" onClick={finish}><Square size={15} /> 结束</Button>
+        <Button className="finish-button" onClick={finish}><Square size={17} /> 结束</Button>
       </div>
-      {flash && <Button variant="primary" className="flash-next" title="下一个（→）"
-        onClick={nextFlash}>下一个<ArrowRight size={19} /></Button>}
       <div className="live-hint">
         {reading ? <><ArrowRight size={13} /> {run.config.seconds} 秒{flash ? '限时' : '/词'}</>
           : <span>{wrongChoice ? '→ 下一题' : '键盘 1–4 作答'}</span>}

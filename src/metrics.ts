@@ -1,7 +1,19 @@
 import { wordLength } from './kana';
-import { localDay, median, type Observation } from './model';
+import { localDay, MAX_WORD_LENGTH, median, type Observation } from './model';
 
 type Answer = Extract<Observation, { type: 'answer' }>;
+export const STAT_RANGES = ['today', 'week', 'month', 'all'] as const;
+export type StatRange = typeof STAT_RANGES[number];
+export const RANGE_DAYS: Record<StatRange, number> = { today: 1, week: 7, month: 30, all: 0 };
+
+export function withinRange(events: readonly Observation[], range: StatRange, now = new Date()) {
+  if (range === 'all') return events;
+  const last = localDay(now.getTime());
+  const start = new Date(now);
+  start.setDate(start.getDate() - RANGE_DAYS[range] + 1);
+  const first = localDay(start.getTime());
+  return events.filter(event => event.day >= first && event.day <= last);
+}
 export interface Rollup {
   ms: number;
   shown: number;
@@ -30,6 +42,10 @@ export function rollup(events: readonly Observation[]): Rollup {
 
 export function daily(events: readonly Observation[], count: number, now = new Date()) {
   const buckets = new Map<string, Observation[]>();
+  if (count === 0) {
+    const days = new Set([localDay(now.getTime()), ...events.map(event => event.day)]);
+    for (const day of [...days].sort()) buckets.set(day, []);
+  }
   for (let offset = count - 1; offset >= 0; offset -= 1) {
     const d = new Date(now);
     d.setDate(d.getDate() - offset);
@@ -68,9 +84,9 @@ export function byDifficulty(answers: readonly Answer[]) {
     { label: '1–2 字符', range: [1, 2] },
     { label: '3–4 字符', range: [3, 4] },
     { label: '5–7 字符', range: [5, 7] },
-    { label: '8 字符以上', range: [8, Infinity] },
+    { label: '8 字符以上', range: [8, MAX_WORD_LENGTH] },
   ].map(({ label, range }) => ({
-    label, ...rollup(answers.filter((event) => event.kind !== 'kana' &&
+    label, minLength: range[0], maxLength: range[1], ...rollup(answers.filter((event) => event.kind !== 'kana' &&
       wordLength(event.item) >= range[0] && wordLength(event.item) <= range[1])),
   }));
 }

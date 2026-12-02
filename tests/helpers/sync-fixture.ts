@@ -79,8 +79,8 @@ export function syncFixture() {
     AUTH_LIMITER: allow, AUTH_TOTAL_LIMITER: allow, READ_LIMITER: allow, WRITE_LIMITER: allow,
   };
   const edge = worker(git.fetch);
-  async function call(path: string, body?: unknown, token?: string, origin = testOrigin) {
-    const response = await edge.fetch(new Request(testEndpoint + '/v1/' + path, {
+  async function callVersion(version: 'v1' | 'v2', path: string, body?: unknown, token?: string, origin = testOrigin) {
+    const response = await edge.fetch(new Request(testEndpoint + '/' + version + '/' + path, {
       method: body === undefined ? 'GET' : 'POST',
       headers: {
         Origin: origin, ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
@@ -90,5 +90,9 @@ export function syncFixture() {
     }), env);
     return { status: response.status, body: await response.json(), headers: response.headers };
   }
-  return { git, env, edge, call };
+  const call = (path: string, body?: unknown, token?: string, origin = testOrigin) =>
+    callVersion('v1', path, body, token, origin);
+  const callV2 = (path: string, body?: unknown, token?: string, origin = testOrigin) =>
+    callVersion('v2', path, body, token, origin);
+  return { git, env, edge, call, callV2 };
 }

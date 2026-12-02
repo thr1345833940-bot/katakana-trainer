@@ -3,6 +3,7 @@ import {
   type Mode, type Observation, type Phase, type RunState, type Source,
 } from './model';
 import { BASIC, CHARACTERS, CONFUSION_GROUPS, confusionAlternatives, hiragana, novelWord, wordLength } from './kana';
+import { latestMark, type MarkEvent } from './marks';
 
 type Random = () => number;
 interface ItemKnowledge {
@@ -21,8 +22,13 @@ const fresh = (): ItemKnowledge => ({
 const keyFor = (item: string, kind: Kind) => kind + ':' + item;
 const SLOW_THRESHOLD = { kana: 950, contrast: 950, word: 900 };
 
+export function responseTarget(item: string, kind: Kind, mode: Drill = 'word') {
+  return (SLOW_THRESHOLD[mode as keyof typeof SLOW_THRESHOLD] ?? 950) + (kind === 'kana' ? 0 : 165 * wordLength(item));
+}
+
 export class Knowledge {
   private items = new Map<string, ItemKnowledge>();
+  private marks = new Map<string, MarkEvent>();
   private lastWeak = new Map<string, { item: string; kind: Kind; at: number }>();
   readonly confusions = new Map<string, number>();
 
@@ -32,6 +38,10 @@ export class Knowledge {
 
   get(item: string, kind: Kind) {
     return this.items.get(keyFor(item, kind));
+  }
+
+  markFor(item: string, kind: Kind = 'real') {
+    return this.marks.get(keyFor(item, kind));
   }
 
   weak(kind: Kind) {
@@ -49,15 +59,17 @@ export class Knowledge {
       return;
     }
     if (event.type === 'mark') {
-      record.marked = true;
-      this.rememberWeak(key, event);
+      const mark = latestMark(this.marks.get(key), event);
+      this.marks.set(key, mark);
+      record.marked = mark.marked !== false;
+      if (record.marked) this.rememberWeak(key, mark);
+      else if (!record.errors && !record.slow) this.lastWeak.delete(key);
       return;
     }
     record.answered += 1;
     if (event.hit) {
       record.correct += 1;
-      const baseline = (SLOW_THRESHOLD[event.mode as keyof typeof SLOW_THRESHOLD] ?? 950) +
-        (event.kind === 'kana' ? 0 : 165 * wordLength(event.item));
+      const baseline = responseTarget(event.item, event.kind, event.mode);
       const excess = Math.min(3, Math.max(0, event.ms / baseline - 1));
       record.slow = record.correct === 1 ? excess : record.slow * 0.7 + excess * 0.3;
       if (excess > 0.25) this.rememberWeak(key, event);
@@ -120,9 +132,14 @@ export interface Pools {
 
 const corpusIndex = new WeakMap<Lexicon, ReadonlySet<string>>();
 
-export function makePools(config: Config, lexicon: Lexicon, libraries: readonly Library[], temp?: string[]): Pools {
-  const custom = temp ?? [...new Set(libraries
-    .filter((library) => config.libraryIds.includes(library.id)).flatMap((library) => library.words))];
+export function publicCategoryWords(lexicon: Lexicon, category?: string) {
+  if (!category) return lexicon.words;
+  return lexicon.categoryWords?.[category] ?? lexicon.words.filter(word => lexicon.details?.[word]?.category === category);
+}
+
+export function makePools(config: Config, lexicon: Lexicon, libraries: readonly Library[], temp?: string[], smart: readonly string[] = []): Pools {
+  const personal = libraries.filter(library => config.libraryIds.includes(library.id)).flatMap(library => library.words);
+  const custom = temp ?? [...new Set([...personal, ...smart])];
   const eligible = (word: string) => {
     const size = wordLength(word);
     return size >= config.minLength && size <= config.maxLength;
@@ -133,14 +150,9 @@ export function makePools(config: Config, lexicon: Lexicon, libraries: readonly 
     corpusIndex.set(lexicon, corpus);
   }
   const customIndex = new Set(custom);
-  const category = config.publicCategory;
-  let publicWords = lexicon.words;
-  if (category) {
-    const members = lexicon.categoryWords?.[category];
-    publicWords = Array.isArray(members) ? members : publicWords.filter((word) => lexicon.details?.[word]?.category === category);
-  }
+  const publicWords = publicCategoryWords(lexicon, config.publicCategory);
   return {
-    public: publicWords.filter(eligible),
+    public: publicWords.filter(word => eligible(word) && (config.ratio === 0 || !customIndex.has(word))),
     custom: custom.filter(eligible),
     known: { has: (word) => corpus.has(word) || customIndex.has(word) },
   };
@@ -156,7 +168,7 @@ export function setupProblem(mode: Mode, config: Config, pools: Pools) {
   if (allowNovel && (mode === 'mixed' || config.wordMix !== 'real') && config.maxLength < 3)
     return '陌生组合至少需要 3 个字符，请提高最长词长。';
   if (mode === 'word' && config.wordMix === 'novel') return '';
-  if (config.ratio > 0 && !pools.custom.length) return '自定义词库没有符合词长范围的词。请选择词库或调整范围与比例。';
+  if (config.ratio > 0 && !pools.custom.length) return '专项词库没有符合词长范围的词。请选择词库或调整范围与比例。';
   if (config.publicCategory && !pools.public.length) return '所选分类没有符合条件的词。请调整词长或更换分类。';
   if (config.ratio < 100 && !pools.public.length) return '公共词库没有符合词长范围的词。请调整范围或所占比例。';
   return '';
@@ -284,12 +296,14 @@ export class Deck {
     const phase = phaseFor(run);
     const recent = run.cards.slice(-6).map((card) => card.item);
     const index = run.generated++;
+    const focus = run.config.focusCharacters;
     if (phase.mode === 'kana') {
-      const item = pick(CHARACTERS, new Set(CHARACTERS), 'kana', this.knowledge, recent, this.random);
+      const chars = focus?.length ? focus : CHARACTERS;
+      const item = pick(chars, new Set(chars), 'kana', this.knowledge, recent, this.random);
       return { item, cue: item, correct: hiragana(item), kind: 'kana', source: 'kana',
         options: kanaOptions(item, this.knowledge, this.random) };
     }
-    if (phase.mode === 'contrast') return this.contrastCard(recent);
+    if (phase.mode === 'contrast') return this.contrastCard(recent, focus);
     const useNovel = phase.mode === 'word' && (phase.novel || run.config.wordMix === 'novel' ||
       (run.config.wordMix === 'blend' && index % 5 === 4));
     const source = useNovel ? 'novel' : nextSource(run, this.random);
@@ -304,12 +318,17 @@ export class Deck {
       options: wordOptions(item, this.knowledge, this.random), correct: hiragana(item) };
   }
 
-  private contrastCard(recent: readonly string[]): Card {
+  private contrastCard(recent: readonly string[], focus?: string[]): Card {
     const learned = [...this.knowledge.confusions.entries()]
       .sort((a, b) => b[1] - a[1]).slice(0, 12)
       .map(([pair]) => pair.split('→'))
       .filter((parts) => parts.every((char) => CHARACTERS.includes(char)));
     const classic = CONFUSION_GROUPS.map((group) => [...group]);
+    if (focus && focus.length > 1) {
+      const item = pick(focus, new Set(focus), 'kana', this.knowledge, recent, this.random);
+      const options = shuffle([item, ...shuffle(focus.filter(char => char !== item), this.random).slice(0, 3)], this.random);
+      return { item, cue: hiragana(item), correct: item, kind: 'kana', source: 'kana', options };
+    }
     const groups = learned.length && this.random() < 0.55 ? [...learned, ...classic] : classic;
     const chars = [...new Set(groups.flat())];
     const item = pick(chars, new Set(chars), 'kana', this.knowledge, recent, this.random);
