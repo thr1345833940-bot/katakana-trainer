@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { exportVocabulary, importWords, mergeVocabulary, mergeWords } from '../src/import-words';
 import { confusedPairs, hiragana, normalizeWord, novelWord, wordLength } from '../src/kana';
-import { addPublicCategory } from '../src/lexicon';
+import { addPublicCategory, applyPublicCategoryDetails } from '../src/lexicon';
 import { byDifficulty, daily, rollup } from '../src/metrics';
 import { DEFAULT_PREFERENCES, defaultConfig, type Lexicon, type Observation } from '../src/model';
 import { makeBackup, readBackup } from '../src/storage';
@@ -69,7 +69,8 @@ it('round-trips meanings and IPA and rejects an English origin with an omitted I
 describe('training schedule', () => {
   it('adds a public category without counting overlapping words twice or changing their original category', () => {
     const corpus = structuredClone(lexicon);
-    corpus.details = { 'カメラ': { category: '常用', meanings: [['camera']] } };
+    corpus.details = { 'カメラ': { category: '常用', meanings: [['camera']], chineseMeanings: ['相机'],
+      origins: [{ language: 'eng', word: 'camera', ipa: null }] } };
     corpus.counts = { '常用': 1 };
     addPublicCategory(corpus, 'IT技术', ['ｶﾒﾗ', 'カメラ', 'ピャミネ', 'バイナリ', 'invalid']);
     const config = defaultConfig('flash');
@@ -79,6 +80,15 @@ describe('training schedule', () => {
     expect(makePools({ ...config, publicCategory: 'IT技术' }, corpus, []).public).toEqual(['カメラ', 'ピャミネ', 'バイナリ']);
     expect(corpus.excluded).toEqual([]);
     expect(corpus.details['カメラ'].meanings).toEqual([['camera']]);
+    applyPublicCategoryDetails(corpus, 'IT技术', {
+      'カメラ': { chineseMeanings: ['摄像装置 [g]'], origins: [{ language: 'en', word: 'camera', ipa: '/ˈkæmərə/' }] },
+      'バイナリ': { chineseMeanings: ['二进制'], meanings: [['binary']] },
+      'オフィス': { chineseMeanings: ['办公室'] },
+    });
+    expect(corpus.details['カメラ']).toMatchObject({ chineseMeanings: ['相机'],
+      origins: [{ language: 'eng', word: 'camera', ipa: '/ˈkæmərə/' }] });
+    expect(corpus.details['バイナリ']).toEqual({ category: 'IT技术', chineseMeanings: ['二进制'], meanings: [['binary']] });
+    expect(corpus.details['オフィス']).toBeUndefined();
   });
 
   it('uses each exact public/custom ratio per four real draws', () => {

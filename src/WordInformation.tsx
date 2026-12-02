@@ -7,7 +7,11 @@ const languages = new Intl.DisplayNames(['zh-CN'], { type: 'language' });
 let activeSpeech: SpeechSynthesisUtterance | undefined;
 
 function MeaningList({ meanings, language }: { meanings: string[]; language?: string }) {
-  return <ul lang={language}>{meanings.map((meaning, index) => <li key={index}>{meaning}</li>)}</ul>;
+  return <ul lang={language}>{meanings.map((meaning, index) => <li key={index}>
+    {language === 'zh-CN' && meaning.endsWith(' [g]')
+      ? <>{meaning.slice(0, -3)}<span className="generated-meaning" title="按技术语境补写">[g]</span></>
+      : meaning}
+  </li>)}</ul>;
 }
 
 export function WordInformation({ word, custom, publicEntry, expandEnglish, localOnly }: {

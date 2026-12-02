@@ -368,6 +368,7 @@ tbody th { font-weight: 560; }
 .word-information dt { margin-top: 12px; font-weight: 700; }
 .word-information dd { margin: 3px 0 0; }
 .word-information ul { margin: 0; padding-inline-start: 19px; }
+.generated-meaning { color: var(--muted); font-size: .85em; white-space: nowrap; }
 .english-meanings { margin-top: 6px; }
 .english-meanings summary { width: fit-content; padding-block: 4px; color: var(--muted); font-size: 13px; cursor: pointer; }
 .flash-timer { position: absolute; inset: auto 0 0; height: 4px; background: var(--surface); }

@@ -241,6 +241,8 @@ test('continues offline at the Pages subpath after cached build and retains libr
     return (await response.json()).meanings['キャッシュ']['["cache"]'];
   })).toBe('缓存');
   expect(await page.evaluate(async () => (await (await fetch('./lexicon-it.json')).json()).length)).toBeGreaterThan(0);
+  expect(await page.evaluate(async () =>
+    (await (await fetch('./lexicon-it-details.json')).json())['アウトオブオーダー'].origins[0].word)).toBe('out-of-order');
   await setupFlash(page, 100);
   await expect(source(page)).toContainText('自定义词库');
   await end(page);
@@ -396,7 +398,7 @@ test('public category training stays exclusive and word details pause the timer'
     await expect(dialog.getByText(entry!.chineseMeanings[0], { exact: true })).toBeVisible();
     await expect(dialog.locator('summary', { hasText: '英文释义' })).toHaveCount(0);
   }
-  await expect(dialog.getByText(english, { exact: true })).toBeVisible();
+  await expect(dialog.locator('ul[lang="en"]').getByText(english, { exact: true })).toBeVisible();
   await expect(option(page, '继续')).toBeVisible();
   if (entry!.origins?.length) await expect(dialog.getByText('词源', { exact: true })).toBeVisible();
   await dialog.getByRole('button', { name: '关闭词条详情' }).click();
@@ -427,6 +429,22 @@ test('the IT technical category uses the supplied word membership', async ({ pag
     expect(words.has(await prompt(page).innerText())).toBe(true);
     await option(page, '下一个').click();
   }
+});
+
+test('IT terms with authored meanings show the marker and English origin in flash review', async ({ page }) => {
+  await page.clock.install();
+  await page.route('**/lexicon-it.json', (route) => route.fulfill({ json: ['アウトオブオーダー'] }));
+  await home(page);
+  await page.locator('.mode-flash').click();
+  await option(page, '0.5 秒').click();
+  await page.getByLabel('公共词库分类').selectOption('IT技术');
+  await option(page, '开始训练').click();
+  await expect(prompt(page)).toHaveText('アウトオブオーダー');
+  await page.clock.runFor(2_000);
+  const review = page.getByLabel('超时词义');
+  await expect(review.getByText('乱序执行', { exact: false })).toBeVisible();
+  await expect(review.getByText('[g]', { exact: true })).toBeVisible();
+  await expect(review.getByRole('button', { name: '英语词源发音 out-of-order' })).toBeVisible();
 });
 
 test('public flash timeout shows Chinese and protects against a stale sense match', async ({ page }) => {

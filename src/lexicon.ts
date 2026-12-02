@@ -1,10 +1,37 @@
-import type { Lexicon } from './model';
+import type { Lexicon, WordDetails, WordOrigin } from './model';
 import { normalizeWord } from './kana';
 
 export interface LexiconSupplement {
   version: 1;
   meanings: Record<string, Record<string, string>>;
   englishIpa: Record<string, string>;
+}
+
+export type PublicCategoryDetails = Record<string, Omit<WordDetails, 'category'>>;
+
+function originKey({ language, word }: WordOrigin) {
+  return (language === 'eng' ? 'en' : language) + ':' + (word ?? '').toLowerCase();
+}
+
+export function applyPublicCategoryDetails(lexicon: Lexicon, category: string, additions?: PublicCategoryDetails) {
+  if (!additions || !lexicon.details) return;
+  for (const word of lexicon.categoryWords?.[category] ?? []) {
+    const added = additions[word];
+    if (!added) continue;
+    const entry = lexicon.details[word];
+    if (!entry.chineseMeanings?.length) entry.chineseMeanings = added.chineseMeanings;
+    if (!entry.meanings?.length) entry.meanings = added.meanings;
+    if (added.origins?.length) {
+      const origins = new Map((entry.origins ?? []).map((origin) => [originKey(origin), origin]));
+      for (const origin of added.origins) {
+        const key = originKey(origin);
+        const existing = origins.get(key);
+        if (!existing) origins.set(key, origin);
+        else if (!existing.ipa && origin.ipa) origins.set(key, { ...existing, ipa: origin.ipa });
+      }
+      entry.origins = [...origins.values()];
+    }
+  }
 }
 
 export function addPublicCategory(lexicon: Lexicon, category: string, input: unknown) {
