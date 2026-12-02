@@ -193,6 +193,7 @@ test('only accepted extracted words sync and choosing cloud preserves the separa
 });
 
 test('syncs independent auto speech settings and preserves mark cancellation across stale devices', async ({ page, context, browser }) => {
+  const checkpoint = (label: string) => console.log('[speech-sync] ' + label);
   const fixture = syncFixture();
   const bodies: string[] = [];
   await connectFixture(context, fixture, bodies);
@@ -207,6 +208,7 @@ test('syncs independent auto speech settings and preserves mark cancellation acr
     await page.getByLabel('新词库名称').fill('同步测试词库');
     await button(page, '保存词库').click();
     await register(page);
+    checkpoint('registered first device');
 
     await button(page, '训练台').click();
     await page.locator('.mode-flash').click();
@@ -227,15 +229,18 @@ test('syncs independent auto speech settings and preserves mark cancellation acr
     await expect(button(page, '标记难词')).toHaveAttribute('aria-pressed', 'true');
     await button(page, '返回训练台').click();
     await sync(page);
+    checkpoint('synced speech preferences and marked word');
 
     const other = await second.newPage();
     await other.goto(startUrl);
     await login(other);
     await expect(account(other).getByRole('status')).toHaveText('已同步');
+    checkpoint('logged in second device');
     await button(other, '训练台').click();
     await other.locator('.mode-flash').click();
     await expect(other.getByRole('checkbox', { name: '超时后自动发音' })).toBeChecked();
     await button(other, '返回').click();
+    checkpoint('verified both preferences on second device');
     await other.locator('.mode-flow').click();
     await expect(other.getByRole('checkbox', { name: '双击查看词义时自动发音' })).toBeChecked();
     await button(other, '返回').click();
@@ -246,10 +251,13 @@ test('syncs independent auto speech settings and preserves mark cancellation acr
     await expect(other.getByRole('heading', { name: '已标记词汇', exact: true })).toBeVisible();
     await expect(other.getByRole('button', { name: /カタログ/u })).toBeVisible();
     await other.getByRole('button', { name: '取消标记 カタログ' }).click();
+    checkpoint('cancelled mark on second device');
     await sync(other);
+    checkpoint('synced cancellation on second device');
 
     await context.setOffline(false);
     await sync(page);
+    checkpoint('synced stale first device');
     await button(page, '词库').click();
     await button(page, '已标记词汇').click();
     await expect(page.getByText('当前范围内没有符合条件的词。', { exact: true })).toBeVisible();
@@ -259,6 +267,7 @@ test('syncs independent auto speech settings and preserves mark cancellation acr
     }).filter(event => event.type === 'mark' && event.item === 'カタログ');
     expect(markEvents.some(event => event.marked === true && event.markRevision === 1)).toBe(true);
     expect(markEvents.some(event => event.marked === false && event.markRevision === 2)).toBe(true);
+    checkpoint('validated mark revisions');
   } finally {
     await second.close();
   }

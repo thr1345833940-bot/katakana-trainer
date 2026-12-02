@@ -279,7 +279,7 @@ test('statistics separate reading from quiz results, remember folds, and launch 
   await expect(page.locator('details.stats-fold').filter({ hasText: '易混淆字符' })).toHaveAttribute('open', '');
 });
 
-test('flash lower-stage tap confirms once and auto speech runs only after timeout', async ({ page }) => {
+test('flash lower-stage tap confirms once and auto speech runs only after timeout', async ({ page }, info) => {
   await page.setViewportSize({ width: 320, height: 720 });
   await page.clock.install();
   await mockSpeech(page, [{ lang: 'ja-JP', localService: true }]);
@@ -307,15 +307,18 @@ test('flash lower-stage tap confirms once and auto speech runs only after timeou
   const promptBox = await prompt(page).boundingBox();
   expect(promptBox && nextBox && promptBox.y + promptBox.height).toBeLessThanOrEqual(nextBox?.y ?? 0);
 
-  await next.tap();
+  if (info.project.name === 'mobile') await next.tap();
+  else await next.click();
   await expect(page.locator('.training-counts')).toContainText('1 已识别');
+  const targetWord = await prompt(page).innerText();
   expect(await page.evaluate(() => Reflect.get(window, 'testSpeechCalls').filter((call: unknown) => Array.isArray(call) && call[0] !== 'cancel'))).toEqual([]);
   await page.clock.runFor(2_000);
   await expect(page.getByLabel('超时词义')).toBeVisible();
   await expect(page.locator('.training-counts')).toContainText('1 超时');
   const spoken = await page.evaluate(() => Reflect.get(window, 'testSpeechCalls').filter((call: unknown) => Array.isArray(call) && call[0] !== 'cancel'));
-  expect(spoken).toEqual([['コンフィギュレーション', 'ja-JP', true]]);
-  await next.tap();
+  expect(spoken).toEqual([[targetWord, 'ja-JP', true]]);
+  if (info.project.name === 'mobile') await next.tap();
+  else await next.click();
   await expect(page.locator('.training-counts')).toContainText('1 超时');
   expect(await page.evaluate(() => Reflect.get(window, 'testSpeechCalls').at(-1))).toBe('cancel');
 });
@@ -358,7 +361,7 @@ test('treadmill speaks only the exact word opened by a double click and keeps sp
 test('marked smart vocabulary can be searched, exported, practised and cancelled', async ({ page }) => {
   await mockSpeech(page, [{ lang: 'ja-JP', localService: true }]);
   await home(page);
-  await option(page, '词库').click();
+  await page.getByRole('navigation', { name: '主导航' }).getByRole('button', { name: '词库', exact: true }).click();
   await option(page, '导入词汇').click();
   await page.getByLabel('导入词库文件').setInputFiles({
     name: '发音资料.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({
@@ -380,7 +383,7 @@ test('marked smart vocabulary can be searched, exported, practised and cancelled
   await option(page, '标记难词').click();
   await expect(option(page, '标记难词')).toHaveAttribute('aria-pressed', 'true');
   await option(page, '返回训练台').click();
-  await option(page, '词库').click();
+  await page.getByRole('navigation', { name: '主导航' }).getByRole('button', { name: '词库', exact: true }).click();
   await page.getByRole('button', { name: /已标记词汇/u }).click();
   await expect(page.getByRole('heading', { name: '已标记词汇', exact: true })).toBeVisible();
   await page.getByRole('searchbox', { name: '搜索词汇' }).fill(word);
@@ -392,7 +395,7 @@ test('marked smart vocabulary can be searched, exported, practised and cancelled
   await option(page, '日语发音').click();
   expect(await page.evaluate(() => Reflect.get(window, 'testSpeechCalls').filter((call: unknown) => Array.isArray(call) && call[0] !== 'cancel')))
     .toContainEqual(['カタログ', 'ja-JP', true]);
-  await option(page, '词库').click();
+  await page.getByRole('navigation', { name: '主导航' }).getByRole('button', { name: '词库', exact: true }).click();
   await page.getByRole('button', { name: /已标记词汇/u }).click();
   await page.getByRole('button', { name: '开始专项训练', exact: true }).click();
   await expect(page.getByText('专项 100% · 1 词')).toBeVisible();
@@ -633,12 +636,13 @@ test('public category training stays exclusive and word details pause the timer'
   } else {
     await stage.dblclick();
   }
-  const dialog = page.getByRole('dialog', { name: word });
+  const dialog = page.locator('dialog.word-details');
+  await expect(dialog).toBeVisible();
+  await expect(dialog.getByRole('heading', { name: word, exact: true })).toBeVisible();
   const english = entry!.meanings![0].join('；');
   if (entry!.chineseMeanings?.length) {
     const information = dialog.locator('.word-information');
-    const shown = await information.innerText();
-    if (!shown.includes(entry!.chineseMeanings[0])) console.log('Missing category translation', word, entry!.chineseMeanings[0], shown);
+    await expect(information).toBeVisible();
     await expect(information).toContainText(entry!.chineseMeanings[0]);
     await expect(dialog.locator('summary', { hasText: '英文释义' })).toHaveCount(0);
   }
