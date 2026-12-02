@@ -13,6 +13,7 @@
 | GitHub Actions #29 | 提交 `f5ffb76` 上 48/48 项通过；测试先确认标记取消已写入 IndexedDB，再刷新检查持久化状态。 [运行记录](https://github.com/thr1345833940-bot/katakana-trainer/actions/runs/46954435336) |
 | GitHub Actions #30 | 提交 `0c57539` 上 47/48 项通过。唯一失败是测试用文本包含匹配「チ」，同时选中「チャ／チュ／チョ」；应用行为未报告失败，修复后由 #31 复测通过。 [运行记录](https://github.com/thr1345833940-bot/katakana-trainer/actions/runs/46956623316) |
 | GitHub Actions #31 | 提交 `43b11ac` 上 48/48 项通过；精确字符定位修复后移动／桌面 Chromium 回归完整通过。 [运行记录](https://github.com/thr1345833940-bot/katakana-trainer/actions/runs/46958084722) |
+| GitHub Actions #32 | 提交 `0d53662` 上 48/48 项通过；本次提交只更新状态与验收记录，功能代码与 #31 相同。 [运行记录](https://github.com/thr1345833940-bot/katakana-trainer/actions/runs/46958725856) |
 | 线上 Worker | `/v1/health` 返回 HTTP 200、协议 1；`/v2/health` 尚不可用。当前环境无 `CLOUDFLARE_API_TOKEN`，Wrangler 报未认证，Worker v2 未部署 |
 | Pages、正式标签与 Release | v0.2.0 尚未发布；线上仍是 v0.1.0，v0.1.0 标签未改动 |
 
