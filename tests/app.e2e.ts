@@ -55,6 +55,59 @@ async function setupFlash(page: Page, ratio: 50 | 100) {
   await option(page, '暂停').click();
 }
 
+async function seedStats(page: Page) {
+  await page.evaluate(async () => {
+    const name = 'katakana-trainer:' + new URL('.', location.href).pathname;
+    const db = await new Promise<IDBDatabase>((resolve, reject) => {
+      const request = indexedDB.open(name, 2);
+      request.onsuccess = () => resolve(request.result);
+      request.onerror = () => reject(request.error);
+    });
+    const now = Date.now();
+    const today = new Date(now);
+    const day = [today.getFullYear(), String(today.getMonth() + 1).padStart(2, '0'), String(today.getDate()).padStart(2, '0')].join('-');
+    let index = 0;
+    const base = (mode: string) => ({ id: 'stats-' + (++index), runId: 'stats-run', at: now + index, day, mode, device: '手机' });
+    const tx = db.transaction('events', 'readwrite');
+    const events = tx.objectStore('events');
+    const answer = (item: string, kind: string, mode: string, hit: boolean, ms: number, confusions: [string, string][] = []) =>
+      events.put({ ...base(mode), type: 'answer', item, kind, source: kind === 'kana' ? 'kana' : 'public', hit, ms,
+        input: '触屏', familiar: true, confusions });
+    answer('シ', 'kana', 'contrast', false, 900, [['シ', 'ツ']]);
+    answer('シ', 'kana', 'contrast', false, 1000, [['シ', 'ツ']]);
+    answer('ア', 'kana', 'kana', true, 700);
+    answer('コンフィギュレーション', 'real', 'word', false, 1300);
+    answer('コンフィギュレーション', 'real', 'word', false, 1500);
+    answer('システム', 'real', 'word', true, 6000);
+    answer('システム', 'real', 'word', true, 6500);
+    const older = new Date(now);
+    older.setDate(older.getDate() - 10);
+    const olderDay = [older.getFullYear(), String(older.getMonth() + 1).padStart(2, '0'), String(older.getDate()).padStart(2, '0')].join('-');
+    events.put({ id: 'stats-old-answer', runId: 'stats-run', at: older.getTime(), day: olderDay, mode: 'kana', device: '手机',
+      type: 'answer', item: 'ヌ', kind: 'kana', source: 'kana', hit: true, ms: 800, input: '键盘', familiar: false, confusions: [] });
+    const show = (item: string, mode: 'flash' | 'flow') => events.put({ ...base(mode), type: 'show', item, kind: 'real', source: 'public' });
+    show('カメラ', 'flash');
+    show('コンフィギュレーション', 'flash');
+    show('システム', 'flow');
+    const flash = (result: 'recognized' | 'timeout') => events.put({ ...base('flash'), type: 'flash', item: 'カメラ',
+      kind: 'real', source: 'public', result, ms: 1000, targetMs: 1000 });
+    flash('timeout'); flash('timeout'); flash('recognized');
+    events.put({ ...base('flash'), type: 'time', ms: 4000, targetMs: 1000 });
+    events.put({ ...base('flow'), type: 'time', ms: 5000, targetMs: 2000 });
+    events.put({ ...base('flash'), type: 'mark', item: 'カメラ', kind: 'real', source: 'public', markRevision: 1, marked: true });
+    events.put({ ...base('flash'), type: 'mark', item: 'システム', kind: 'real', source: 'public', markRevision: 1, marked: true });
+    events.put({ ...base('flash'), type: 'mark', item: 'システム', kind: 'real', source: 'public', markRevision: 2, marked: false });
+    await new Promise<void>((resolve, reject) => {
+      tx.oncomplete = () => resolve();
+      tx.onerror = () => reject(tx.error);
+      tx.onabort = () => reject(tx.error);
+    });
+    db.close();
+  });
+  await page.reload();
+  await expect(page.getByRole('heading', { name: '片假名训练', exact: true })).toBeVisible();
+}
+
 async function end(page: Page) {
   await option(page, '结束').click();
   await expect(page.getByRole('heading', { name: '本次训练完成' })).toBeVisible();
@@ -141,7 +194,7 @@ test('treadmill advances smoothly, previews upcoming words and switches vertical
   await end(page);
 });
 
-test('quiz handles correct and wrong choices, records answer method, and reports statistics', async ({ page }, info) => {
+test('quiz handles correct and wrong choices and reports separate character statistics', async ({ page }, info) => {
   await home(page);
   await page.locator('.mode-kana').click();
   await option(page, '开始训练').click();
@@ -166,11 +219,194 @@ test('quiz handles correct and wrong choices, records answer method, and reports
   await end(page);
   await expect(page.locator('.stat').filter({ hasText: '实际作答' })).toHaveText('实际作答2' + '50% 正确');
   await option(page, '统计').click();
-  await page.getByLabel('输入方式').selectOption(info.project.name === 'mobile' ? '触屏' : '键盘');
-  await expect(page.locator('.stats-kpis.compact .stat').filter({ hasText: '实际作答' })).toHaveText('实际作答1');
-  if (!BASIC.includes(card)) await page.getByText('浊音、半浊音与拗音', { exact: true }).click();
-  await page.getByRole('button', { name: card, exact: true }).click();
+  await page.getByRole('tab', { name: '字符' }).click();
+  await expect(page.locator('.stats-kpis.compact .stat').filter({ hasText: '单字符主动作答' })).toContainText('2');
+  expect(BASIC).toContain(card);
+  await page.locator('.heat-grid button').filter({ hasText: card }).click();
   await expect(page.locator('.heat-detail')).toContainText('1 次作答');
+});
+
+test('statistics separate reading from quiz results, remember folds, and launch focused drills', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await home(page);
+  await seedStats(page);
+  await option(page, '统计').click();
+  const activeAnswers = page.locator('.stat').filter({ hasText: '实际作答数量' }).locator('strong');
+  await expect(activeAnswers).toHaveText('7');
+  await page.getByRole('group', { name: '统计时间范围' }).getByRole('button', { name: '全部' }).click();
+  await expect(activeAnswers).toHaveText('8');
+  await page.getByRole('group', { name: '统计时间范围' }).getByRole('button', { name: '最近 7 天' }).click();
+  await page.getByRole('tab', { name: '字符' }).click();
+
+  const grid = page.getByRole('group', { name: '基本五十音表现' });
+  expect(await grid.evaluate(element => getComputedStyle(element).gridTemplateColumns.split(' ').length)).toBe(5);
+  await expect(page.getByRole('button', { name: 'シ · 待加强' })).toHaveCSS('background-color', 'rgb(255, 204, 123)');
+  await expect(page.getByRole('button', { name: 'ア · 当前表现稳定' })).toHaveCSS('background-color', 'rgb(163, 221, 176)');
+  await expect(page.getByRole('button', { name: 'ウ · 未作答' })).toHaveCSS('background-color', 'rgb(228, 231, 225)');
+  await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
+  await expect(page.getByRole('button', { name: 'シ · 待加强' })).toHaveCSS('background-color', 'rgb(163, 103, 36)');
+  await expect(page.getByRole('button', { name: 'ア · 当前表现稳定' })).toHaveCSS('background-color', 'rgb(40, 108, 71)');
+  await expect(page.getByRole('button', { name: 'ウ · 未作答' })).toHaveCSS('background-color', 'rgb(48, 59, 54)');
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
+
+  await page.getByText('易混淆字符', { exact: true }).click();
+  const confusion = page.getByRole('button', { name: /シ → ツ/u });
+  await expect(confusion).toBeVisible();
+  await confusion.click();
+  await expect(page.getByRole('heading', { name: '相似字形辨别', exact: true })).toBeVisible();
+  await expect(page.getByText('シ · ツ', { exact: true })).toBeVisible();
+  await option(page, '返回').click();
+  await page.getByRole('tab', { name: '单词' }).click();
+  const longWords = page.getByRole('row').filter({ hasText: '8 字符以上' });
+  await expect(longWords).toContainText('2');
+  await longWords.getByRole('button', { name: '练习', exact: true }).click();
+  await expect(page.getByLabel('最短词长')).toHaveValue('8');
+  await expect(page.getByLabel('最长词长')).toHaveValue('40');
+  await option(page, '开始训练').click();
+  await expect(prompt(page)).toHaveText('コンフィギュレーション');
+  await option(page, '返回训练台').click();
+  await option(page, '训练台').click();
+  await page.locator('.mode-word').click();
+  await expect(page.getByLabel('最长词长')).toHaveValue('16');
+
+  await option(page, '返回').click();
+  await option(page, '统计').click();
+  await expect(page.getByRole('tab', { name: '单词' })).toHaveAttribute('aria-selected', 'true');
+  await page.getByRole('tab', { name: '字符' }).click();
+  await expect(page.locator('details.stats-fold').filter({ hasText: '易混淆字符' })).toHaveAttribute('open', '');
+});
+
+test('flash lower-stage tap confirms once and auto speech runs only after timeout', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 720 });
+  await page.clock.install();
+  await mockSpeech(page, [{ lang: 'ja-JP', localService: true }]);
+  await page.route('**/lexicon.json', route => route.fulfill({ json: {
+    words: ['コンフィギュレーション'], excluded: [], updated: '', counts: {},
+    details: { 'コンフィギュレーション': { category: '测试', chineseMeanings: ['配置'], origins: [] } },
+  } }));
+  await home(page);
+  await page.locator('.mode-flash').click();
+  await option(page, '0.5 秒').click();
+  await option(page, '竖排').click();
+  await option(page, '字号、字体与间距').click();
+  const size = page.getByLabel('字号');
+  await size.focus();
+  await page.keyboard.press('End');
+  await expect(page.getByText('116', { exact: true })).toBeVisible();
+  await page.getByRole('checkbox', { name: '超时后自动发音' }).check();
+  await option(page, '开始训练').click();
+  await expect(prompt(page)).toHaveCSS('writing-mode', 'vertical-rl');
+  const stage = page.locator('.reading-stage');
+  const stageBox = await stage.boundingBox();
+  const next = page.locator('.flash-next');
+  const nextBox = await next.boundingBox();
+  expect(stageBox && nextBox && nextBox.y).toBeGreaterThanOrEqual((stageBox?.y ?? 0) + (stageBox?.height ?? 0) / 2 - 1);
+  const promptBox = await prompt(page).boundingBox();
+  expect(promptBox && nextBox && promptBox.y + promptBox.height).toBeLessThanOrEqual(nextBox?.y ?? 0);
+
+  await next.tap();
+  await expect(page.locator('.training-counts')).toContainText('1 已识别');
+  expect(await page.evaluate(() => Reflect.get(window, 'testSpeechCalls').filter((call: unknown) => Array.isArray(call) && call[0] !== 'cancel'))).toEqual([]);
+  await page.clock.runFor(2_000);
+  await expect(page.getByLabel('超时词义')).toBeVisible();
+  await expect(page.locator('.training-counts')).toContainText('1 超时');
+  const spoken = await page.evaluate(() => Reflect.get(window, 'testSpeechCalls').filter((call: unknown) => Array.isArray(call) && call[0] !== 'cancel'));
+  expect(spoken).toEqual([['コンフィギュレーション', 'ja-JP', true]]);
+  await next.tap();
+  await expect(page.locator('.training-counts')).toContainText('1 超时');
+  expect(await page.evaluate(() => Reflect.get(window, 'testSpeechCalls').at(-1))).toBe('cancel');
+});
+
+test('treadmill speaks only the exact word opened by a double click and keeps speech settings separate', async ({ page }) => {
+  await mockSpeech(page, [{ lang: 'ja-JP', localService: true }]);
+  const words = ['カメラ', 'システム', 'コンピューター', 'インターネット', 'プログラム', 'データベース', 'ネットワーク',
+    'アプリケーション', 'サーバー', 'セキュリティ', 'ソフトウェア', 'ハードウェア', 'メモリー', 'プロジェクト', 'クラウド', 'プラットフォーム'];
+  await page.route('**/lexicon.json', route => route.fulfill({ json: { words, excluded: [], updated: '', counts: {} } }));
+  await home(page);
+  await page.locator('.mode-flow').click();
+  await option(page, '0.5 秒').click();
+  const flowSetting = page.getByRole('checkbox', { name: '双击查看词义时自动发音' });
+  await expect(flowSetting).not.toBeChecked();
+  await flowSetting.check();
+  await option(page, '开始训练').click();
+  expect(await page.evaluate(() => Reflect.get(window, 'testSpeechCalls').filter((call: unknown) => Array.isArray(call) && call[0] !== 'cancel'))).toEqual([]);
+  await option(page, '暂停').click();
+  const current = await page.locator('.flow-cell.current').innerText();
+  const currentIndex = Number(await page.locator('.flow-cell.current').getAttribute('data-flow-index'));
+  const selectedCell = page.locator(`.flow-cell[data-flow-index="${currentIndex + 2}"]`);
+  const selected = await selectedCell.innerText();
+  expect(selected).not.toBe(current);
+  await selectedCell.dblclick();
+  await expect(page.getByRole('dialog').getByRole('heading', { name: selected, exact: true })).toBeVisible();
+  const utterances = await page.evaluate(() => Reflect.get(window, 'testSpeechCalls').filter((call: unknown) => Array.isArray(call) && call[0] !== 'cancel'));
+  expect(utterances).toEqual([[selected, 'ja-JP', true]]);
+
+  await option(page, '关闭词条详情').click();
+  await option(page, '返回训练台').click();
+  await page.reload();
+  await home(page);
+  await page.locator('.mode-flow').click();
+  await expect(page.getByRole('checkbox', { name: '双击查看词义时自动发音' })).toBeChecked();
+  await option(page, '返回').click();
+  await page.locator('.mode-flash').click();
+  await expect(page.getByRole('checkbox', { name: '超时后自动发音' })).not.toBeChecked();
+});
+
+test('marked smart vocabulary can be searched, exported, practised and cancelled', async ({ page }) => {
+  await mockSpeech(page, [{ lang: 'ja-JP', localService: true }]);
+  await home(page);
+  await option(page, '词库').click();
+  await option(page, '导入词汇').click();
+  await page.getByLabel('导入词库文件').setInputFiles({
+    name: '发音资料.json', mimeType: 'application/json', buffer: Buffer.from(JSON.stringify({
+      format: 'katakana-trainer-wordlist', version: 1, name: '发音资料',
+      words: [{ word: 'カタログ', meanings: ['目录'], origins: [{ language: 'en', word: 'catalog', ipa: '/ˈkætəlɔːɡ/' }] }],
+    })),
+  });
+  await expect(page.getByLabel('预览词表')).toHaveValue('カタログ');
+  await option(page, '保存词库').click();
+  await option(page, '训练台').click();
+  await page.locator('.mode-flash').click();
+  await option(page, '5 秒').click();
+  await option(page, '100%').click();
+  await page.getByRole('checkbox', { name: /发音资料/u }).check();
+  await option(page, '开始训练').click();
+  await expect(prompt(page)).toHaveText('カタログ');
+  await option(page, '暂停').click();
+  const word = await prompt(page).innerText();
+  await option(page, '标记难词').click();
+  await expect(option(page, '标记难词')).toHaveAttribute('aria-pressed', 'true');
+  await option(page, '返回训练台').click();
+  await option(page, '词库').click();
+  await page.getByRole('button', { name: /已标记词汇/u }).click();
+  await expect(page.getByRole('heading', { name: '已标记词汇', exact: true })).toBeVisible();
+  await page.getByRole('searchbox', { name: '搜索词汇' }).fill(word);
+  const entry = page.locator('.smart-word').filter({ hasText: word });
+  await expect(entry).toBeVisible();
+  await entry.click();
+  await expect(page.getByText('目录', { exact: true })).toBeVisible();
+  await expect(page.getByText('catalog', { exact: false })).toBeVisible();
+  await option(page, '日语发音').click();
+  expect(await page.evaluate(() => Reflect.get(window, 'testSpeechCalls').filter((call: unknown) => Array.isArray(call) && call[0] !== 'cancel')))
+    .toContainEqual(['カタログ', 'ja-JP', true]);
+  await option(page, '词库').click();
+  await page.getByRole('button', { name: /已标记词汇/u }).click();
+  await page.getByRole('button', { name: '开始专项训练', exact: true }).click();
+  await expect(page.getByText('专项 100% · 1 词')).toBeVisible();
+  await option(page, '返回').click();
+  await page.getByRole('button', { name: /已标记词汇/u }).click();
+  await page.getByRole('searchbox', { name: '搜索词汇' }).fill(word);
+  const download = page.waitForEvent('download');
+  await option(page, '导出词库').click();
+  expect((await download).suggestedFilename()).toBe('已标记词汇.json');
+  await page.getByLabel('选择 ' + word).check();
+  await page.getByRole('button', { name: /取消所选标记/u }).click();
+  await expect(page.getByText('没有符合搜索条件的词。', { exact: true })).toBeVisible();
+  await page.reload();
+  await home(page);
+  await option(page, '词库').click();
+  await page.getByRole('button', { name: /已标记词汇/u }).click();
+  await expect(page.getByText('当前范围内没有符合条件的词。', { exact: true })).toBeVisible();
 });
 
 test('JSON and CSV file previews, edit, rename, merge and delete vocabularies', async ({ page }) => {

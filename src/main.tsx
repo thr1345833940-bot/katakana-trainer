@@ -362,7 +362,7 @@ function App({ lexicon, storage, snapshot, session, openedFromSettings, offlineR
   }
 
   function specialize(from: 'stats' | 'libraries', mode: Mode, preset: Partial<Config>, targetWords?: string[]) {
-    const config = { ...configFor(mode), ratio: 0 as const, libraryIds: [], smartSources: undefined,
+    const config = { ...configFor(mode), ratio: targetWords?.length ? 100 as const : 0 as const, libraryIds: [], smartSources: undefined,
       publicCategory: undefined, untrainedScope: undefined, wordMix: 'real' as const, ...preset };
     setRouteError('');
     setScene({ screen: 'setup', mode, context: { config, specialized: true, targetWords, from } });
@@ -427,7 +427,8 @@ function App({ lexicon, storage, snapshot, session, openedFromSettings, offlineR
       onDelete={removeLibrary} onTemp={(vocabulary) => void start('flash', {
         ...configFor('flash'), minutes: 5, ratio: 100, publicCategory: undefined, libraryIds: [], minLength: 1, maxLength: 40,
       }, { temp: vocabulary, from: 'libraries' })} />}
-    {scene.screen === 'stats' && <Statistics events={events.current} libraries={libraries} />}
+    {scene.screen === 'stats' && <Statistics events={events.current} libraries={libraries}
+      onSpecialize={(mode, preset, targetWords) => specialize('stats', mode, preset, targetWords)} />}
     {scene.screen === 'settings' && <Settings theme={preferences.theme} offlineReady={offlineReady} install={install}
       lexicon={lexicon} onTheme={(theme) => setPrefs({ ...prefs.current, theme })} onInstall={onInstall}
       onExport={exportData} hasAccount={!!session}

@@ -2,10 +2,12 @@ import { describe, expect, it } from 'vitest';
 import { exportVocabulary, importWords, mergeVocabulary, mergeWords } from '../src/import-words';
 import { confusedPairs, hiragana, normalizeWord, novelWord, wordLength } from '../src/kana';
 import { addPublicCategory, applyPublicCategoryDetails } from '../src/lexicon';
-import { byDifficulty, daily, rollup } from '../src/metrics';
-import { DEFAULT_PREFERENCES, defaultConfig, type Lexicon, type Observation } from '../src/model';
+import { byDifficulty, daily, rollup, withinRange } from '../src/metrics';
+import { DEFAULT_PREFERENCES, defaultConfig, type Config, type Lexicon, type Observation } from '../src/model';
+import { SmartVocabulary } from '../src/smart-vocabulary';
+import { latestMark } from '../src/marks';
 import { makeBackup, readBackup } from '../src/storage';
-import { Deck, fillCards, itemWeight, Knowledge, makePools, newRun, nextSource, phasesFor, setupProblem } from '../src/training';
+import { Deck, fillCards, itemWeight, Knowledge, makePools, newRun, nextSource, phasesFor, responseTarget, setupProblem } from '../src/training';
 
 const lexicon: Lexicon = { words: ['カメラ', 'ネットワーク', 'ヌードル', 'モジュール'], excluded: ['ピャミネ'], updated: '2026-11-29', counts: {} };
 const library = { id: 'lib', name: '読書', words: ['システム', 'ガイド', 'パイプ'], updatedAt: 0 };
@@ -213,5 +215,55 @@ describe('statistics and backup', () => {
     expect(readBackup(JSON.stringify(makeBackup(snapshot)))).toEqual(snapshot);
     expect(() => readBackup(JSON.stringify({ ...makeBackup(snapshot), events: [sample, sample] }))).toThrow('备份内容');
     expect(() => readBackup('{"version":9}')).toThrow();
+  });
+
+  it('filters the shared date ranges by local training day', () => {
+    const now = new Date(2026, 10, 30, 12);
+    const recent = { ...sample, day: '2026-11-25' };
+    const old = { ...sample, id: 'old', day: '2026-10-01' };
+    const today = { ...sample, id: 'today', day: '2026-11-30' };
+    expect(withinRange([recent, old, today], 'today', now)).toEqual([today]);
+    expect(withinRange([recent, old, today], 'week', now)).toEqual([recent, today]);
+    expect(withinRange([recent, old, today], 'month', now)).toEqual([recent, today]);
+    expect(withinRange([recent, old, today], 'all', now)).toHaveLength(3);
+  });
+
+  it('builds reliable smart vocabulary from tests, confirmed reading time limits, and current mark revisions', () => {
+    const event = (id: string, patch: Partial<Observation>): Observation => ({ ...sample, id, ...patch } as Observation);
+    const slowTarget = responseTarget('ネットワーク', 'real');
+    const events: Observation[] = [
+      event('camera-wrong-1', { type: 'answer', mode: 'word', item: 'カメラ', kind: 'real', source: 'public', hit: false, confusions: [] }),
+      event('camera-wrong-2', { type: 'answer', mode: 'word', item: 'カメラ', kind: 'real', source: 'public', hit: false, confusions: [] }),
+      event('camera-right-1', { type: 'answer', mode: 'word', item: 'カメラ', kind: 'real', source: 'public', hit: true, ms: 4000, confusions: [] }),
+      event('camera-right-2', { type: 'answer', mode: 'word', item: 'カメラ', kind: 'real', source: 'public', hit: true, ms: 4500, confusions: [] }),
+      event('slow-right-1', { type: 'answer', mode: 'word', item: 'ネットワーク', kind: 'real', source: 'public', hit: true, ms: slowTarget * 1.5, confusions: [] }),
+      event('slow-right-2', { type: 'answer', mode: 'word', item: 'ネットワーク', kind: 'real', source: 'public', hit: true, ms: slowTarget * 1.4, confusions: [] }),
+      event('camera-flash-1', { type: 'flash', mode: 'flash', item: 'カメラ', kind: 'real', source: 'public', result: 'timeout', ms: 1000, targetMs: 1000 }),
+      event('camera-flash-2', { type: 'flash', mode: 'flash', item: 'カメラ', kind: 'real', source: 'public', result: 'timeout', ms: 1000, targetMs: 1000 }),
+      event('camera-flash-old', { type: 'flash', mode: 'flash', item: 'ヌードル', kind: 'real', source: 'public', result: 'timeout', ms: 1000 }),
+      event('camera-show', { type: 'show', mode: 'flow', item: 'カメラ', kind: 'real', source: 'public' }),
+      event('system-show', { type: 'show', mode: 'flash', item: 'システム', kind: 'real', source: 'custom' }),
+      event('mark-cancelled', { type: 'mark', mode: 'flash', item: 'カメラ', kind: 'real', source: 'public', markRevision: 2, marked: false }),
+      event('stale-mark', { type: 'mark', mode: 'flow', item: 'カメラ', kind: 'real', source: 'custom', markRevision: 1, marked: true }),
+    ];
+    const smart = new SmartVocabulary(events, lexicon, [library]);
+    expect(smart.entries('errors').map(entry => entry.word)).toContain('カメラ');
+    expect(smart.entries('slow').map(entry => entry.word)).toContain('ネットワーク');
+    expect(smart.entries('timeouts').map(entry => entry.word)).toContain('カメラ');
+    expect(smart.entries('timeouts').map(entry => entry.word)).not.toContain('ヌードル');
+    expect(smart.entries('marked').map(entry => entry.word)).not.toContain('カメラ');
+    expect(smart.entries('unseen', { type: 'library', id: 'lib' }).map(entry => entry.word)).toEqual(['ガイド', 'パイプ']);
+    expect(smart.entries('untested', { type: 'library', id: 'lib' }).map(entry => entry.word)).toEqual(['ガイド', 'システム', 'パイプ']);
+    const mergedConfig: Config = { ...defaultConfig('flash'), ratio: 100, smartSources: ['errors', 'slow'] };
+    const pools = makePools(mergedConfig, { ...lexicon, words: ['カメラ', 'ネットワーク'] }, [], undefined, smart.words(mergedConfig));
+    expect(pools.custom.filter(word => word === 'カメラ')).toHaveLength(1);
+    expect(pools.public).not.toContain('カメラ');
+  });
+
+  it('treats a cancellation as current even when a stale mark arrives from another device', () => {
+    const marked = { ...sample, type: 'mark' as const, markRevision: 4, marked: true };
+    const cancelled = { ...sample, id: 'cancel', type: 'mark' as const, markRevision: 5, marked: false };
+    expect(latestMark(cancelled, marked)).toBe(cancelled);
+    expect(latestMark(marked, cancelled)).toBe(cancelled);
   });
 });
