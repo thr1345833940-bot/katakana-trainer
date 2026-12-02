@@ -249,7 +249,7 @@ test('syncs independent auto speech settings and preserves mark cancellation acr
     await other.getByRole('navigation', { name: '主导航' }).getByRole('button', { name: '词库', exact: true }).click();
     checkpoint('opened library list on second device');
     await expect(other.getByRole('heading', { name: '词库', exact: true })).toBeVisible();
-    await other.getByRole('button', { name: '已标记词汇', exact: true }).click();
+    await other.getByRole('button', { name: /已标记词汇/u }).click();
     checkpoint('opened marked list on second device');
     await expect(other.getByRole('heading', { name: '已标记词汇', exact: true })).toBeVisible();
     await expect(other.getByRole('button', { name: /カタログ/u })).toBeVisible();
@@ -262,7 +262,7 @@ test('syncs independent auto speech settings and preserves mark cancellation acr
     await sync(page);
     checkpoint('synced stale first device');
     await button(page, '词库').click();
-    await button(page, '已标记词汇').click();
+    await page.getByRole('button', { name: /已标记词汇/u }).click();
     await expect(page.getByText('当前范围内没有符合条件的词。', { exact: true })).toBeVisible();
     const markEvents = bodies.flatMap(body => {
       const value = JSON.parse(body) as { events?: { type: string; item: string; markRevision?: number; marked?: boolean }[] };

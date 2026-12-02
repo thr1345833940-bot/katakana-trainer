@@ -400,6 +400,7 @@ test('marked smart vocabulary can be searched, exported, practised and cancelled
   await page.getByRole('button', { name: '开始专项训练', exact: true }).click();
   await expect(page.getByText('专项 100% · 1 词')).toBeVisible();
   await option(page, '返回').click();
+  await page.getByRole('button', { name: /已标记词汇/u }).click();
   await page.getByRole('searchbox', { name: '搜索词汇' }).fill(word);
   const download = page.waitForEvent('download');
   await option(page, '导出词库').click();
