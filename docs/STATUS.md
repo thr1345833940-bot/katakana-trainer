@@ -33,11 +33,12 @@
 
 ## v0.2.0 候选 · 2026-12-03
 
-- 训练交互、统计重组、标记词管理、智能词库和 v2 云同步代码已进入[候选 PR #4](https://github.com/thr1345833940-bot/katakana-trainer/pull/4)。生产版本仍为 v0.1.0。
-- 本地 TypeScript 检查、29 项单元测试、生产构建和 48 项浏览器用例清单通过。最新 Actions #26 在 48 项中通过 46 项，剩余两项是同一云同步用例因词条按钮定位不唯一而失败；候选已收窄定位器，当前提交待重新回归。
-- v2 Worker 尚未部署：当前执行环境的 Wrangler 未认证。Pages、v0.2.0 标签及 GitHub Release 尚未发布。
-- 旧闪读和跑步机事件不回填缺少的限时参数；新智能超时指标从 v0.2.0 记录开始计算。
-- 后续：恢复 Cloudflare 部署凭证，运行候选移动/桌面浏览器回归，部署并验证 Worker v2，再合并并验证 Pages 部署，最后更新正式发布记录、标签和 Release。
+- 训练交互、统计重组、标记词管理、智能词库和 v2 云同步代码已进入[候选 PR #4](https://github.com/thr1345833940-bot/katakana-trainer/pull/4)。本地候选版本号和发布记录已更新为 v0.2.0；生产仍运行 v0.1.0。
+- 本地 TypeScript 检查、29 项单元测试、生产构建和 48 项浏览器用例清单通过。GitHub Actions #28 与 #29 均通过移动／桌面 Chromium 全部 48 项用例；#29 验证取消标记写入 IndexedDB 后刷新仍保持取消状态。
+- 本地没有可运行的 Playwright Chromium；浏览器验收使用 GitHub Actions 中的桌面及移动视口模拟。Android／iOS 真机尚未验收。
+- 线上 Worker `/v1/health` 返回 HTTP 200、协议 1；`/v2/health` 尚不可用。当前执行环境没有 Cloudflare API Token，Wrangler 未认证，无法部署候选 Worker v2。
+- Pages、v0.2.0 标签及 GitHub Release 尚未发布；v0.1.0 标签保持不变。先部署并验证 Worker v2 与真实账户同步，再合并候选、验证 Pages 部署并创建 v0.2.0 发布。
+- 历史训练记录保留，不推断或回填缺少限时参数的旧闪读数据；按限时分组从可靠的新记录开始统计。
 
 ## 2026-11-30 初版检查
 

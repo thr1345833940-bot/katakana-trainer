@@ -9,11 +9,10 @@
 | 生产构建 | 通过 |
 | Playwright 用例发现 | 48 项，移动与桌面各 24 项 |
 | 本地 Playwright 浏览器运行 | 未执行成功：当前环境缺少 `chrome-headless-shell`，启动时报 `Executable doesn't exist`；先前下载浏览器时网络返回 403 |
-| Playwright 浏览器运行 | 当前候选尚未重跑。上一轮在旧提交 `8ca39a4` 上 44 项通过、4 项因两个导航定位失败；候选已修正这两处测试并增加 Worker 协议测试。 [上一轮 Actions](https://github.com/thr1345833940-bot/katakana-trainer/actions/runs/46925893175) |
-| 最近一次 Actions #26 | 提交 `3d94cbb` 上 46/48 项通过；移动与桌面各有一个失败，均为云同步用例中「カタログ」定位到词条和取消按钮两个元素。候选已改为只定位 `.smart-word` |
-| 当前候选 Actions | 修复提交 `a50e675` 尚无运行记录，不能据此宣称浏览器回归通过 |
-| Cloudflare Worker v2 | 未部署；当前执行环境中的 Wrangler 未认证 |
-| Pages、正式标签与 Release | 未发布，线上正式版本仍为 v0.1.0 |
+| GitHub Actions #28 | 提交 `95214ce` 上 48/48 项通过，移动与桌面 Chromium 各 24 项。 [运行记录](https://github.com/thr1345833940-bot/katakana-trainer/actions/runs/46952124786) |
+| GitHub Actions #29 | 提交 `f5ffb76` 上 48/48 项通过；测试先确认标记取消已写入 IndexedDB，再刷新检查持久化状态。 [运行记录](https://github.com/thr1345833940-bot/katakana-trainer/actions/runs/46954435336) |
+| 线上 Worker | `/v1/health` 返回 HTTP 200、协议 1；`/v2/health` 尚不可用。当前环境无 `CLOUDFLARE_API_TOKEN`，Wrangler 报未认证，Worker v2 未部署 |
+| Pages、正式标签与 Release | v0.2.0 尚未发布；线上仍是 v0.1.0，v0.1.0 标签未改动 |
 
 旧闪读记录不包含每词限时，既有数据保留但不回填或推断；超时按限时分组仅使用具备可靠限时字段的新记录。
 
@@ -27,7 +26,7 @@ npm run test:e2e
 
 本地已有 Chromium 时可指定 PLAYWRIGHT_CHROMIUM_EXECUTABLE 的绝对路径。浏览器测试用生产构建和 Pages 风格的 /katakana-trainer/ 子路径。覆盖手机和桌面流程、词库、曝光与作答、运行中的滚动、比例、离线、备份、组合模式及后台暂停。
 
-发布后在正式地址检查主要训练流程与离线缓存就绪状态。真机安装需要 Android Chrome 或 iOS Safari。
+发布后在正式地址检查主要训练流程与离线缓存就绪状态。此次自动化运行使用 GitHub Actions 的 Chromium 桌面及移动视口模拟，没有在真实 Android Chrome 或 iOS Safari 设备上运行；真机安装及发音授权仍待验收。
 
 ## 2026-11-30 实测
 
