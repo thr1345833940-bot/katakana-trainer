@@ -8,8 +8,9 @@
 | Vitest | 29 项通过，含 Worker v1/v2 协议兼容与旧设置保留测试 |
 | 生产构建 | 通过 |
 | Playwright 用例发现 | 48 项，移动与桌面各 24 项 |
+| 本地 Playwright 浏览器运行 | 未执行成功：当前环境缺少 `chrome-headless-shell`，启动时报 `Executable doesn't exist`；先前下载浏览器时网络返回 403 |
 | Playwright 浏览器运行 | 当前候选尚未重跑。上一轮在旧提交 `8ca39a4` 上 44 项通过、4 项因两个导航定位失败；候选已修正这两处测试并增加 Worker 协议测试。 [上一轮 Actions](https://github.com/thr1345833940-bot/katakana-trainer/actions/runs/46925893175) |
-| 当前候选 Actions | 提交 `b5ed0b2` 尚无运行记录，不能据此宣称浏览器回归通过 |
+| 当前候选 Actions | PR #4 最新提交尚无运行记录，不能据此宣称浏览器回归通过 |
 | Cloudflare Worker v2 | 未部署；当前执行环境中的 Wrangler 未认证 |
 | Pages、正式标签与 Release | 未发布，线上正式版本仍为 v0.1.0 |
 
