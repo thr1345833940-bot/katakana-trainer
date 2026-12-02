@@ -395,12 +395,11 @@ test('marked smart vocabulary can be searched, exported, practised and cancelled
   await option(page, '日语发音').click();
   expect(await page.evaluate(() => Reflect.get(window, 'testSpeechCalls').filter((call: unknown) => Array.isArray(call) && call[0] !== 'cancel')))
     .toContainEqual(['カタログ', 'ja-JP', true]);
-  await page.getByRole('navigation', { name: '主导航' }).getByRole('button', { name: '词库', exact: true }).click();
+  await page.getByRole('main').getByRole('button', { name: '词库', exact: true }).click();
   await page.getByRole('button', { name: /已标记词汇/u }).click();
   await page.getByRole('button', { name: '开始专项训练', exact: true }).click();
   await expect(page.getByText('专项 100% · 1 词')).toBeVisible();
   await option(page, '返回').click();
-  await page.getByRole('button', { name: /已标记词汇/u }).click();
   await page.getByRole('searchbox', { name: '搜索词汇' }).fill(word);
   const download = page.waitForEvent('download');
   await option(page, '导出词库').click();
@@ -630,12 +629,12 @@ test('public category training stays exclusive and word details pause the timer'
   const entry = lexicon.details?.[word];
   expect(entry?.category).toBe(category);
   const stage = page.getByTestId('reading-stage');
+  const stageBox = await stage.boundingBox();
+  const position = { x: (stageBox?.width ?? 0) / 2, y: (stageBox?.height ?? 0) / 4 };
   if (info.project.name === 'mobile') {
-    await stage.tap();
-    await stage.tap();
-  } else {
-    await stage.dblclick();
-  }
+    await stage.tap({ position });
+    await stage.tap({ position });
+  } else await stage.dblclick({ position });
   const dialog = page.locator('dialog.word-details');
   await expect(dialog).toBeVisible();
   await expect(dialog.getByRole('heading', { name: word, exact: true })).toBeVisible();

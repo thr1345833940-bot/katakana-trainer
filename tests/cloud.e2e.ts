@@ -246,8 +246,11 @@ test('syncs independent auto speech settings and preserves mark cancellation acr
     await button(other, '返回').click();
 
     await context.setOffline(true);
-    await button(other, '词库').click();
-    await button(other, '已标记词汇').click();
+    await other.getByRole('navigation', { name: '主导航' }).getByRole('button', { name: '词库', exact: true }).click();
+    checkpoint('opened library list on second device');
+    await expect(other.getByRole('heading', { name: '词库', exact: true })).toBeVisible();
+    await other.getByRole('button', { name: '已标记词汇', exact: true }).click();
+    checkpoint('opened marked list on second device');
     await expect(other.getByRole('heading', { name: '已标记词汇', exact: true })).toBeVisible();
     await expect(other.getByRole('button', { name: /カタログ/u })).toBeVisible();
     await other.getByRole('button', { name: '取消标记 カタログ' }).click();
