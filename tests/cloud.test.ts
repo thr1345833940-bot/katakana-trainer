@@ -135,6 +135,8 @@ describe('worker with the Git REST contract fixture', () => {
     expect((await call('delete', { code: alternate }, changed.body.token)).status).toBe(401);
     expect((await call('delete', { code: nextCode }, changed.body.token)).body).toEqual({ deleted: true });
     expect([...git.files().keys()].some(path => path.includes(original.accountId))).toBe(false);
+    expect((await call('delete', { code: nextCode }, changed.body.token)).body).toEqual({ deleted: true });
+    expect((await call('sync', undefined, changed.body.token)).status).toBe(401);
     expect((await call('login', { code: nextCode })).status).toBe(401);
     expect((await call('sync', undefined, other.token)).status).toBe(200);
   });

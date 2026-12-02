@@ -28,6 +28,7 @@ export class GitHub {
       Accept: raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json',
       'User-Agent': 'Katakana-Trainer-Sync',
       'X-GitHub-Api-Version': '2022-11-28',
+      'Cache-Control': 'no-cache',
       ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
     };
     try {

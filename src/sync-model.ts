@@ -31,7 +31,29 @@ export function emptyHead(): CloudHead {
 }
 
 export function viewingData({ preferences, libraries }: Pick<Snapshot, 'preferences' | 'libraries'>) {
-  return { preferences, libraries: [...libraries].sort((a, b) => a.id.localeCompare(b.id)) };
+  const configs = Object.fromEntries(MODES.flatMap(mode => {
+    const stored = preferences.configs[mode];
+    if (!stored) return [];
+    const {
+      minutes, seconds, minLength, maxLength, ratio, publicCategory, libraryIds,
+      wordMix, direction, font, size, lineGap, density,
+    } = stored;
+    const config: Config = {
+      minutes, seconds, minLength, maxLength, ratio, publicCategory, libraryIds,
+      wordMix, direction, font, size, lineGap, density,
+    };
+    return [[mode, config]];
+  }));
+  const vocabulary = libraries.map(({ id, name, words, updatedAt, details }) => {
+    const entries = details && Object.fromEntries(Object.entries(details).map(([word, { meanings, origins }]) => [
+      word, { meanings, origins: origins.map(({ language, word, ipa, partial, wasei }) => ({ language, word, ipa, partial, wasei })) },
+    ]));
+    return { id, name, words, updatedAt, ...(entries ? { details: entries } : {}) };
+  });
+  return {
+    preferences: { theme: preferences.theme, lastMode: preferences.lastMode, configs },
+    libraries: vocabulary.sort((a, b) => a.id.localeCompare(b.id)),
+  };
 }
 
 export function sameData(left: unknown, right: unknown): boolean {

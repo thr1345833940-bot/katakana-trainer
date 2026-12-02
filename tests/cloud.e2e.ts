@@ -194,9 +194,10 @@ test('only accepted extracted words sync and choosing cloud preserves the separa
 
 test('migrates version-one browser data and retains deletion after a lost upload acknowledgement', async ({ page, context }) => {
   const fixture = syncFixture();
-  await connectFixture(context, fixture, [], { loseNextWrite: true });
+  const payloads: string[] = [];
+  await connectFixture(context, fixture, payloads, { loseNextWrite: true });
   await page.goto(testOrigin + '/sibling/');
-  await page.evaluate(async () => {
+  await page.evaluate(async (marker) => {
     await new Promise<void>((resolve, reject) => {
       const request = indexedDB.open('katakana-trainer:/katakana-trainer/', 1);
       request.onupgradeneeded = () => {
@@ -204,22 +205,28 @@ test('migrates version-one browser data and retains deletion after a lost upload
         const fields = db.createObjectStore('fields');
         fields.put({ theme: 'dark', lastMode: 'flash', configs: {} }, 'preferences');
         const libraries = db.createObjectStore('libraries', { keyPath: 'id' });
-        libraries.put({ id: 'old-library', name: '旧版资料', words: ['カメラ'], updatedAt: 1 });
-        db.createObjectStore('events', { keyPath: 'id' });
+        libraries.put({ id: 'old-library', name: '旧版资料', words: ['カメラ'], updatedAt: 1, sourceText: marker });
+        const events = db.createObjectStore('events', { keyPath: 'id' });
+        events.put({ id: 'old-event', runId: 'old-run', day: '2026-11-30', mode: 'flash', device: '手机',
+          type: 'time', ms: 4000, at: 1796000000000, sourceText: marker });
       };
       request.onsuccess = () => { request.result.close(); resolve(); };
       request.onerror = () => reject(request.error);
     });
-  });
+  }, rawMarker);
   await page.goto(startUrl);
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await register(page, '同步失败');
   const state = () => JSON.parse([...fixture.git.files()].find(([name]) => name.endsWith('/state.json'))![1]);
   expect(state().personal.libraries[0].id).toBe('old-library');
+  expect(state().batches).toHaveLength(1);
+  expect(payloads.join('')).not.toContain(rawMarker);
   await page.getByRole('checkbox', { name: /自动同步/u }).uncheck();
   await library(page, '旧版资料');
   await button(page, '删除词库').click();
   await button(page, '确定删除').click();
+  await expect(page.getByRole('button', { name: /旧版资料/u })).toHaveCount(0);
+  await expect(page.getByRole('heading', { name: '词库', exact: true })).toBeVisible();
   await page.reload();
   await sync(page);
   expect(state().personal.libraries).toEqual([]);

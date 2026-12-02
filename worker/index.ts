@@ -69,11 +69,14 @@ async function limit(binding: Limiter, key: string) {
   }
 }
 
-async function getProfile(git: GitHub, claims: Claims, parent: string) {
-  const profile = await git.get<Profile>(keys(claims.sub).profile, parent);
+function verifiedProfile(profile: Profile | null, claims: Claims) {
   if (!profile || profile.schemaVersion !== 1 || profile.accountId !== claims.sub ||
       profile.credentialVersion !== claims.cv || !DIGEST.test(profile.loginHash)) throw unauthorized();
   return profile;
+}
+
+async function getProfile(git: GitHub, claims: Claims, parent: string) {
+  return verifiedProfile(await git.get<Profile>(keys(claims.sub).profile, parent), claims);
 }
 
 async function head(git: GitHub, accountId: string, parent: string) {
@@ -136,7 +139,9 @@ async function editAccount(request: Request, env: Env, git: GitHub, claims: Clai
   const current = await loginHash(body.code, env.LOGIN_HMAC_SECRET);
   if (path === '/delete') {
     return git.update(async (parent) => {
-      const profile = await getProfile(git, claims, parent);
+      const saved = await git.get<Profile>(keys(claims.sub).profile, parent);
+      if (!saved) return { value: { deleted: true }, changes: [], message: '' };
+      const profile = verifiedProfile(saved, claims);
       if (profile.loginHash !== current) throw unauthorized();
       return { value: { deleted: true }, changes: [remove(accountPath(current)), remove(keys(claims.sub).directory, true)],
         message: 'Delete current anonymous account data' };

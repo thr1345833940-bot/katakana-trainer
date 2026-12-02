@@ -80,7 +80,7 @@ export function AccountPanel({ session, sync, hasGuestData, connect, disconnect,
         {sync.issue && <p>{sync.issue}</p>}
         <label className="check-control"><input type="checkbox" checked={sync.auto}
           onChange={event => sync.setAuto(event.target.checked)} /> 自动同步（每 15 分钟检查待同步修改）</label>
-        <div className="account-actions">
+        <div className="actions">
           {signedIn ? <Button variant="primary" disabled={busy || sync.status === 'syncing' || sync.status === 'offline'}
             onClick={() => void sync.sync()}><RotateCcw size={15} /> 立即同步</Button>
             : <Button variant="primary" disabled={busy} onClick={() => open('login')}>重新登录</Button>}
@@ -92,7 +92,7 @@ export function AccountPanel({ session, sync, hasGuestData, connect, disconnect,
         {sync.conflictBackup && <p>发现同项修改冲突。可下载合并前的本机版本。 <Button onClick={exportConflict}>下载冲突备份</Button></p>}
       </> : <>
         <p>创建匿名账户后，可在另一台设备用同一个登录码恢复资料。</p>
-        <div className="account-actions">
+        <div className="actions">
           <Button variant="primary" disabled={busy} onClick={() => open('register')}>创建匿名账户</Button>
           <Button disabled={busy} onClick={() => open('login')}>登录已有账户</Button>
         </div>
@@ -101,7 +101,7 @@ export function AccountPanel({ session, sync, hasGuestData, connect, disconnect,
       {pending ? <div className="account-form">
         <h3>使用哪些数据？</h3>
         <p>此浏览器已有访客资料。可合入此账户，或使用云端账户资料并把访客资料保留在本机。</p>
-        <div className="account-actions">
+        <div className="actions">
           <Button variant="primary" disabled={busy} onClick={() => void act(() => connect(pending, true))}>合并本地与云端</Button>
           <Button disabled={busy} onClick={() => void act(() => connect(pending, false))}>使用云端数据</Button>
           <Button disabled={busy} onClick={() => void act(onExport)}>先导出本机备份</Button>
@@ -110,7 +110,7 @@ export function AccountPanel({ session, sync, hasGuestData, connect, disconnect,
       </div> : form === 'logout' ? <div className="account-form">
         <h3>退出后回到访客训练</h3>
         <p>保留的本机资料可在再次登录同一账户时继续使用。</p>
-        <div className="account-actions">
+        <div className="actions">
           <Button disabled={busy} variant="primary" onClick={() => void act(() => disconnect(false))}>退出并保留</Button>
           <Button disabled={busy} variant="danger" onClick={() => void act(() => disconnect(true))}>退出并清除本机账户资料</Button>
           <Button disabled={busy} onClick={() => open()}>取消</Button>
@@ -142,7 +142,7 @@ export function AccountPanel({ session, sync, hasGuestData, connect, disconnect,
           <label className="check-control"><input name="ack" type="checkbox" required /> 确认删除当前云端账户</label>
           <label className="check-control"><input name="clear" type="checkbox" /> 同时清除本机账户资料</label>
         </>}
-        <div className="account-actions">
+        <div className="actions">
           <Button type="submit" variant={form === 'delete' ? 'danger' : 'primary'} disabled={busy}>
             <Check size={16} />{busy ? '处理中…' : { login: '确认登录', register: '确认创建', rotate: '确认更改', delete: '确认删除' }[form]}
           </Button>

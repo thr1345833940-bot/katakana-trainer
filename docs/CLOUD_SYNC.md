@@ -38,7 +38,7 @@ users/{accountId}/training/{YYYY-MM}/{batchId}.json
 
 下载过的训练事件按 ID 去重。网络中断后会继续同步，已提交但响应丢失的批次可在下次恢复时从服务器确认。批次多时，新设备可能需要多轮同步。同步状态及最近成功时间见设置。
 
-默认限额为 300 个账户、每账户 12 MiB、其中词库与设置至多 512 KiB，单批至多 96 KiB 或 300 个事件。超限时保留本机资料，可导出备份。使用 Cloudflare 免费 Worker 的平台限流，每来源每分钟最多 12 次账户请求，每账户每分钟最多 8 次同步写和 120 次同步读。区域限流计数为近似值；GitHub 限流时客户端依据服务端给出的等待时间重试。
+默认限额为 300 个账户、每账户 12 MiB、其中词库与设置至多 512 KiB，单批至多 96 KiB 或 300 个事件。超限时保留本机资料，可导出备份。使用 Cloudflare 免费 Worker 的平台限流，每来源每分钟最多 12 次账户请求，每账户每分钟最多 8 次同步写和 120 次同步读。区域限流计数为近似值。GitHub 限流时客户端依据服务端给出的等待时间重试。
 
 ## Worker 部署
 
@@ -56,7 +56,7 @@ npx wrangler secret put GITHUB_TOKEN --config worker/wrangler.jsonc
 npx wrangler secret list --config worker/wrangler.jsonc
 ~~~
 
-也可在 Cloudflare 网站的 **Worker → Settings → Variables and Secrets** 把每项添加为 **Secret**。清单只核对名称和绑定类型。可选邀请码通过 `INVITE_CODE` Secret 设置，配合 `REQUIRE_INVITE` 使用；`PUBLIC_REGISTRATION` 控制注册是否开放。生产健康检查 `GET /v1/health` 应返回 HTTP 200，随后使用合成数据做登录、跨设备同步、重试和删除验收。
+也可在 Cloudflare 网站的 **Worker → Settings → Variables and Secrets** 把每项添加为 **Secret**。清单只核对名称和绑定类型。可选邀请码通过 `INVITE_CODE` Secret 设置，配合 `REQUIRE_INVITE` 使用。`PUBLIC_REGISTRATION` 控制注册是否开放。生产健康检查 `GET /v1/health` 应返回 HTTP 200，随后使用合成数据做登录、跨设备同步、重试和删除验收。
 
 ## 认证、密钥与恢复
 

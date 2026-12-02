@@ -1,5 +1,5 @@
 import {
-  MAX_BATCH_BYTES, MAX_BATCH_EVENTS, MAX_PERSONAL_BYTES, utf8, validBatch, validCloudEvent, validHead, validSession,
+  MAX_BATCH_BYTES, MAX_BATCH_EVENTS, MAX_PERSONAL_BYTES, utf8, validBatch, validCloudEvent, validHead, validPersonal, validSession,
 } from './cloud-schema';
 import type { Observation } from './model';
 import type { Snapshot, Storage } from './storage';
@@ -85,12 +85,27 @@ function pending(view: SyncView) {
     view.snapshot.events.some(event => !view.acknowledged.has(event.id));
 }
 
+function cloudEvent(event: Observation): Observation {
+  const { id, runId, at, day, mode, device, type } = event;
+  const base = { id, runId, at, day, mode, device };
+  if (type === 'time') return { ...base, type, ms: event.ms };
+  const { item, kind, source } = event;
+  const word = { ...base, item, kind, source };
+  if (type === 'answer') {
+    const { hit, ms, input, familiar, confusions } = event;
+    return { ...word, type, hit, ms, input, familiar, confusions };
+  }
+  if (type === 'flash') return { ...word, type, result: event.result, ms: event.ms };
+  return { ...word, type };
+}
+
 function nextBatch(view: SyncView) {
   const output: Observation[] = [];
   let bytes = 2;
   let month = '';
-  for (const event of view.snapshot.events) {
-    if (view.acknowledged.has(event.id)) continue;
+  for (const observation of view.snapshot.events) {
+    if (view.acknowledged.has(observation.id)) continue;
+    const event = cloudEvent(observation);
     if (!validCloudEvent(event)) throw new SyncError(400, 'event', '有旧记录格式无法同步，请保留本地备份。');
     if (!month) month = event.day.slice(0, 7);
     if (event.day.slice(0, 7) !== month) continue;
@@ -139,11 +154,13 @@ export async function synchronize(
 
     const captured = view.snapshot;
     const { personal, conflicts } = mergePersonal(view.checkpoint?.head.personal ?? emptyPersonal(),
-      { ...captured, ...view.deletions }, remote.personal);
+      { ...viewingData(captured), ...view.deletions }, remote.personal);
     const outbound = nextBatch(view);
     const changed = !sameData(personal, remote.personal);
     if (changed && utf8.encode(JSON.stringify(personal)).byteLength > MAX_PERSONAL_BYTES)
       throw new SyncError(413, 'capacity', '词库和设置超过云端容量，资料仍保存在本机。');
+    if (changed && !validPersonal(personal))
+      throw new SyncError(400, 'format', '有旧资料格式无法同步，请保留本地备份。');
     if (signal?.aborted || !canApply()) return { pending: true };
 
     let head = remote;

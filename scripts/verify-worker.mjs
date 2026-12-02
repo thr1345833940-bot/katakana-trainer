@@ -107,16 +107,22 @@ try {
   console.log('Credential rotation preserves data and invalidates prior sessions.');
 } finally {
   const accounts = [alice, bob].filter(account => account.session);
-  const cleared = await Promise.all(accounts.map(async account => {
-    try {
-      const result = await call('delete', account.session, { code: account.code });
-      return result.status === 200 && result.body?.deleted === true &&
-        (await call('sync', account.session)).status === 401;
-    } catch { return false; }
-  }));
-  console.log('Synthetic accounts removed from active storage:', cleared.filter(Boolean).length, '/', accounts.length);
-  if (cleared.some(success => !success)) {
-    console.error('Inspect the remaining synthetic account IDs:', accounts.filter((_account, index) => !cleared[index]).map(account => account.session.accountId).join(', '));
+  const remaining = [];
+  for (const account of accounts) {
+    let deleted = false;
+    for (let attempt = 0; attempt < 2 && !deleted; attempt += 1) {
+      try {
+        const result = await call('delete', account.session, { code: account.code });
+        deleted = result.status === 200 && result.body?.deleted === true &&
+          (await call('sync', account.session)).status === 401;
+        if (!deleted) console.log('Synthetic deletion or verification returned HTTP', result.status);
+      } catch { console.log('Synthetic deletion request did not receive a response.'); }
+    }
+    if (!deleted) remaining.push(account.session.accountId);
+  }
+  console.log('Synthetic accounts removed from active storage:', accounts.length - remaining.length, '/', accounts.length);
+  if (remaining.length) {
+    console.error('Inspect the remaining synthetic account IDs:', remaining.join(', '));
     process.exitCode = 1;
   }
 }
