@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ArrowLeft, LoaderCircle } from 'lucide-react';
 import { Home } from './Home';
@@ -15,17 +15,29 @@ import {
   addPublicCategory, applyLexiconSupplement, applyPublicCategoryDetails,
   type LexiconSupplement, type PublicCategoryDetails,
 } from './lexicon';
-import { DEFAULT_PREFERENCES, defaultConfig, localDay, type Config, type Lexicon, type Library, type Mode, type Observation, type RunState, type Vocabulary } from './model';
+import { DEFAULT_PREFERENCES, defaultConfig, deviceType, localDay, type Config, type Lexicon, type Library,
+  type Mode, type Observation, type RunState, type SpeechSetting, type Vocabulary } from './model';
 import { downloadJson, makeBackup, Storage, type Snapshot } from './storage';
 import { sameData, type CloudSession } from './sync-model';
 import { Knowledge, makePools, newRun, setupProblem, type Pools } from './training';
+import { SmartVocabulary } from './smart-vocabulary';
+import { primeSpeech } from './speech';
 import { Button, Message } from './ui';
 import { deviceSession, saveDeviceSession, useCloudSync, watchDeviceSession } from './use-cloud';
 import './styles.css';
 
+interface StartOptions {
+  temp?: Vocabulary;
+  resume?: RunState;
+  tempLibraryId?: string;
+  specialized?: boolean;
+  targetWords?: string[];
+  from?: Route;
+}
+
 type Scene =
   | { screen: Route }
-  | { screen: 'setup'; mode: Mode; context?: { temp: Vocabulary; config: Config } }
+  | { screen: 'setup'; mode: Mode; context?: StartOptions & { config: Config } }
   | { screen: 'training'; run: RunState; pools: Pools; resumed: boolean; customDetails?: Vocabulary['details'] }
   | { screen: 'result'; run: RunState };
 
@@ -168,6 +180,9 @@ function App({ lexicon, storage, snapshot, session, openedFromSettings, offlineR
   const [libraries, setLibraries] = useState(snapshot.libraries);
   const events = useRef(snapshot.events);
   const [knowledge, setKnowledge] = useState(() => new Knowledge(snapshot.events));
+  const [eventRevision, setEventRevision] = useState(0);
+  const smart = useMemo(() => new SmartVocabulary(events.current, lexicon, libraries),
+    [lexicon, libraries, knowledge, eventRevision, scene.screen]);
   const checkpoint = useRef(snapshot.run);
   const unsaved = useRef(new Map<string, Observation>());
   const lastWrite = useRef(Promise.resolve());
@@ -215,19 +230,33 @@ function App({ lexicon, storage, snapshot, session, openedFromSettings, offlineR
   }, [dark]);
   useEffect(() => { window.scrollTo(0, 0); }, [scene.screen]);
 
-  function persist(run: RunState | null, items: Observation[]) {
-    checkpoint.current = run;
+  function persist(run: RunState | null | undefined, items: Observation[]) {
+    if (run !== undefined) checkpoint.current = run;
     for (const event of items) {
       unsaved.current.set(event.id, event);
       events.current.push(event);
       knowledge.add(event);
     }
+    if (items.length && scene.screen !== 'training') setEventRevision(revision => revision + 1);
     const batch = [...unsaved.current.values()];
     lastWrite.current = storage.commit(run, batch).then(() => {
       for (const event of batch) unsaved.current.delete(event.id);
       setPersistenceError('');
       if (batch.length) sync.changed();
     }).catch(() => setPersistenceError('浏览器本地保存遇到问题。可到设置导出当前数据。'));
+  }
+
+  function unmark(words: string[]) {
+    const at = Date.now();
+    const runId = crypto.randomUUID();
+    const device = deviceType();
+    const changes = words.flatMap((word): Observation[] => {
+      const mark = knowledge.markFor(word);
+      if (!mark || mark.marked === false) return [];
+      return [{ ...mark, id: crypto.randomUUID(), runId, at, day: localDay(at), device,
+        marked: false, markRevision: (mark.markRevision ?? 0) + 1 }];
+    });
+    if (changes.length) persist(undefined, changes);
   }
 
   async function lockTraining() {
@@ -261,19 +290,29 @@ function App({ lexicon, storage, snapshot, session, openedFromSettings, offlineR
   }
 
   function remember(mode: Mode, config: Config, temporary: boolean) {
+    if (temporary) return;
+    const { focusCharacters, ...defaults } = config;
     setPrefs({
-      ...prefs.current, lastMode: temporary ? prefs.current.lastMode : mode,
-      configs: temporary ? prefs.current.configs : { ...prefs.current.configs, [mode]: config },
+      ...prefs.current, lastMode: mode,
+      configs: { ...prefs.current.configs, [mode]: defaults },
     });
   }
 
+  function changeSpeech(setting: SpeechSetting, enabled: boolean) {
+    setPrefs({ ...prefs.current, [setting]: enabled });
+  }
+
   const configFor = (mode: Mode) => preferences.configs[mode] ?? defaultConfig(mode);
-  async function start(mode: Mode, config: Config, temp?: Vocabulary, resume?: RunState, tempLibraryId?: string) {
+  async function start(mode: Mode, config: Config, options: StartOptions = {}) {
     if (starting.current) return;
-    const pools = makePools(config, lexicon, libraries, temp?.words);
+    primeSpeech();
+    const { temp, resume, tempLibraryId } = options;
+    const specialized = options.specialized ?? resume?.specialized;
+    const targetWords = options.targetWords ?? resume?.targetWords;
+    const pools = makePools(config, lexicon, libraries, temp?.words ?? targetWords, smart.words(config));
     const problem = setupProblem(mode, config, pools);
     if (problem) {
-      setScene({ screen: 'setup', mode, context: temp ? { temp, config } : undefined });
+      setScene({ screen: 'setup', mode, context: { ...options, config, targetWords, specialized } });
       setRouteError(resume ? '上次训练的词库当前不可用，请重新选择词库。' : '');
       return;
     }
@@ -285,17 +324,17 @@ function App({ lexicon, storage, snapshot, session, openedFromSettings, offlineR
         return;
       }
       releaseRun.current = lock;
-      const run = resume ?? newRun(mode, config, temp?.words, temp?.details);
+      const run = resume ?? { ...newRun(mode, config, temp?.words, temp?.details), specialized, targetWords };
       if (session && temp && !run.tempLibraryId) {
         run.tempLibraryId = tempLibraryId ?? run.id;
         if (!tempLibraryId) await saveLibrary(extractedLibrary(run.tempLibraryId, temp));
       }
       if (!resume) {
-        remember(mode, config, !!temp);
+        remember(mode, config, !!temp || !!specialized);
         persist(run, []);
       }
       setRouteError('');
-      const customDetails = temp ? temp.details :
+      const customDetails = temp ? temp.details : targetWords || config.smartSources?.length ? smart.customDetails :
         collectDetails(libraries.filter((library) => config.libraryIds.includes(library.id)));
       setScene({ screen: 'training', run, pools, resumed: !!resume, customDetails });
     } catch (err) {
@@ -308,7 +347,7 @@ function App({ lexicon, storage, snapshot, session, openedFromSettings, offlineR
 
   function quick() {
     const run = checkpoint.current;
-    if (run) void start(run.mode, run.config, temporaryVocabulary(run), run);
+    if (run) void start(run.mode, run.config, { temp: temporaryVocabulary(run), resume: run });
     else void start(preferences.lastMode, configFor(preferences.lastMode));
   }
 
@@ -320,6 +359,13 @@ function App({ lexicon, storage, snapshot, session, openedFromSettings, offlineR
   function setup(mode: Mode) {
     setRouteError('');
     setScene({ screen: 'setup', mode });
+  }
+
+  function specialize(from: 'stats' | 'libraries', mode: Mode, preset: Partial<Config>, targetWords?: string[]) {
+    const config = { ...configFor(mode), ratio: 0 as const, libraryIds: [], smartSources: undefined,
+      publicCategory: undefined, untrainedScope: undefined, wordMix: 'real' as const, ...preset };
+    setRouteError('');
+    setScene({ screen: 'setup', mode, context: { config, specialized: true, targetWords, from } });
   }
 
   async function saveLibrary(library: Library, removeId?: string) {
@@ -354,11 +400,11 @@ function App({ lexicon, storage, snapshot, session, openedFromSettings, offlineR
   if (scene.screen === 'training') {
     const { run, resumed, pools, customDetails } = scene;
     return <Training key={run.id} seed={run} resumed={resumed} pools={pools} knowledge={knowledge} lexicon={lexicon}
-      customDetails={customDetails}
+      customDetails={customDetails} preferences={preferences} onSpeech={changeSpeech}
       persistenceError={persistenceError} onCommit={persist}
       onExit={() => { releaseAfterSave(); move('home'); }}
       onFinish={(finished) => { releaseAfterSave(); setScene({ screen: 'result', run: finished }); }}
-      onDisplaySettings={(config) => { if (!run.tempWords) remember(run.mode, config, false); }} />;
+      onDisplaySettings={(config) => remember(run.mode, config, !!run.tempWords || !!run.specialized)} />;
   }
 
   const page = scene.screen === 'setup' || scene.screen === 'result' ? 'home' : scene.screen;
@@ -368,14 +414,19 @@ function App({ lexicon, storage, snapshot, session, openedFromSettings, offlineR
     {scene.screen === 'home' && <Home last={preferences.lastMode} config={configFor(preferences.lastMode)}
       resume={checkpoint.current} onQuick={quick} onCombined={() => void start('mixed', configFor('mixed'))} onSetup={setup} />}
     {scene.screen === 'setup' && <Setup key={scene.mode} mode={scene.mode} lexicon={lexicon}
-      libraries={libraries} tempWords={scene.context?.temp.words}
+      libraries={libraries} tempWords={scene.context?.temp?.words ?? scene.context?.targetWords}
+      smart={smart} specialized={scene.context?.specialized} preferences={preferences} onSpeech={changeSpeech}
       initial={scene.context?.config ?? configFor(scene.mode)}
-      onBack={() => move(scene.context?.temp ? 'libraries' : 'home')} onLibraries={() => move('libraries')}
-      onStart={(config) => void start(scene.mode, config, scene.context?.temp)} />}
+      onBack={() => move(scene.context?.from ?? (scene.context?.temp ? 'libraries' : 'home'))} onLibraries={() => move('libraries')}
+      onStart={(config) => void start(scene.mode, config, { ...scene.context, resume: undefined })} />}
     {scene.screen === 'libraries' && <Libraries libraries={libraries} lexicon={lexicon} onSave={saveLibrary}
+      smart={smart} onUnmark={unmark}
+      onPractice={(mode, source, scope) => specialize('libraries', mode, {
+        ratio: 100, smartSources: [source], untrainedScope: scope, minLength: 1, maxLength: 40,
+      })}
       onDelete={removeLibrary} onTemp={(vocabulary) => void start('flash', {
         ...configFor('flash'), minutes: 5, ratio: 100, publicCategory: undefined, libraryIds: [], minLength: 1, maxLength: 40,
-      }, vocabulary)} />}
+      }, { temp: vocabulary, from: 'libraries' })} />}
     {scene.screen === 'stats' && <Statistics events={events.current} libraries={libraries} />}
     {scene.screen === 'settings' && <Settings theme={preferences.theme} offlineReady={offlineReady} install={install}
       lexicon={lexicon} onTheme={(theme) => setPrefs({ ...prefs.current, theme })} onInstall={onInstall}
@@ -412,7 +463,8 @@ function App({ lexicon, storage, snapshot, session, openedFromSettings, offlineR
         }
       }} />}
     {scene.screen === 'result' && <SessionResult run={scene.run} libraries={libraries} onHome={() => move('home')}
-      onRepeat={() => void start(scene.run.mode, scene.run.config, temporaryVocabulary(scene.run), undefined, scene.run.tempLibraryId)}
+      onRepeat={() => void start(scene.run.mode, scene.run.config, { temp: temporaryVocabulary(scene.run), tempLibraryId: scene.run.tempLibraryId,
+        specialized: scene.run.specialized, targetWords: scene.run.targetWords })}
       onDiscardTemp={async () => {
         if (scene.run.tempLibraryId) await removeLibrary(scene.run.tempLibraryId);
       }}

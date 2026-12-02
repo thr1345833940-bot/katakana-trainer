@@ -117,12 +117,12 @@ export class Storage {
     await done;
   }
 
-  commit(run: RunState | null, events: Observation[] = []) {
+  commit(run: RunState | null | undefined, events: Observation[] = []) {
     const tx = this.db.transaction(['fields', 'events'], 'readwrite');
     const store = tx.objectStore('events');
     for (const event of events) store.put(event);
     if (run) tx.objectStore('fields').put(run, 'run');
-    else tx.objectStore('fields').delete('run');
+    else if (run === null) tx.objectStore('fields').delete('run');
     return completed(tx);
   }
 
@@ -238,6 +238,8 @@ function noteLibraryDeletion(deletions: Deletions, id: string) {
 function validRun(value: unknown): value is RunState | null {
   if (value === null) return true;
   if (!isObject(value) || !text(value.id) || !includes(MODES, value.mode) || !validConfig(value.config) ||
+    (value.specialized !== undefined && typeof value.specialized !== 'boolean') ||
+    (value.targetWords !== undefined && !wordList(value.targetWords)) ||
     (value.tempLibraryId !== undefined && !text(value.tempLibraryId)) ||
     (value.tempWords !== undefined && !wordList(value.tempWords)) ||
     !validVocabularyDetails(value.tempDetails, value.tempWords) ||
@@ -268,7 +270,7 @@ function validRun(value: unknown): value is RunState | null {
 export const BACKUP_LIMIT = 100 * 1024 * 1024;
 
 export function makeBackup(snapshot: Snapshot) {
-  return { format: 'katakana-trainer', version: 1, exportedAt: new Date().toISOString(), ...snapshot };
+  return { format: 'katakana-trainer', version: 2, exportedAt: new Date().toISOString(), ...snapshot };
 }
 
 export function readBackup(raw: string): Snapshot {
@@ -279,7 +281,7 @@ export function readBackup(raw: string): Snapshot {
   } catch {
     throw new Error('备份文件的 JSON 格式不正确。');
   }
-  if (!isObject(data) || data.format !== 'katakana-trainer' || data.version !== 1 ||
+  if (!isObject(data) || data.format !== 'katakana-trainer' || !includes([1, 2], data.version) ||
       !validPreferences(data.preferences) || !Array.isArray(data.libraries) || !data.libraries.every(validLibrary) ||
       !Array.isArray(data.events) || !data.events.every(validEvent) || !validRun(data.run) ||
       new Set(data.libraries.map((library) => library.id)).size !== data.libraries.length ||

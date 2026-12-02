@@ -19,7 +19,7 @@ async function connectFixture(context: BrowserContext, fixture: ReturnType<typeo
     });
     const response = await fixture.edge.fetch(request, fixture.env);
     if (transport?.loseNextWrite && response.ok && original.method() === 'POST' &&
-        new URL(original.url()).pathname === '/v1/sync') {
+        new URL(original.url()).pathname === '/v2/sync') {
       transport.loseNextWrite = false;
       await route.abort('failed');
       return;

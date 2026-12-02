@@ -107,7 +107,7 @@ describe('training schedule', () => {
     const pools = makePools(config, lexicon, [library, { ...library, id: 'lib2' }]);
     expect(pools.custom).toHaveLength(3);
     expect(setupProblem('flash', config, pools)).toBe('');
-    expect(setupProblem('flow', config, { ...pools, custom: [] })).toContain('自定义');
+    expect(setupProblem('flow', config, { ...pools, custom: [] })).toContain('专项词库');
     expect(setupProblem('word', { ...config, wordMix: 'novel', maxLength: 2 }, pools)).toContain('至少需要 3');
   });
 

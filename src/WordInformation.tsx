@@ -1,10 +1,10 @@
 import { useEffect, useRef, useState } from 'react';
 import { Volume2 } from 'lucide-react';
 import type { CustomWordDetails, WordDetails } from './model';
+import { primeSpeech, speakText, stopSpeech } from './speech';
 import { Button } from './ui';
 
 const languages = new Intl.DisplayNames(['zh-CN'], { type: 'language' });
-let activeSpeech: SpeechSynthesisUtterance | undefined;
 
 function MeaningList({ meanings, language }: { meanings: string[]; language?: string }) {
   return <ul lang={language}>{meanings.map((meaning, index) => <li key={index}>
@@ -18,17 +18,11 @@ export function WordInformation({ word, custom, publicEntry, expandEnglish, loca
   word: string; custom?: CustomWordDetails; publicEntry?: WordDetails; expandEnglish: boolean; localOnly: boolean;
 }) {
   const [speechIssue, setSpeechIssue] = useState('');
-  const startedSpeech = useRef<SpeechSynthesisUtterance | undefined>(undefined);
+  const owner = useRef({});
 
   useEffect(() => {
-    const engine = window.speechSynthesis;
-    engine?.getVoices();
-    const stop = () => {
-      if (activeSpeech && startedSpeech.current === activeSpeech) {
-        activeSpeech = undefined;
-        engine.cancel();
-      }
-    };
+    primeSpeech();
+    const stop = () => stopSpeech(owner.current);
     const visibility = () => { if (document.hidden) stop(); };
     document.addEventListener('visibilitychange', visibility);
     return () => {
@@ -38,36 +32,7 @@ export function WordInformation({ word, custom, publicEntry, expandEnglish, loca
   }, []);
 
   function speak(text: string, language: 'ja' | 'en') {
-    const engine = window.speechSynthesis;
-    if (!engine || typeof SpeechSynthesisUtterance === 'undefined') {
-      setSpeechIssue('当前浏览器无法播放发音。');
-      return;
-    }
-    const preferred = language === 'ja' ? 'ja-jp' : 'en-us';
-    const label = language === 'ja' ? '日语' : '英语';
-    const voices = engine.getVoices().filter((voice) =>
-      voice.lang.toLowerCase().split(/[-_]/u)[0] === language && (!localOnly || voice.localService));
-    const voice = voices.find((item) => item.localService && item.lang.toLowerCase() === preferred) ??
-      voices.find((item) => item.localService) ?? voices.find((item) => item.lang.toLowerCase() === preferred) ?? voices[0];
-    if (!voice) {
-      setSpeechIssue('当前设备没有可用的' + (localOnly ? '本地' : '') + label + '语音。');
-      return;
-    }
-
-    setSpeechIssue('');
-    activeSpeech = undefined;
-    engine.cancel();
-    const speech = new SpeechSynthesisUtterance(text);
-    speech.voice = voice;
-    speech.lang = voice.lang;
-    startedSpeech.current = activeSpeech = speech;
-    speech.onend = () => { if (activeSpeech === speech) activeSpeech = undefined; };
-    speech.onerror = ({ error }) => {
-      if (activeSpeech !== speech) return;
-      activeSpeech = undefined;
-      if (error !== 'canceled' && error !== 'interrupted') setSpeechIssue(label + '发音失败，请检查系统语音并重试。');
-    };
-    engine.speak(speech);
+    speakText(owner.current, text, language, localOnly, setSpeechIssue);
   }
 
   const category = publicEntry?.category;
