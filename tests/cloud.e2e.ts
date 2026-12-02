@@ -252,7 +252,7 @@ test('syncs independent auto speech settings and preserves mark cancellation acr
     await other.getByRole('button', { name: /已标记词汇/u }).click();
     checkpoint('opened marked list on second device');
     await expect(other.getByRole('heading', { name: '已标记词汇', exact: true })).toBeVisible();
-    await expect(other.getByRole('button', { name: /カタログ/u })).toBeVisible();
+    await expect(other.locator('.smart-word').filter({ hasText: 'カタログ' })).toBeVisible();
     await other.getByRole('button', { name: '取消标记 カタログ' }).click();
     checkpoint('cancelled mark on second device');
     await sync(other);
