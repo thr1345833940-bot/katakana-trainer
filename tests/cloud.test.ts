@@ -98,6 +98,16 @@ describe('worker with the Git REST contract fixture', () => {
     expect(storage.writes).toBe(1);
   });
 
+  it('rejects GitHub redirects without forwarding authorization', async () => {
+    const requests: (RequestRedirect | undefined)[] = [];
+    const github = new GitHub(testRepo, 'main', 'fixture-token', async (_input, init) => {
+      requests.push(init?.redirect);
+      return new Response(null, { status: 302, headers: { Location: 'https://example.invalid' } });
+    });
+    await expect(github.verifyPrivate()).rejects.toMatchObject({ status: 503, code: 'upstream' });
+    expect(requests).toEqual(['manual']);
+  });
+
   it('enforces normalization, rejects common codes and makes concurrent registration unique', async () => {
     const { call, git } = syncFixture();
     expect(codeProblem('password123')).toBeTruthy();

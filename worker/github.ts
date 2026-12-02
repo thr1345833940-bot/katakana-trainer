@@ -35,7 +35,9 @@ export class GitHub {
     for (let attempt = 0; attempt < 2; attempt += 1) {
       try {
         const response = await this.send(this.url(path), {
-          method, headers, body: bodyText, redirect: 'error', signal: AbortSignal.timeout(10_000),
+          method, headers, body: bodyText,
+          // Keep authorization on the original request across Worker compatibility dates.
+          redirect: 'manual', signal: AbortSignal.timeout(10_000),
         });
         if (attempt || ![502, 503, 504].includes(response.status)) return response;
         void response.body?.cancel().catch(() => undefined);
