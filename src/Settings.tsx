@@ -1,6 +1,7 @@
-import { useState, type ChangeEvent } from 'react';
+import { useState, type ChangeEvent, type ReactNode } from 'react';
 import { ArrowDownToLine, Download, Info, Smartphone, Upload, WifiOff } from 'lucide-react';
 import { numberLabel, type Lexicon, type Theme } from './model';
+import { appVersion, releases } from './releases';
 import { BACKUP_LIMIT, readBackup, type Snapshot } from './storage';
 import { Button, Heading, Message, Segments } from './ui';
 
@@ -9,8 +10,9 @@ export interface InstallPrompt extends Event {
   userChoice: Promise<{ outcome: 'accepted' | 'dismissed' }>;
 }
 
-export function Settings({ theme, offlineReady, install, lexicon, onTheme, onExport, onRestore, onInstall }:
+export function Settings({ theme, offlineReady, install, lexicon, account, hasAccount, onTheme, onExport, onRestore, onInstall }:
   { theme: Theme; offlineReady: boolean; install: InstallPrompt | null; lexicon: Lexicon;
+    account: ReactNode; hasAccount: boolean;
     onTheme: (theme: Theme) => void; onExport: () => Promise<void>; onRestore: (snapshot: Snapshot) => Promise<void>;
     onInstall: () => Promise<void> }) {
   const [pending, setPending] = useState<Snapshot | null>(null);
@@ -54,8 +56,9 @@ export function Settings({ theme, offlineReady, install, lexicon, onTheme, onExp
   }
 
   return <>
-    <Heading title="设置">显示、离线安装与数据备份</Heading>
+    <Heading title="设置">账户、显示、离线安装与数据备份</Heading>
     <div className="settings-grid">
+      {account}
       <section className="panel setup-panel">
         <h2>显示主题</h2>
         <Segments<Theme> label="显示主题" selected={theme} items={[
@@ -83,6 +86,7 @@ export function Settings({ theme, offlineReady, install, lexicon, onTheme, onExp
         {pending && <div className="backup-preview">
           <p>备份包含 {pending.libraries.length} 个词库、{numberLabel(pending.events.length)} 条训练记录。</p>
           <p>恢复备份将替换此浏览器内的现有训练数据。</p>
+          {hasAccount && <p>下次同步会合并云端训练历史，并把词库和设置的变更同步到其他设备。</p>}
           <div className="actions">
             <Button onClick={() => setPending(null)}>取消</Button>
             <Button variant="danger" disabled={working} onClick={() => void perform(async () => {
@@ -94,11 +98,19 @@ export function Settings({ theme, offlineReady, install, lexicon, onTheme, onExp
       </section>
 
       <section className="panel setup-panel">
-        <h2><Info size={19} /> 版本与来源</h2>
-        <p>Katakana Trainer v0.1.0</p>
+        <h2><Info size={19} /> 词库来源</h2>
         <p>公共词库 {numberLabel(lexicon.words.length)} 词 · {lexicon.updated}</p>
         <a href="./lexicon-license.html" className="text-link">词库来源与许可</a>
       </section>
+
+      <details className="panel setup-panel release-panel">
+        <summary>发布记录 <span>{appVersion}</span></summary>
+        {[...releases].sort((a, b) => b.date.localeCompare(a.date)).map(release => <article key={release.version}>
+          <h3>{release.title} <span>{release.version}</span></h3>
+          <time dateTime={release.date}>{release.date}</time>
+          <ul>{release.changes.map(change => <li key={change}>{change}</li>)}</ul>
+        </article>)}
+      </details>
     </div>
   </>;
 }

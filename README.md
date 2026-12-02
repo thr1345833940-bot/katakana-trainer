@@ -2,7 +2,7 @@
 
 在手机和电脑上练习片假名的视觉识别。支持单字符、相似字形、逐词闪读、连续滚动、单词测试及综合训练。
 
-当前版本 **v0.1.0**。 [开始训练](https://thr1345833940-bot.github.io/katakana-trainer/) · [GitHub 仓库](https://github.com/thr1345833940-bot/katakana-trainer) · [当前发布状态](docs/STATUS.md)
+线上版本 **v0.1.0**。 [开始训练](https://thr1345833940-bot.github.io/katakana-trainer/) · [GitHub 仓库](https://github.com/thr1345833940-bot/katakana-trainer) · [当前发布状态](docs/STATUS.md)
 
 ## 本地运行
 
@@ -26,6 +26,12 @@ npm run preview
 - 从「词库 → 导入词汇」粘贴文章或选择 UTF-8 文件。核对预览后可保存到正式词库，或立即进入五分钟、100% 临时词库的闪读。
 - 在训练配置中可勾选多个词库，选择 0%、25%、50%、75% 或 100%。同时训练陌生组合时，该比例应用于真实词。
 - 在「设置」可导出完整 JSON。新设备在同一位置选择文件并确认恢复。站点地址发生变化时可用备份迁移。
+
+## 匿名账户与同步
+
+云同步候选版在设置提供账户管理、批量同步、练习资料导出和发布记录。线上可用性见[当前发布状态](docs/STATUS.md)。开通后，同一个登录码可在另一台设备恢复词库、设置和训练记录。访客可继续使用本地训练和 JSON 备份。
+
+导入文章在浏览器内提取。已保存或用于临时专项训练的词表可同步到私有数据仓库。登录码是账户的唯一恢复凭证，管理员可读取仓库中的个人资料。删除当前账户后，历史提交可能留有记录。
 
 ## 在新仓库重新部署
 
@@ -58,4 +64,5 @@ gh repo create YOUR_AI_LOGIN/katakana-trainer --public --source . --remote origi
 
 - [需求](docs/REQUIREMENTS.md) · [设计](docs/DESIGN.md) · [调度算法](docs/ALGORITHM.md)
 - [词库来源与许可](docs/DATA_SOURCES.md) · [测试](docs/TESTING.md)
+- [云同步、迁移和 Worker 部署](docs/CLOUD_SYNC.md)
 - [开发状态](docs/STATUS.md) · [待办](docs/BACKLOG.md) · [变更日志](docs/CHANGELOG.md)

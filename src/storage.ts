@@ -1,9 +1,10 @@
 import { validVocabularyDetails } from './import-words';
+import { emptyPersonal, eventUnion, mergePersonal, unconfirmedDeletions, type CloudHead, type Deletions, type SyncCheckpoint } from './sync-model';
+import { DEFAULT_PREFERENCES, MODES, type Library, type Observation, type Preferences, type RunState } from './model';
 import {
-  DEFAULT_PREFERENCES, DURATIONS, MODES, RATIOS, SECONDS, THEMES, MAX_WORD_LENGTH,
-  type Config, type Library, type Observation, type Preferences, type RunState,
-} from './model';
-import { normalizeWord } from './kana';
+  count, includes, isObject, kinds, positive, sources, strings, text, validConfig, validEvent,
+  validLibrary, validPreferences, validWord, wordList,
+} from './validation';
 
 export interface Snapshot {
   preferences: Preferences;
@@ -11,6 +12,9 @@ export interface Snapshot {
   events: Observation[];
   run: RunState | null;
 }
+
+const noDeletions: Deletions = { deletedLibraries: [], deletedWords: {} };
+const deletionKey = 'cloudDeletions';
 
 function completed(transaction: IDBTransaction) {
   return new Promise<void>((resolve, reject) => {
@@ -27,23 +31,32 @@ function result<T>(request: IDBRequest<T>) {
 }
 
 export class Storage {
-  constructor(private db: IDBDatabase) {}
+  constructor(private db: IDBDatabase, private account: boolean) {}
 
-  static async open() {
+  static async open(accountId?: string) {
     const scope = new URL('.', location.href).pathname;
-    const request = indexedDB.open('katakana-trainer:' + scope, 1);
-    request.onupgradeneeded = () => {
-      request.result.createObjectStore('fields');
-      request.result.createObjectStore('libraries', { keyPath: 'id' });
-      request.result.createObjectStore('events', { keyPath: 'id' });
+    const name = 'katakana-trainer:' + scope + (accountId ? ':account:' + accountId : '');
+    const request = indexedDB.open(name, 2);
+    request.onupgradeneeded = (event) => {
+      if (event.oldVersion === 0) {
+        request.result.createObjectStore('fields');
+        request.result.createObjectStore('libraries', { keyPath: 'id' });
+        request.result.createObjectStore('events', { keyPath: 'id' });
+      }
+      request.result.createObjectStore('syncedEvents');
     };
     const db = await result(request);
     db.onversionchange = () => db.close();
-    return new Storage(db);
+    return new Storage(db, !!accountId);
   }
 
-  async read(): Promise<Snapshot> {
-    const tx = this.db.transaction(['fields', 'libraries', 'events']);
+  close() { this.db.close(); }
+
+  read(): Promise<Snapshot> {
+    return this.readSnapshot(this.db.transaction(['fields', 'libraries', 'events']));
+  }
+
+  private async readSnapshot(tx: IDBTransaction): Promise<Snapshot> {
     const fields = tx.objectStore('fields');
     const [preferences, libraries, events, run] = await Promise.all([
       result<Preferences | undefined>(fields.get('preferences')),
@@ -65,16 +78,43 @@ export class Storage {
     return completed(tx);
   }
 
-  saveLibrary(library: Library) {
-    const tx = this.db.transaction('libraries', 'readwrite');
-    tx.objectStore('libraries').put(library);
-    return completed(tx);
+  async saveLibrary(library: Library, removeId?: string) {
+    const tx = this.db.transaction(['fields', 'libraries'], 'readwrite');
+    const done = completed(tx);
+    const libraries = tx.objectStore('libraries');
+    if (this.account) {
+      const fields = tx.objectStore('fields');
+      const [previous, saved] = await Promise.all([
+        result<Library | undefined>(libraries.get(library.id)),
+        result<Deletions | undefined>(fields.get(deletionKey)),
+      ]);
+      const deletions = saved ?? structuredClone(noDeletions);
+      const words = new Set(library.words);
+      const earlier = Object.hasOwn(deletions.deletedWords, library.id) ? deletions.deletedWords[library.id] : [];
+      const removed = [...new Set([...earlier, ...(previous?.words ?? [])])].filter(word => !words.has(word));
+      if (removed.length) Object.defineProperty(deletions.deletedWords, library.id, {
+        value: removed, enumerable: true, configurable: true, writable: true,
+      });
+      else delete deletions.deletedWords[library.id];
+      if (removeId && removeId !== library.id) noteLibraryDeletion(deletions, removeId);
+      fields.put(deletions, deletionKey);
+    }
+    libraries.put(library);
+    if (removeId && removeId !== library.id) libraries.delete(removeId);
+    await done;
   }
 
-  removeLibrary(id: string) {
-    const tx = this.db.transaction('libraries', 'readwrite');
+  async removeLibrary(id: string) {
+    const tx = this.db.transaction(['fields', 'libraries'], 'readwrite');
+    const done = completed(tx);
+    if (this.account) {
+      const fields = tx.objectStore('fields');
+      const deletions = await result<Deletions | undefined>(fields.get(deletionKey)) ?? structuredClone(noDeletions);
+      noteLibraryDeletion(deletions, id);
+      fields.put(deletions, deletionKey);
+    }
     tx.objectStore('libraries').delete(id);
-    return completed(tx);
+    await done;
   }
 
   commit(run: RunState | null, events: Observation[] = []) {
@@ -86,78 +126,119 @@ export class Storage {
     return completed(tx);
   }
 
-  replace(snapshot: Snapshot) {
+  async readForSync() {
+    const tx = this.db.transaction(['fields', 'libraries', 'events', 'syncedEvents']);
+    const fields = tx.objectStore('fields');
+    const [snapshot, checkpoint, batches, ack, deletions] = await Promise.all([
+      this.readSnapshot(tx), result<SyncCheckpoint | undefined>(fields.get('cloudCheckpoint')),
+      result<string[] | undefined>(fields.get('cloudImports')),
+      result(tx.objectStore('syncedEvents').getAllKeys()),
+      result<Deletions | undefined>(fields.get(deletionKey)),
+    ]);
+    return { snapshot, checkpoint, batches: new Set(batches), acknowledged: new Set(ack), deletions: deletions ?? noDeletions };
+  }
+
+  async importCloudEvents(events: Observation[], batchIds: string[]) {
+    const tx = this.db.transaction(['fields', 'events', 'syncedEvents'], 'readwrite');
+    const done = completed(tx);
+    const fields = tx.objectStore('fields');
+    const eventsStore = tx.objectStore('events');
+    const synced = tx.objectStore('syncedEvents');
+    const [imports, existing] = await Promise.all([
+      result<string[] | undefined>(fields.get('cloudImports')),
+      Promise.all(events.map(event => result(eventsStore.getKey(event.id)))),
+    ]);
+    events.forEach((event, index) => {
+      if (existing[index] === undefined) eventsStore.put(event);
+      synced.put(1, event.id);
+    });
+    fields.put([...new Set([...(imports ?? []), ...batchIds])], 'cloudImports');
+    await done;
+  }
+
+  async applyCloud(captured: Snapshot, cloud: CloudHead, conflictBackup?: SyncCheckpoint['conflictBackup']) {
+    const tx = this.db.transaction(['fields', 'libraries'], 'readwrite');
+    const done = completed(tx);
+    const fields = tx.objectStore('fields');
+    const libraries = tx.objectStore('libraries');
+    const [preferences, list, checkpoint, deletions] = await Promise.all([
+      result<Preferences | undefined>(fields.get('preferences')), result<Library[]>(libraries.getAll()),
+      result<SyncCheckpoint | undefined>(fields.get('cloudCheckpoint')),
+      result<Deletions | undefined>(fields.get(deletionKey)),
+    ]);
+    if (checkpoint && checkpoint.head.revision > cloud.revision) { await done; return; }
+    const original = { ...emptyPersonal(), preferences: captured.preferences, libraries: captured.libraries };
+    const latest = { preferences: preferences ?? DEFAULT_PREFERENCES, libraries: list };
+    const merge = mergePersonal(original, { ...latest, ...deletions }, cloud.personal, true);
+    fields.put(merge.personal.preferences, 'preferences');
+    libraries.clear();
+    for (const library of merge.personal.libraries) libraries.put(library);
+    if (deletions) fields.put(unconfirmedDeletions(deletions, cloud.personal), deletionKey);
+    fields.put({
+      head: cloud, syncedAt: Date.now(),
+      conflictBackup: conflictBackup ?? (merge.conflicts ? latest : checkpoint?.conflictBackup),
+    } satisfies SyncCheckpoint, 'cloudCheckpoint');
+    await done;
+  }
+
+  async absorbGuest(guest: Snapshot) {
     const tx = this.db.transaction(['fields', 'libraries', 'events'], 'readwrite');
+    const done = completed(tx);
+    const current = await this.readSnapshot(tx);
+    const base = emptyPersonal();
+    const local = mergePersonal(base, guest, { ...base, preferences: current.preferences, libraries: current.libraries });
+    tx.objectStore('fields').put(local.personal.preferences, 'preferences');
+    for (const library of local.personal.libraries) tx.objectStore('libraries').put(library);
+    for (const event of eventUnion(current.events, guest.events)) tx.objectStore('events').put(event);
+    await done;
+  }
+
+  clearAccount() {
+    const tx = this.db.transaction(['fields', 'libraries', 'events', 'syncedEvents'], 'readwrite');
+    for (const store of tx.objectStoreNames) tx.objectStore(store).clear();
+    return completed(tx);
+  }
+
+  async replace(snapshot: Snapshot) {
+    const tx = this.db.transaction(['fields', 'libraries', 'events', 'syncedEvents'], 'readwrite');
+    const done = completed(tx);
     const fields = tx.objectStore('fields');
     const libraries = tx.objectStore('libraries');
     const events = tx.objectStore('events');
-    fields.clear();
+    if (this.account) {
+      const [deletions, previousIds] = await Promise.all([
+        result<Deletions | undefined>(fields.get(deletionKey)),
+        result<IDBValidKey[]>(libraries.getAllKeys()),
+      ]);
+      const pending = deletions ?? structuredClone(noDeletions);
+      const retained = new Set(snapshot.libraries.map(library => library.id));
+      for (const id of [...previousIds.map(String), ...Object.keys(pending.deletedWords)]) {
+        if (!retained.has(id)) noteLibraryDeletion(pending, id);
+      }
+      fields.put(pending, deletionKey);
+    }
+    fields.delete('run');
+    fields.delete('cloudImports');
+    tx.objectStore('syncedEvents').clear();
     libraries.clear();
     events.clear();
     fields.put(snapshot.preferences, 'preferences');
     if (snapshot.run) fields.put(snapshot.run, 'run');
     for (const library of snapshot.libraries) libraries.put(library);
     for (const event of snapshot.events) events.put(event);
-    return completed(tx);
+    await done;
   }
 }
 
-type ObjectValue = Record<string, unknown>;
-const isObject = (value: unknown): value is ObjectValue => !!value && typeof value === 'object' && !Array.isArray(value);
-const strings = (value: unknown, limit: number): value is string[] =>
-  Array.isArray(value) && value.length <= limit && value.every((part) => typeof part === 'string');
-const text = (value: unknown, limit = 100): value is string =>
-  typeof value === 'string' && value.trim().length > 0 && value.length <= limit;
-const count = (value: unknown): value is number => typeof value === 'number' && Number.isSafeInteger(value) && value >= 0;
-const positive = (value: unknown): value is number => typeof value === 'number' && Number.isFinite(value) && value >= 0;
-const inRange = (value: unknown, low: number, high: number) => positive(value) && value >= low && value <= high;
-const includes = (list: readonly unknown[], value: unknown) => list.includes(value);
-const validWord = (value: unknown) => typeof value === 'string' && normalizeWord(value) === value;
-const wordList = (value: unknown) => strings(value, 20_000) && value.every(validWord) && new Set(value).size === value.length;
-
-function validConfig(value: unknown): value is Config {
-  if (!isObject(value)) return false;
-  return includes(DURATIONS, value.minutes) && includes(SECONDS, value.seconds) &&
-    count(value.minLength) && count(value.maxLength) && value.minLength >= 1 && value.maxLength <= MAX_WORD_LENGTH &&
-    value.minLength <= value.maxLength && includes(RATIOS, value.ratio) && strings(value.libraryIds, 500) &&
-    includes(['real', 'novel', 'blend'], value.wordMix) && includes(['horizontal', 'vertical'], value.direction) &&
-    includes(['sans', 'serif'], value.font) && inRange(value.size, 24, 116) && inRange(value.lineGap, 8, 80) &&
-    includes([3, 5, 7], value.density) &&
-    (value.publicCategory === undefined ||
-      (text(value.publicCategory) && value.ratio === 0 && value.wordMix === 'real'));
-}
-
-function validPreferences(value: unknown): value is Preferences {
-  return isObject(value) && includes(THEMES, value.theme) && includes(MODES, value.lastMode) &&
-    isObject(value.configs) && Object.entries(value.configs).every(([mode, config]) =>
-      includes(MODES, mode) && validConfig(config));
-}
-
-function validLibrary(value: unknown): value is Library {
-  return isObject(value) && text(value.id) && text(value.name, 80) && wordList(value.words) && validVocabularyDetails(value.details, value.words) && count(value.updatedAt);
-}
-
-const kinds = ['kana', 'real', 'novel'];
-const sources = ['public', 'custom', 'novel', 'kana'];
-
-function validEvent(value: unknown): value is Observation {
-  if (!isObject(value) || !text(value.id) || !text(value.runId) || !count(value.at) ||
-      typeof value.day !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(value.day) ||
-      !includes(MODES.slice(0, -1), value.mode) || !includes(['手机', '平板', '电脑'], value.device)) return false;
-  if (value.type === 'time') return positive(value.ms);
-  if (!validWord(value.item) || !includes(kinds, value.kind) || !includes(sources, value.source)) return false;
-  if (value.type === 'show' || value.type === 'mark') return true;
-  if (value.type === 'flash') return value.mode === 'flash' && value.kind === 'real' &&
-    includes(['public', 'custom'], value.source) && includes(['recognized', 'timeout'], value.result) && positive(value.ms);
-  return value.type === 'answer' && typeof value.hit === 'boolean' && positive(value.ms) &&
-    typeof value.familiar === 'boolean' && includes(['触屏', '键盘', '鼠标', '其他'], value.input) &&
-    Array.isArray(value.confusions) && value.confusions.length <= MAX_WORD_LENGTH &&
-    value.confusions.every((pair: unknown) => strings(pair, 2) && pair.length === 2 && pair.every(validWord));
+function noteLibraryDeletion(deletions: Deletions, id: string) {
+  if (!deletions.deletedLibraries.includes(id)) deletions.deletedLibraries.push(id);
+  delete deletions.deletedWords[id];
 }
 
 function validRun(value: unknown): value is RunState | null {
   if (value === null) return true;
   if (!isObject(value) || !text(value.id) || !includes(MODES, value.mode) || !validConfig(value.config) ||
+    (value.tempLibraryId !== undefined && !text(value.tempLibraryId)) ||
     (value.tempWords !== undefined && !wordList(value.tempWords)) ||
     !validVocabularyDetails(value.tempDetails, value.tempWords) ||
     !positive(value.elapsedMs) || !positive(value.stepMs) || !count(value.phaseIndex) ||

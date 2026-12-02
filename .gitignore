@@ -4,3 +4,9 @@ playwright-report/
 test-results/
 *.local
 .dictionary-cache/
+.wrangler/
+.dev.vars
+.dev.vars.*
+.env
+.env.*
+!.env.example

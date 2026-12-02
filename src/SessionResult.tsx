@@ -3,9 +3,9 @@ import { ArrowLeft, Play } from 'lucide-react';
 import { durationLabel, median, MODE_INFO, msLabel, numberLabel, type Library, type RunState } from './model';
 import { Button, Heading, Message, Stat } from './ui';
 
-export function SessionResult({ run, libraries, onHome, onRepeat, onSaveTemp }:
+export function SessionResult({ run, libraries, onHome, onRepeat, onSaveTemp, onDiscardTemp }:
   { run: RunState; libraries: Library[]; onHome: () => void; onRepeat: () => void;
-    onSaveTemp: (name: string, target?: string) => Promise<void> }) {
+    onSaveTemp: (name: string, target?: string) => Promise<void>; onDiscardTemp: () => Promise<void> }) {
   const [name, setName] = useState('');
   const [target, setTarget] = useState('');
   const [notice, setNotice] = useState('');
@@ -30,6 +30,21 @@ export function SessionResult({ run, libraries, onHome, onRepeat, onSaveTemp }:
     }
   }
 
+  async function discard() {
+    setWorking(true);
+    try {
+      await onDiscardTemp();
+      setHandled(true);
+      setNotice('已丢弃临时词库。');
+      setError(false);
+    } catch (err) {
+      setError(true);
+      setNotice((err as Error).message);
+    } finally { setWorking(false); }
+  }
+
+  const targets = libraries.filter(library => library.id !== run.tempLibraryId);
+
   return <>
     <Heading title="本次训练完成">{MODE_INFO[run.mode].label}</Heading>
     <div className="stats-kpis">
@@ -50,11 +65,11 @@ export function SessionResult({ run, libraries, onHome, onRepeat, onSaveTemp }:
         <div className="inline-form"><input aria-label="保存为新词库" placeholder="新词库名称" value={name} maxLength={80}
           onChange={(event) => setName(event.target.value)} />
           <Button disabled={!name.trim() || working} onClick={() => void save(false)}>保存词库</Button></div>
-        {!!libraries.length && <div className="inline-form"><select aria-label="合并到已有词库" value={target} onChange={(event) => setTarget(event.target.value)}>
+        {!!targets.length && <div className="inline-form"><select aria-label="合并到已有词库" value={target} onChange={(event) => setTarget(event.target.value)}>
           <option value="">选择已有词库</option>
-          {libraries.map((library) => <option key={library.id} value={library.id}>{library.name}</option>)}
+          {targets.map((library) => <option key={library.id} value={library.id}>{library.name}</option>)}
         </select><Button disabled={!target || working} onClick={() => void save(true)}>合并</Button></div>}
-        <Button variant="quiet" onClick={() => { setHandled(true); setNotice('已丢弃临时词库。'); setError(false); }}>丢弃临时词库</Button>
+        <Button variant="quiet" disabled={working} onClick={() => void discard()}>丢弃临时词库</Button>
       </>}
     </section>}
     <div className="actions result-actions">

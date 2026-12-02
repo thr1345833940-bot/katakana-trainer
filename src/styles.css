@@ -228,6 +228,14 @@ output { font-variant-numeric: tabular-nums; font-weight: 680; }
 .message.error { border-color: var(--red-paper); background: var(--red-paper); color: var(--red); }
 .setup-panel .message, .setup-action .message { margin-bottom: 0; }
 .actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.account-actions { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.account-form { display: grid; gap: 10px; padding-top: 12px; border-top: 1px solid var(--line); }
+.account-form label { display: grid; gap: 4px; color: var(--muted); }
+.check-control, .account-form .check-control { display: flex; align-items: baseline; gap: 8px; }
+.cloud-privacy p, .release-panel article { margin-top: 10px; }
+.cloud-privacy summary, .release-panel summary { cursor: pointer; font-weight: 650; }
+.release-panel summary span, .release-panel h3 span, .release-panel time { margin-left: 5px; color: var(--muted); font-size: .85em; }
+.release-panel li + li { margin-top: 5px; }
 
 .public-library, .custom-library { padding: clamp(17px, 2.3vw, 27px); display: grid; gap: 12px; }
 .public-library { grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: 13px; }

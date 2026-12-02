@@ -166,6 +166,7 @@ export interface RunState {
   config: Config;
   tempWords?: string[];
   tempDetails?: Vocabulary['details'];
+  tempLibraryId?: string;
   elapsedMs: number;
   phaseIndex: number;
   shownThrough: number;

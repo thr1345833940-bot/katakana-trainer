@@ -11,6 +11,13 @@
 | 首次发布 | [GitHub Actions 作业](https://github.com/thr1345833940-bot/katakana-trainer/actions/runs/46351746573) |
 | 验收 | [测试与验收](TESTING.md) |
 
+## 云同步候选版
+
+- 已实现匿名账户、访客迁移、私有仓库同步、离线重试、词库删除标记和设置中的发布记录。
+- 已创建专用私有数据仓库及 Cloudflare Worker。用 GitHub REST API 对真实仓库验证了中日文 JSON 读写、并发更新和冲突重试、幂等写入及目录删除。
+- 端到端检查见 [测试与验收](TESTING.md)。正式上线待 Worker 的仓库专用 Secret、真实 Pages 到 Worker 的验收以及既有版本标签决议。现有 `v0.1.0` 标签指向初始提交 `f6e6008`。
+- 按 [云同步运维说明](CLOUD_SYNC.md) 配置凭证和备份。
+
 ## 2026-12-02
 
 「IT技术」的 1,019 个训练词均有中文释义。可匹配的英文义项和英语词源随词库离线提供。补写的中文释义使用 `[g]` 标注，详见[词库来源](DATA_SOURCES.md)。

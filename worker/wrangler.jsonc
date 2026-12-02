@@ -1,0 +1,24 @@
+{
+  "$schema": "https://raw.githubusercontent.com/cloudflare/workers-sdk/main/packages/wrangler/config-schema.json",
+  "name": "katakana-trainer-sync",
+  "main": "index.ts",
+  "compatibility_date": "2026-12-02",
+  "workers_dev": true,
+  "preview_urls": false,
+  "observability": { "enabled": false },
+  "vars": {
+    "ALLOWED_ORIGIN": "https://thr1345833940-bot.github.io",
+    "GITHUB_DATA_REPO": "thr1345833940-bot/katakana-trainer-data",
+    "GITHUB_DATA_BRANCH": "main",
+    "PUBLIC_REGISTRATION": "true",
+    "REQUIRE_INVITE": "false",
+    "MAX_ACCOUNTS": "300",
+    "MAX_ACCOUNT_BYTES": "12582912"
+  },
+  "ratelimits": [
+    { "name": "AUTH_LIMITER", "namespace_id": "927506331", "simple": { "limit": 12, "period": 60 } },
+    { "name": "AUTH_TOTAL_LIMITER", "namespace_id": "927506332", "simple": { "limit": 90, "period": 60 } },
+    { "name": "READ_LIMITER", "namespace_id": "927506333", "simple": { "limit": 120, "period": 60 } },
+    { "name": "WRITE_LIMITER", "namespace_id": "927506334", "simple": { "limit": 8, "period": 60 } }
+  ]
+}

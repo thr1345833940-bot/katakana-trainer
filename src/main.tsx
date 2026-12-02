@@ -8,16 +8,19 @@ import { Training } from './Training';
 import { Libraries } from './Libraries';
 import { Statistics } from './Statistics';
 import { Settings, type InstallPrompt } from './Settings';
+import { AccountPanel } from './AccountPanel';
 import { SessionResult } from './SessionResult';
 import { collectDetails, exportVocabulary, FILE_LIMIT, mergeVocabulary, validVocabularyDetails } from './import-words';
 import {
   addPublicCategory, applyLexiconSupplement, applyPublicCategoryDetails,
   type LexiconSupplement, type PublicCategoryDetails,
 } from './lexicon';
-import { defaultConfig, localDay, type Config, type Lexicon, type Library, type Mode, type Observation, type RunState, type Vocabulary } from './model';
+import { DEFAULT_PREFERENCES, defaultConfig, localDay, type Config, type Lexicon, type Library, type Mode, type Observation, type RunState, type Vocabulary } from './model';
 import { downloadJson, makeBackup, Storage, type Snapshot } from './storage';
+import { sameData, type CloudSession } from './sync-model';
 import { Knowledge, makePools, newRun, setupProblem, type Pools } from './training';
 import { Button, Message } from './ui';
+import { deviceSession, saveDeviceSession, useCloudSync, watchDeviceSession } from './use-cloud';
 import './styles.css';
 
 type Scene =
@@ -30,10 +33,16 @@ interface Loaded {
   lexicon: Lexicon;
   storage: Storage;
   snapshot: Snapshot;
+  session: CloudSession | null;
+  openedFromSettings?: boolean;
 }
 
 function temporaryVocabulary(run: RunState): Vocabulary | undefined {
   return run.tempWords ? { words: run.tempWords, details: run.tempDetails } : undefined;
+}
+
+function extractedLibrary(id: string, vocabulary: Vocabulary): Library {
+  return { id, name: '训练导入 ' + localDay(), updatedAt: Date.now(), ...vocabulary };
 }
 
 function clientAsset(name: string) {
@@ -41,6 +50,7 @@ function clientAsset(name: string) {
 }
 
 async function bootstrap(): Promise<Loaded> {
+  const session = deviceSession();
   const [lexicon, supplement, itWords, itDetails, storage] = await Promise.all([
     fetch(clientAsset('lexicon.json')).then(async (response) => {
       if (!response.ok) throw new Error('公共词库加载失败。首次打开时需要联网。');
@@ -58,12 +68,12 @@ async function bootstrap(): Promise<Loaded> {
     fetch(clientAsset('lexicon-it-details.json'))
       .then(async (response): Promise<PublicCategoryDetails | undefined> => response.ok ? response.json() : undefined)
       .catch(() => undefined),
-    Storage.open(),
+    Storage.open(session?.accountId),
   ]);
   applyLexiconSupplement(lexicon, supplement);
   addPublicCategory(lexicon, 'IT技术', itWords);
   applyPublicCategoryDetails(lexicon, 'IT技术', itDetails);
-  return { lexicon, storage, snapshot: await storage.read() };
+  return { lexicon, storage, snapshot: await storage.read(), session };
 }
 
 function Root() {
@@ -99,13 +109,49 @@ function Root() {
     };
   }, []);
 
+  useEffect(() => watchDeviceSession(next => {
+    if (!loaded) return;
+    if (loaded.session?.accountId !== next?.accountId) window.location.reload();
+    else setLoaded({ ...loaded, session: next });
+  }), [loaded]);
+
   if (!loaded) return <main className="boot">
     <img src="./icon-192.png" width={54} height={54} alt="" />
     <h1>Katakana Trainer</h1>
     {error ? <><Message error>{error}</Message><Button onClick={load}>重试</Button></>
       : <p role="status"><LoaderCircle size={16} /> 正在读取词库和训练记录</p>}
   </main>;
-  return <App {...loaded} offlineReady={offlineReady} install={install} onInstall={async () => {
+  async function switchWorkspace(session: CloudSession | null, mergeGuest = false, clear = false) {
+    const previous = loaded!;
+    if (previous.session && session && previous.session.accountId !== session.accountId)
+      throw new Error('请先退出当前账户，再登录其他账户。');
+    if (previous.session?.accountId === session?.accountId) {
+      saveDeviceSession(session);
+      setLoaded({ ...previous, session });
+      return;
+    }
+    const storage = await Storage.open(session?.accountId);
+    try {
+      if (session && mergeGuest) {
+        const guest = await previous.storage.read();
+        const temporary = guest.run && temporaryVocabulary(guest.run);
+        if (temporary && guest.run && !guest.libraries.some(library => library.id === guest.run?.id))
+          guest.libraries.push(extractedLibrary(guest.run.id, temporary));
+        await storage.absorbGuest(guest);
+      }
+      const snapshot = await storage.read();
+      if (clear) await previous.storage.clearAccount();
+      saveDeviceSession(session);
+      setLoaded({ lexicon: previous.lexicon, storage, snapshot, session, openedFromSettings: true });
+      previous.storage.close();
+    } catch (error) {
+      storage.close();
+      throw error;
+    }
+  }
+
+  return <App key={loaded.session?.accountId ?? 'guest'} {...loaded} offlineReady={offlineReady} install={install}
+    switchWorkspace={switchWorkspace} onInstall={async () => {
     if (!install) return;
     await install.prompt();
     await install.userChoice;
@@ -113,9 +159,10 @@ function Root() {
   }} />;
 }
 
-function App({ lexicon, storage, snapshot, offlineReady, install, onInstall }:
-  Loaded & { offlineReady: boolean; install: InstallPrompt | null; onInstall: () => Promise<void> }) {
-  const [scene, setScene] = useState<Scene>({ screen: 'home' });
+function App({ lexicon, storage, snapshot, session, openedFromSettings, offlineReady, install, onInstall, switchWorkspace }:
+  Loaded & { offlineReady: boolean; install: InstallPrompt | null; onInstall: () => Promise<void>;
+    switchWorkspace: (session: CloudSession | null, mergeGuest?: boolean, clear?: boolean) => Promise<void> }) {
+  const [scene, setScene] = useState<Scene>({ screen: openedFromSettings ? 'settings' : 'home' });
   const [preferences, setPreferences] = useState(snapshot.preferences);
   const prefs = useRef(snapshot.preferences);
   const [libraries, setLibraries] = useState(snapshot.libraries);
@@ -126,11 +173,28 @@ function App({ lexicon, storage, snapshot, offlineReady, install, onInstall }:
   const lastWrite = useRef(Promise.resolve());
   const releaseRun = useRef<(() => void) | null>(null);
   const starting = useRef(false);
+  const writes = useRef(0);
   const [persistenceError, setPersistenceError] = useState('');
   const [routeError, setRouteError] = useState('');
   const [offline, setOffline] = useState(!navigator.onLine);
   const [osDark, setOsDark] = useState(() => matchMedia('(prefers-color-scheme: dark)').matches);
   const dark = preferences.theme === 'dark' || (preferences.theme === 'system' && osDark);
+  const stableScreen = scene.screen !== 'training' && scene.screen !== 'setup';
+  const sync = useCloudSync(session, storage, stableScreen && !persistenceError, () =>
+    !starting.current && !writes.current && !unsaved.current.size, applySnapshot, next => {
+      void switchWorkspace(next).catch(() => setPersistenceError('无法更新本机登录状态。'));
+    }, openedFromSettings);
+
+  function applySnapshot(data: Snapshot) {
+    prefs.current = data.preferences;
+    setPreferences(data.preferences);
+    setLibraries(data.libraries);
+    if (!sameData(events.current, data.events)) {
+      events.current = data.events;
+      setKnowledge(new Knowledge(data.events));
+    }
+    checkpoint.current = data.run;
+  }
 
   useEffect(() => {
     const media = matchMedia('(prefers-color-scheme: dark)');
@@ -162,6 +226,7 @@ function App({ lexicon, storage, snapshot, offlineReady, install, onInstall }:
     lastWrite.current = storage.commit(run, batch).then(() => {
       for (const event of batch) unsaved.current.delete(event.id);
       setPersistenceError('');
+      if (batch.length) sync.changed();
     }).catch(() => setPersistenceError('浏览器本地保存遇到问题。可到设置导出当前数据。'));
   }
 
@@ -185,7 +250,14 @@ function App({ lexicon, storage, snapshot, offlineReady, install, onInstall }:
   function setPrefs(next: typeof preferences) {
     prefs.current = next;
     setPreferences(next);
-    void storage.savePreferences(next).catch(() => setPersistenceError('无法保存设置。'));
+    void writePersonal(() => storage.savePreferences(next)).catch(() => setPersistenceError('无法保存设置。'));
+  }
+
+  async function writePersonal(action: () => Promise<void>) {
+    writes.current += 1;
+    try { await action(); }
+    finally { writes.current -= 1; }
+    sync.changed();
   }
 
   function remember(mode: Mode, config: Config, temporary: boolean) {
@@ -196,7 +268,7 @@ function App({ lexicon, storage, snapshot, offlineReady, install, onInstall }:
   }
 
   const configFor = (mode: Mode) => preferences.configs[mode] ?? defaultConfig(mode);
-  async function start(mode: Mode, config: Config, temp?: Vocabulary, resume?: RunState) {
+  async function start(mode: Mode, config: Config, temp?: Vocabulary, resume?: RunState, tempLibraryId?: string) {
     if (starting.current) return;
     const pools = makePools(config, lexicon, libraries, temp?.words);
     const problem = setupProblem(mode, config, pools);
@@ -214,6 +286,10 @@ function App({ lexicon, storage, snapshot, offlineReady, install, onInstall }:
       }
       releaseRun.current = lock;
       const run = resume ?? newRun(mode, config, temp?.words, temp?.details);
+      if (session && temp && !run.tempLibraryId) {
+        run.tempLibraryId = tempLibraryId ?? run.id;
+        if (!tempLibraryId) await saveLibrary(extractedLibrary(run.tempLibraryId, temp));
+      }
       if (!resume) {
         remember(mode, config, !!temp);
         persist(run, []);
@@ -246,18 +322,33 @@ function App({ lexicon, storage, snapshot, offlineReady, install, onInstall }:
     setScene({ screen: 'setup', mode });
   }
 
-  async function saveLibrary(library: Library) {
+  async function saveLibrary(library: Library, removeId?: string) {
     if (!validVocabularyDetails(library.details, library.words))
       throw new Error('每词最多 12 条释义、8 条词源。请分开保存。');
     if (new Blob([JSON.stringify(exportVocabulary(library.name, library))]).size > FILE_LIMIT)
       throw new Error('词库文件超过 8 MB，请分开保存。');
-    await storage.saveLibrary(library);
-    setLibraries((list) => [library, ...list.filter((item) => item.id !== library.id)]);
+    await writePersonal(async () => {
+      await storage.saveLibrary(library, removeId);
+      setLibraries((list) => [library, ...list.filter(item => item.id !== library.id && item.id !== removeId)]);
+    });
   }
 
   async function removeLibrary(id: string) {
-    await storage.removeLibrary(id);
-    setLibraries((list) => list.filter((item) => item.id !== id));
+    await writePersonal(async () => {
+      await storage.removeLibrary(id);
+      setLibraries((list) => list.filter((item) => item.id !== id));
+    });
+  }
+
+  async function exportData() {
+    await lastWrite.current;
+    const data = await storage.read();
+    const combined = new Map(data.events.map(event => [event.id, event]));
+    for (const event of unsaved.current.values()) combined.set(event.id, event);
+    downloadJson('katakana-trainer-' + localDay() + '.json', makeBackup({
+      ...data, events: [...combined.values()], preferences: prefs.current,
+      run: persistenceError ? checkpoint.current : data.run,
+    }));
   }
 
   if (scene.screen === 'training') {
@@ -288,43 +379,51 @@ function App({ lexicon, storage, snapshot, offlineReady, install, onInstall }:
     {scene.screen === 'stats' && <Statistics events={events.current} libraries={libraries} />}
     {scene.screen === 'settings' && <Settings theme={preferences.theme} offlineReady={offlineReady} install={install}
       lexicon={lexicon} onTheme={(theme) => setPrefs({ ...prefs.current, theme })} onInstall={onInstall}
-      onExport={async () => {
-        await lastWrite.current;
-        const data = await storage.read();
-        const combined = new Map(data.events.map((event) => [event.id, event]));
-        for (const event of unsaved.current.values()) combined.set(event.id, event);
-        downloadJson('katakana-trainer-' + localDay() + '.json', makeBackup({
-          ...data, events: [...combined.values()], preferences: prefs.current,
-          run: persistenceError ? checkpoint.current : data.run,
-        }));
-      }}
+      onExport={exportData} hasAccount={!!session}
+      account={<AccountPanel session={session} sync={sync} onExport={exportData}
+        hasGuestData={async () => {
+          const current = await storage.read();
+          return !!(current.libraries.length || current.events.length || current.run ||
+            !sameData(current.preferences, DEFAULT_PREFERENCES));
+        }}
+        connect={(next, merge) => switchWorkspace(next, merge)}
+        disconnect={async clear => {
+          sync.cancel();
+          await lastWrite.current;
+          await switchWorkspace(null, false, clear);
+        }} exportConflict={() => {
+          if (sync.conflictBackup) downloadJson('katakana-conflict-' + localDay() + '.json', makeBackup({
+            ...sync.conflictBackup, events: events.current, run: checkpoint.current,
+          }));
+        }} />}
       onRestore={async (restored) => {
         const release = await lockTraining();
         if (!release) throw new Error('请先结束其他标签页的训练。');
         try {
           await lastWrite.current;
-          await storage.replace(restored);
-          prefs.current = restored.preferences;
-          setPreferences(restored.preferences);
-          setLibraries(restored.libraries);
-          events.current = restored.events;
-          checkpoint.current = restored.run;
-          unsaved.current.clear();
-          setKnowledge(new Knowledge(restored.events));
-          setPersistenceError('');
+          await writePersonal(async () => {
+            await storage.replace(restored);
+            unsaved.current.clear();
+            applySnapshot(restored);
+            setPersistenceError('');
+          });
         } finally {
           release();
         }
       }} />}
     {scene.screen === 'result' && <SessionResult run={scene.run} libraries={libraries} onHome={() => move('home')}
-      onRepeat={() => void start(scene.run.mode, scene.run.config, temporaryVocabulary(scene.run))}
+      onRepeat={() => void start(scene.run.mode, scene.run.config, temporaryVocabulary(scene.run), undefined, scene.run.tempLibraryId)}
+      onDiscardTemp={async () => {
+        if (scene.run.tempLibraryId) await removeLibrary(scene.run.tempLibraryId);
+      }}
       onSaveTemp={async (name, target) => {
         const library = libraries.find((item) => item.id === target);
         if (target && !library) throw new Error('未找到目标词库。');
         const vocabulary = temporaryVocabulary(scene.run);
         if (!vocabulary) return;
         await saveLibrary(library ? { ...library, updatedAt: Date.now(), ...mergeVocabulary(library, vocabulary) }
-          : { id: crypto.randomUUID(), name, ...vocabulary, updatedAt: Date.now() });
+          : { id: scene.run.tempLibraryId ?? crypto.randomUUID(), name, ...vocabulary, updatedAt: Date.now() },
+        target ? scene.run.tempLibraryId : undefined);
       }} />}
   </Shell>;
 }
