@@ -147,6 +147,53 @@ describe('worker with the Git REST contract fixture', () => {
     expect((await call('sync', { revision: 1, events: [{ ...event, raw: 'source' }] }, a.token)).status).toBe(400);
   });
 
+  it('keeps v2-only settings and event fields safe for legacy clients', async () => {
+    const { call, callV2 } = syncFixture();
+    expect((await call('health')).body.protocol).toBe(1);
+    expect((await callV2('health')).body.protocol).toBe(2);
+    const code = '协议兼容-闪读-新设置';
+    const session = (await callV2('register', { code, confirmation: code })).body;
+    const personal = structuredClone(emptyPersonal());
+    personal.preferences = {
+      ...personal.preferences,
+      flashAutoSpeech: true,
+      flowAutoSpeech: true,
+      configs: { flash: { ...defaultConfig('flash'), smartSources: ['marked'] } },
+    };
+    const base = { runId: 'v2-run', at: event.at, day: event.day, mode: 'flash' as const, device: '手机' as const };
+    const marks: Observation[] = [
+      { ...base, id: 'v2-mark-1', type: 'mark', item: 'カメラ', kind: 'real', source: 'public', markRevision: 1, marked: true },
+      { ...base, id: 'v2-mark-2', type: 'mark', item: 'カメラ', kind: 'real', source: 'custom', markRevision: 2, marked: false },
+      { ...base, id: 'v2-timeout', type: 'flash', item: 'カメラ', kind: 'real', source: 'public', result: 'timeout', ms: 1000, targetMs: 1500 },
+      { ...base, id: 'v2-time', type: 'time', ms: 4000, targetMs: 1500, sessionMode: 'flash' },
+    ];
+    const first = await callV2('sync', { revision: 0, personal, events: marks }, session.token);
+    expect(first.status).toBe(200);
+    expect(first.body.personal.preferences).toMatchObject({ flashAutoSpeech: true, flowAutoSpeech: true,
+      configs: { flash: { smartSources: ['marked'] } } });
+    expect(first.body.batches[0].format).toBe(2);
+    const descriptor = first.body.batches[0];
+    const archivePath = 'batch?' + new URLSearchParams({ month: descriptor.month, id: descriptor.id });
+    expect((await callV2(archivePath, undefined, session.token)).body).toEqual(marks);
+    expect((await call('sync', undefined, session.token)).body).toMatchObject({
+      personal: { preferences: { theme: 'system', lastMode: 'flash', configs: { flash: {} } } }, batches: [],
+    });
+    expect((await call(archivePath, undefined, session.token)).status).toBe(404);
+
+    const oldConfig = defaultConfig('flash');
+    const { smartSources: _sources, untrainedScope: _scope, ...legacyConfig } = oldConfig;
+    const legacyPersonal: PersonalState = {
+      ...emptyPersonal(),
+      preferences: { theme: 'light', lastMode: 'flash', configs: { flash: legacyConfig } },
+    };
+    const oldWrite = await call('sync', { revision: first.body.revision, personal: legacyPersonal }, session.token);
+    expect(oldWrite.status).toBe(200);
+    expect((await callV2('sync', undefined, session.token)).body.personal.preferences).toMatchObject({
+      theme: 'light', flashAutoSpeech: true, flowAutoSpeech: true,
+      configs: { flash: { smartSources: ['marked'] } },
+    });
+  });
+
   it('atomically rotates credentials, invalidates earlier sessions and deletes only the verified account', async () => {
     const { call, git } = syncFixture();
     const original = (await call('register', { code, confirmation: code })).body;
