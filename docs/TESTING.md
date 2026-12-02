@@ -82,3 +82,10 @@ node scripts/verify-worker.mjs
 ~~~
 
 发布前还应打开实际 Pages 地址，在两个独立浏览器工作区实测登录、导词、同步和断网重试，并记录候选构建、Worker 版本和实际结果。
+
+## 2026-12-02 生产云同步验收
+
+- 修正 Worker 请求的重定向模式。生产健康检查返回 HTTP 200，仓库专用 Secret 通过真实 GitHub 读写验收。Worker 版本为 `1f03884b-104f-441f-8771-eceee65c062b`。
+- `node scripts/verify-worker.mjs` 验证并发同码注册、账户隔离、中日文数据、训练批次、冲突重试、重复上传、改码、旧会话失效及删除。两个合成账户均已从当前数据中清理。
+- 候选提交 `93654f4` 通过生产构建、25 项单元测试、38 项 Chromium 交互测试和 Pages 部署。[GitHub Actions](https://github.com/thr1345833940-bot/katakana-trainer/actions/runs/46829789332)
+- 正式站用独立的手机视口和桌面 Chromium 会话验证注册、导入、词库及词源资料恢复、断网训练与编辑、恢复联网后双端同步。浏览器验收账户已清理。手机真机安装仍待验证。

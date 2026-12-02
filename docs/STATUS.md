@@ -8,16 +8,14 @@
 | 公共词库 | 2026-12-01 上游快照 11,848 词，另有「IT技术」分类，合并后 12,657 个不同拼写 |
 | GitHub 仓库 | [katakana-trainer](https://github.com/thr1345833940-bot/katakana-trainer) |
 | 正式站 | [开始训练](https://thr1345833940-bot.github.io/katakana-trainer/) |
-| 首次发布 | [GitHub Actions 作业](https://github.com/thr1345833940-bot/katakana-trainer/actions/runs/46351746573) |
+| 正式版本 | [v0.1.0](https://github.com/thr1345833940-bot/katakana-trainer/releases/tag/v0.1.0) |
 | 验收 | [测试与验收](TESTING.md) |
 
-## 云同步候选版
+## 首个正式版本 · 2026-12-02
 
-- 已实现匿名账户、访客迁移、私有仓库同步、离线重试、词库删除标记和设置中的发布记录。
-- 已创建专用私有数据仓库及 Cloudflare Worker。用 GitHub REST API 对真实仓库验证了中日文 JSON 读写、并发更新和冲突重试、幂等写入及目录删除。
-- 候选版 `v0.1.0-rc.1` 在 `cloud-sync` 分支。独立的上线前验收脚本为 `node scripts/verify-worker.mjs`。Worker 已部署，当前缺仓库专用 Secret，健康检查返回 HTTP 503。
-- 端到端检查见 [测试与验收](TESTING.md)。正式上线待 Worker 的仓库专用 Secret、真实 Pages 到 Worker 的验收以及既有版本标签决议。现有 `v0.1.0` 标签指向初始提交 `f6e6008`。
-- 按 [云同步运维说明](CLOUD_SYNC.md) 配置凭证和备份。
+- 设置内可创建匿名账户，迁移访客数据，跨设备同步词库、训练记录和设置。断网时可继续练习，恢复联网后可同步。
+- 生产 Worker 版本为 `1f03884b-104f-441f-8771-eceee65c062b`，对应提交 `93654f4`。正式版沿用本次通过验收的云同步代码。[候选版部署](https://github.com/thr1345833940-bot/katakana-trainer/actions/runs/46829789332)
+- 后续修改先记入[修改履历](CHANGELOG.md)的「未发布」，随正式版本写入设置页的发布记录。凭证和备份操作见[云同步运维说明](CLOUD_SYNC.md)。
 
 ## 2026-12-02
 
@@ -33,7 +31,7 @@
 
 词库 JSON v1 已实现，可见[数据结构、示例及生成命令](WORDLIST.md)。闪读限时确认和超时复习已实现，训练结果与每日统计独立计数。
 
-## 首次发布检查
+## 2026-11-30 初版检查
 
 GitHub Actions 完成词库更新、构建、13 项单元测试、20 项浏览器交互测试和 Pages 发布。使用正式地址打开浏览器，验证闪读与暂停、日文文本提取与半角去重、临时词库立即训练，并确认设置页显示离线资源就绪。同账号既有 Pages 项目发布前后的配置一致，均可访问。
 
