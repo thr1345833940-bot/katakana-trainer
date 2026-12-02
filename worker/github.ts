@@ -28,17 +28,22 @@ export class GitHub {
       Accept: raw ? 'application/vnd.github.raw+json' : 'application/vnd.github+json',
       'User-Agent': 'Katakana-Trainer-Sync',
       'X-GitHub-Api-Version': '2022-11-28',
-      'Cache-Control': 'no-cache',
+      ...(path.startsWith('/git/ref/') ? { 'Cache-Control': 'no-cache' } : {}),
       ...(body === undefined ? {} : { 'Content-Type': 'application/json' }),
     };
-    try {
-      return await this.send(this.url(path), {
-        method, headers, body: body === undefined ? undefined : JSON.stringify(body),
-        redirect: 'error', signal: AbortSignal.timeout(8_000),
-      });
-    } catch {
-      throw new Fault(503, 'upstream', '云端仓库连接超时，请稍后再试。');
+    const bodyText = body === undefined ? undefined : JSON.stringify(body);
+    for (let attempt = 0; attempt < 2; attempt += 1) {
+      try {
+        const response = await this.send(this.url(path), {
+          method, headers, body: bodyText, redirect: 'error', signal: AbortSignal.timeout(10_000),
+        });
+        if (attempt || ![502, 503, 504].includes(response.status)) return response;
+        void response.body?.cancel().catch(() => undefined);
+      } catch {
+        // A retry repeats an immutable object write or the same non-forced ref update.
+      }
     }
+    throw new Fault(503, 'upstream', '云端仓库连接超时，请稍后再试。');
   }
 
   private async read<T>(response: Response, missing = false): Promise<T | null> {

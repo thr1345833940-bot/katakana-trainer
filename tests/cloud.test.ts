@@ -2,7 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { codeProblem, validHead, validPersonal } from '../src/cloud-schema';
 import { defaultConfig, type Library, type Observation } from '../src/model';
 import { emptyPersonal, eventUnion, mergePersonal, type PersonalState } from '../src/sync-model';
-import { syncFixture } from './helpers/sync-fixture';
+import { GitHub, file } from '../worker/github';
+import { MemoryGit, syncFixture, testRepo } from './helpers/sync-fixture';
 
 const library: Library = {
   id: 'fixture-lib', name: '専門用語', updatedAt: 20, words: ['キャッシュ', 'サーバー'],
@@ -78,6 +79,24 @@ describe('worker with the Git REST contract fixture', () => {
   const normalized = code.normalize('NFC');
   const nextCode = '青い-ホテル-夕暮れ';
   const alternate = '独立-開発-ノート';
+
+  it('retries the same Git object write after a transient response', async () => {
+    const storage = new MemoryGit();
+    const writes: (BodyInit | null | undefined)[] = [];
+    const github = new GitHub(testRepo, 'main', 'fixture-token', async (input, init) => {
+      if (String(input).endsWith('/git/trees') && init?.method === 'POST') {
+        writes.push(init.body);
+        if (writes.length === 1) return new Response(null, { status: 502 });
+      }
+      return storage.fetch(input, init);
+    });
+    await github.update(async () => ({
+      value: null, message: 'Verify retry', changes: [file('verification.json', { text: '日本語' })],
+    }));
+    expect(writes).toHaveLength(2);
+    expect(writes[0]).toBe(writes[1]);
+    expect(storage.writes).toBe(1);
+  });
 
   it('enforces normalization, rejects common codes and makes concurrent registration unique', async () => {
     const { call, git } = syncFixture();
