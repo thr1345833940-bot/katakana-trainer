@@ -192,6 +192,78 @@ test('only accepted extracted words sync and choosing cloud preserves the separa
   await expect(page.getByRole('button', { name: /访客专用/u })).toBeVisible();
 });
 
+test('syncs independent auto speech settings and preserves mark cancellation across stale devices', async ({ page, context, browser }) => {
+  const fixture = syncFixture();
+  const bodies: string[] = [];
+  await connectFixture(context, fixture, bodies);
+  const second = await browser.newContext();
+  await connectFixture(second, fixture, bodies);
+  try {
+    await page.goto(startUrl);
+    await button(page, '词库').click();
+    await button(page, '导入词汇').click();
+    await page.getByRole('textbox', { name: '原始材料' }).fill('カタログ');
+    await button(page, '提取并预览').click();
+    await page.getByLabel('新词库名称').fill('同步测试词库');
+    await button(page, '保存词库').click();
+    await register(page);
+
+    await button(page, '训练台').click();
+    await page.locator('.mode-flash').click();
+    await page.getByRole('checkbox', { name: '超时后自动发音' }).check();
+    await button(page, '返回').click();
+    await page.locator('.mode-flow').click();
+    await page.getByRole('checkbox', { name: '双击查看词义时自动发音' }).check();
+    await button(page, '返回').click();
+
+    await page.locator('.mode-flash').click();
+    await button(page, '5 秒').click();
+    await button(page, '100%').click();
+    await page.getByRole('checkbox', { name: /同步测试词库/u }).check();
+    await button(page, '开始训练').click();
+    await expect(page.locator('.reading-stage .prompt')).toHaveText('カタログ');
+    await button(page, '暂停').click();
+    await button(page, '标记难词').click();
+    await expect(button(page, '标记难词')).toHaveAttribute('aria-pressed', 'true');
+    await button(page, '返回训练台').click();
+    await sync(page);
+
+    const other = await second.newPage();
+    await other.goto(startUrl);
+    await login(other);
+    await expect(account(other).getByRole('status')).toHaveText('已同步');
+    await button(other, '训练台').click();
+    await other.locator('.mode-flash').click();
+    await expect(other.getByRole('checkbox', { name: '超时后自动发音' })).toBeChecked();
+    await button(other, '返回').click();
+    await other.locator('.mode-flow').click();
+    await expect(other.getByRole('checkbox', { name: '双击查看词义时自动发音' })).toBeChecked();
+    await button(other, '返回').click();
+
+    await context.setOffline(true);
+    await button(other, '词库').click();
+    await button(other, '已标记词汇').click();
+    await expect(other.getByRole('heading', { name: '已标记词汇', exact: true })).toBeVisible();
+    await expect(other.getByRole('button', { name: /カタログ/u })).toBeVisible();
+    await other.getByRole('button', { name: '取消标记 カタログ' }).click();
+    await sync(other);
+
+    await context.setOffline(false);
+    await sync(page);
+    await button(page, '词库').click();
+    await button(page, '已标记词汇').click();
+    await expect(page.getByText('当前范围内没有符合条件的词。', { exact: true })).toBeVisible();
+    const markEvents = bodies.flatMap(body => {
+      const value = JSON.parse(body) as { events?: { type: string; item: string; markRevision?: number; marked?: boolean }[] };
+      return value.events ?? [];
+    }).filter(event => event.type === 'mark' && event.item === 'カタログ');
+    expect(markEvents.some(event => event.marked === true && event.markRevision === 1)).toBe(true);
+    expect(markEvents.some(event => event.marked === false && event.markRevision === 2)).toBe(true);
+  } finally {
+    await second.close();
+  }
+});
+
 test('migrates version-one browser data and retains deletion after a lost upload acknowledgement', async ({ page, context }) => {
   const fixture = syncFixture();
   const payloads: string[] = [];

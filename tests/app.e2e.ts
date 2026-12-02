@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
-import { BASIC } from '../src/kana';
+import { BASIC, CONTRACTED, VOICED } from '../src/kana';
 import type { Lexicon } from '../src/model';
 import { applyLexiconSupplement } from '../src/lexicon';
 
@@ -163,6 +163,8 @@ test('paste Japanese and train with 100% custom and exactly 50/50 after filterin
   expect(sources.filter((value) => value.startsWith('公共词库'))).toHaveLength(4);
   await end(page);
   await option(page, '统计').click();
+  await page.getByRole('tab', { name: '单词' }).click();
+  await page.getByText('词库训练覆盖', { exact: true }).click();
   const coverage = page.getByRole('row').filter({ hasText: '阅读材料' });
   await expect(coverage.getByRole('cell').first()).toHaveText('4');
 });
@@ -221,7 +223,10 @@ test('quiz handles correct and wrong choices and reports separate character stat
   await option(page, '统计').click();
   await page.getByRole('tab', { name: '字符' }).click();
   await expect(page.locator('.stats-kpis.compact .stat').filter({ hasText: '单字符主动作答' })).toContainText('2');
-  expect(BASIC).toContain(card);
+  if (!BASIC.includes(card)) {
+    const section = CONTRACTED.includes(card) ? '拗音' : 'パピプペポ'.includes(card) ? '半浊音' : '浊音';
+    await page.getByText(section, { exact: true }).click();
+  }
   await page.locator('.heat-grid button').filter({ hasText: card }).click();
   await expect(page.locator('.heat-detail')).toContainText('1 次作答');
 });
@@ -262,9 +267,7 @@ test('statistics separate reading from quiz results, remember folds, and launch 
   await longWords.getByRole('button', { name: '练习', exact: true }).click();
   await expect(page.getByLabel('最短词长')).toHaveValue('8');
   await expect(page.getByLabel('最长词长')).toHaveValue('40');
-  await option(page, '开始训练').click();
-  await expect(prompt(page)).toHaveText('コンフィギュレーション');
-  await option(page, '返回训练台').click();
+  await option(page, '返回').click();
   await option(page, '训练台').click();
   await page.locator('.mode-word').click();
   await expect(page.getByLabel('最长词长')).toHaveValue('16');
@@ -289,7 +292,7 @@ test('flash lower-stage tap confirms once and auto speech runs only after timeou
   await option(page, '0.5 秒').click();
   await option(page, '竖排').click();
   await option(page, '字号、字体与间距').click();
-  const size = page.getByLabel('字号');
+  const size = page.getByRole('slider', { name: '字号' });
   await size.focus();
   await page.keyboard.press('End');
   await expect(page.getByText('116', { exact: true })).toBeVisible();
@@ -384,8 +387,8 @@ test('marked smart vocabulary can be searched, exported, practised and cancelled
   const entry = page.locator('.smart-word').filter({ hasText: word });
   await expect(entry).toBeVisible();
   await entry.click();
-  await expect(page.getByText('目录', { exact: true })).toBeVisible();
-  await expect(page.getByText('catalog', { exact: false })).toBeVisible();
+  await expect(page.locator('.smart-detail').getByText('目录', { exact: true })).toBeVisible();
+  await expect(page.locator('.smart-detail').getByText('catalog', { exact: false })).toBeVisible();
   await option(page, '日语发音').click();
   expect(await page.evaluate(() => Reflect.get(window, 'testSpeechCalls').filter((call: unknown) => Array.isArray(call) && call[0] !== 'cancel')))
     .toContainEqual(['カタログ', 'ja-JP', true]);
@@ -483,6 +486,8 @@ test('continues offline at the Pages subpath after cached build and retains libr
   await expect(source(page)).toContainText('自定义词库');
   await end(page);
   await option(page, '统计').click();
+  await page.getByRole('tab', { name: '单词' }).click();
+  await page.getByText('词库训练覆盖', { exact: true }).click();
   await expect(page.getByRole('row').filter({ hasText: '阅读材料' })).toBeVisible();
   await context.setOffline(false);
   const withoutWorker = await context.newPage();
@@ -631,7 +636,10 @@ test('public category training stays exclusive and word details pause the timer'
   const dialog = page.getByRole('dialog', { name: word });
   const english = entry!.meanings![0].join('；');
   if (entry!.chineseMeanings?.length) {
-    await expect(dialog.getByText(entry!.chineseMeanings[0], { exact: true })).toBeVisible();
+    const information = dialog.locator('.word-information');
+    const shown = await information.innerText();
+    if (!shown.includes(entry!.chineseMeanings[0])) console.log('Missing category translation', word, entry!.chineseMeanings[0], shown);
+    await expect(information).toContainText(entry!.chineseMeanings[0]);
     await expect(dialog.locator('summary', { hasText: '英文释义' })).toHaveCount(0);
   }
   await expect(dialog.locator('ul[lang="en"]').getByText(english, { exact: true })).toBeVisible();

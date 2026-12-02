@@ -1,5 +1,5 @@
 import { useMemo, useState, type ReactNode } from 'react';
-import { CHARACTERS, CONTRACTED, VOICED } from './kana';
+import { CHARACTERS, CONTRACTED, VOICED, wordLength } from './kana';
 import { byDifficulty, daily, rollup, STAT_RANGES, topConfusions, withinRange, type Rollup, type StatRange } from './metrics';
 import {
   durationLabel, median, MODE_INFO, msLabel, numberLabel, type Config, type Library, type Mode, type Observation,
@@ -114,7 +114,7 @@ function WeakWords({ events, type, onSpecialize }: { events: readonly Observatio
   const words = rows.slice(0, 10).map(row => row.item);
   return <>
     {rows.length ? <ul className="metrics-list">{rows.slice(0, 10).map(({ item, answers, summary }) => <li key={item}>
-      <Button className="metric-practice" onClick={() => onSpecialize('word', { minLength: [...item].length, maxLength: [...item].length }, [item])}>
+      <Button className="metric-practice" onClick={() => onSpecialize('word', { minLength: wordLength(item), maxLength: wordLength(item) }, [item])}>
         <strong lang="ja">{item}</strong><span>{type === 'errors'
           ? `${summary.answered - summary.correct}/${summary.answered} 次误答`
           : `${msLabel(median(summary.correctMs))} · ${summary.correct} 次正确`}</span>
@@ -140,7 +140,7 @@ function TimeoutWords({ events, onSpecialize }: { events: readonly Observation[]
     .sort((a, b) => b.timeouts / b.attempts - a.timeouts / a.attempts);
   return rows.length ? <ul className="metrics-list">{rows.slice(0, 10).map(row => <li key={row.word + row.limit}>
     <Button className="metric-practice" onClick={() => onSpecialize('flash', {
-      seconds: (row.limit / 1000) as Config['seconds'], minLength: [...row.word].length, maxLength: [...row.word].length,
+      seconds: (row.limit / 1000) as Config['seconds'], minLength: wordLength(row.word), maxLength: wordLength(row.word),
     }, [row.word])}>
       <strong lang="ja">{row.word}</strong><span>{row.limit / 1000} 秒 · {row.timeouts}/{row.attempts} 次超时</span>
     </Button>
@@ -216,12 +216,7 @@ export function Statistics({ events, libraries, onSpecialize }: {
   }
 
   function startLength(row: { minLength: number; maxLength: number }) {
-    const words = wordAnswers.filter(event => {
-      const length = [...event.item.replaceAll('・', '')].length;
-      return length >= row.minLength && length <= row.maxLength;
-    }).map(event => event.item);
-    const unique = [...new Set(words)];
-    if (unique.length) onSpecialize('word', { minLength: row.minLength, maxLength: row.maxLength }, unique);
+    onSpecialize('word', { minLength: row.minLength, maxLength: row.maxLength });
   }
 
   const characterColor = (char: string) => {

@@ -35,7 +35,8 @@ export function speakText(owner: object, text: string, language: 'ja' | 'en', lo
     return;
   }
   notify('');
-  stopSpeech();
+  if (playback) stopSpeech();
+  else engine.cancel();
   const speech = new SpeechSynthesisUtterance(text);
   speech.voice = voice;
   speech.lang = voice.lang;
