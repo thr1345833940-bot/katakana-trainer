@@ -32,7 +32,7 @@ jobs:
           set -euo pipefail
           [[ "$GITHUB_REPOSITORY" == thr1345833940-bot/katakana-trainer && "$GITHUB_REF" == refs/heads/dot-release ]]
           file=.dot-release/request.json
-          jq -e 'type=="object" and (keys==["mode","pr","sha","version"]) and (.mode=="check" or .mode=="publish") and (.pr|type=="number" and .>0 and floor==.) and (.sha|test("^[a-f0-9]{40}$")) and (.version|test("^v[0-9]+\\.[0-9]+\\.[0-9]+$"))' "$file" >/dev/null
+          jq -e 'type=="object" and (keys==["mode","pr","sha","version"]) and (.mode=="check" or .mode=="authorize" or .mode=="publish") and (.pr|type=="number" and .>0 and floor==.) and (.sha|test("^[a-f0-9]{40}$")) and (.version|test("^v[0-9]+\\.[0-9]+\\.[0-9]+$"))' "$file" >/dev/null
           mode=$(jq -r .mode "$file")
           pr=$(jq -r .pr "$file")
           sha=$(jq -r .sha "$file")
@@ -46,6 +46,25 @@ jobs:
           tags=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$version")
           jq -e --arg ref "refs/tags/$version" 'all(.[]; .ref != $ref)' <<< "$tags" >/dev/null
           printf 'mode=%s\npr=%s\nsha=%s\nversion=%s\n' "$mode" "$pr" "$sha" "$version" >> "$GITHUB_OUTPUT"
+  authorize:
+    needs: verify
+    if: needs.verify.outputs.mode == 'authorize'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    environment: katakana-production
+    permissions: {}
+    steps:
+      - name: Check saved authorization without deploying
+        shell: bash
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ vars.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          set -euo pipefail
+          [[ -n "$CLOUDFLARE_API_TOKEN" && "$CLOUDFLARE_ACCOUNT_ID" =~ ^[a-f0-9]{32}$ ]]
+          curl -fsS --max-time 20 -H "Authorization: Bearer $CLOUDFLARE_API_TOKEN" \
+            "https://api.cloudflare.com/client/v4/accounts/$CLOUDFLARE_ACCOUNT_ID/workers/scripts/katakana-trainer-sync/versions" |
+            jq -e '.success==true' >/dev/null
   publish:
     needs: verify
     if: needs.verify.outputs.mode == 'publish'
