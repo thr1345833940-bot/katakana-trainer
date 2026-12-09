@@ -13,7 +13,7 @@ export interface PersonalState extends Deletions {
 
 export type EditableState = Pick<PersonalState, 'preferences' | 'libraries'> & Partial<Deletions>;
 
-export interface TrainingBatch { month: string; id: string; bytes: number }
+export interface TrainingBatch { month: string; id: string; bytes: number; format?: 2 }
 export interface CloudHead { revision: number; personal: PersonalState; batches: TrainingBatch[] }
 export interface CloudSession { accountId: string; token: string; expiresAt: number }
 export interface SyncCheckpoint {
@@ -36,11 +36,11 @@ export function viewingData({ preferences, libraries }: Pick<Snapshot, 'preferen
     if (!stored) return [];
     const {
       minutes, seconds, minLength, maxLength, ratio, publicCategory, libraryIds,
-      wordMix, direction, font, size, lineGap, density,
+      wordMix, direction, font, size, lineGap, density, smartSources, untrainedScope,
     } = stored;
     const config: Config = {
       minutes, seconds, minLength, maxLength, ratio, publicCategory, libraryIds,
-      wordMix, direction, font, size, lineGap, density,
+      wordMix, direction, font, size, lineGap, density, smartSources, untrainedScope,
     };
     return [[mode, config]];
   }));
@@ -51,7 +51,10 @@ export function viewingData({ preferences, libraries }: Pick<Snapshot, 'preferen
     return { id, name, words, updatedAt, ...(entries ? { details: entries } : {}) };
   });
   return {
-    preferences: { theme: preferences.theme, lastMode: preferences.lastMode, configs },
+    preferences: {
+      theme: preferences.theme, lastMode: preferences.lastMode, configs,
+      flashAutoSpeech: preferences.flashAutoSpeech, flowAutoSpeech: preferences.flowAutoSpeech,
+    },
     libraries: vocabulary.sort((a, b) => a.id.localeCompare(b.id)),
   };
 }
@@ -88,6 +91,8 @@ export function mergePersonal(
     theme: choose(base.preferences.theme, local.preferences.theme, remote.preferences.theme),
     lastMode: choose(base.preferences.lastMode, local.preferences.lastMode, remote.preferences.lastMode),
     configs: {},
+    flashAutoSpeech: choose(base.preferences.flashAutoSpeech, local.preferences.flashAutoSpeech, remote.preferences.flashAutoSpeech),
+    flowAutoSpeech: choose(base.preferences.flowAutoSpeech, local.preferences.flowAutoSpeech, remote.preferences.flowAutoSpeech),
   };
   for (const mode of MODES) {
     const baseConfig = base.preferences.configs[mode];

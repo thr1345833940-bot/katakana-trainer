@@ -6,16 +6,16 @@ GitHub Pages 提供应用和公共词库。浏览器用 IndexedDB 保存训练�
 
 | 本机资料 | 云端内容 |
 | --- | --- |
-| `fields.preferences` | `state.json` 的 `preferences`，包括主题、上次训练模式、各模式时长、速度、词长、类别、词库、混合比例、横竖排、字体、字号、行间距和密度 |
+| `fields.preferences` | `state.json` 的 `preferences`，包括主题、上次训练模式、各模式时长、速度、词长、类别、词库、混合比例、横竖排、字体、字号、行间距、密度，以及闪读和跑步机各自的自动发音开关 |
 | `libraries` | `state.json` 的 `libraries`，使用原词库 ID，保留名称、片假名词、释义、词源和英语 IPA |
-| `events` | 按月份归档的训练事件。保留会话 ID、曝光、难词标记、作答对错、混淆记录、反应时间、设备类别和计时。统计和自适应权重由事件重算 |
+| `events` | 按月份归档的训练事件。保留会话 ID、曝光、主动标记及取消标记、作答对错、混淆记录、反应时间、设备类别和计时；v0.2 另记录标记修订号、闪读限时与阅读阶段。统计和自适应权重由事件重算 |
 | `fields.run` | 暂停位置和当前题留在本机。登录后开始临时专项训练时，确认的词表另存为个人词库，结果页可改名、合并或丢弃 |
 | 导入原文、编辑中的材料、公共词库和公共翻译 | 在浏览器内处理或由网站提供 |
 | 设备上的退出选择、自动同步开关、账户会话 | 每个浏览器独立保存。浏览器语音音色由设备提供 |
 
 原有访客 IndexedDB 升级后沿用同名数据库，其中全部原有资料保留。每个账户使用另一个独立数据库。注册可复制访客资料。登录已有账户时，可合并访客资料、直接恢复账户资料或取消，并可先下载访客备份。访客数据库可在退出后继续使用。退出可保留或清除该账户的本机副本。
 
-完整备份与词库导入仍使用原有的 v1 格式。恢复到账户工作区后，服务器会合并已归档的训练事件。备份恢复造成的词库与设置变更会进入下一次同步。账户同步时使用的修订号、已下载批次和删除标记留在该账户数据库。
+完整备份与词库导入仍使用原有的 v1 格式。恢复到账户工作区后，服务器会合并已归档的训练事件。备份恢复造成的词库与设置变更会进入下一次同步。账户同步时使用的修订号、已下载批次和删除标记留在该账户数据库。发音开关属于可跨设备合并的个人设置，语音引擎及设备语音资源仍留在本机。
 
 ## 数据仓库结构
 
@@ -38,6 +38,8 @@ users/{accountId}/training/{YYYY-MM}/{batchId}.json
 
 下载过的训练事件按 ID 去重。网络中断后会继续同步，已提交但响应丢失的批次可在下次恢复时从服务器确认。批次多时，新设备可能需要多轮同步。同步状态及最近成功时间见设置。
 
+新版客户端使用 `/v2` 云协议同步新设置、带修订号的标记/取消事件及限时数据。Worker 保留 `/v1` 兼容入口，并在旧客户端写入设置时保留云端已有的新版语音开关和智能词库设置。新版取消标记是追加事件，旧设备重新上传旧标记时不能覆盖较新的取消修订。
+
 默认限额为 300 个账户、每账户 12 MiB、其中词库与设置至多 512 KiB，单批至多 96 KiB 或 300 个事件。超限时保留本机资料，可导出备份。使用 Cloudflare 免费 Worker 的平台限流，每来源每分钟最多 12 次账户请求，每账户每分钟最多 8 次同步写和 120 次同步读。区域限流计数为近似值。GitHub 限流时客户端依据服务端给出的等待时间重试。
 
 ## Worker 部署
@@ -48,15 +50,17 @@ users/{accountId}/training/{YYYY-MM}/{batchId}.json
 4. 通过 Wrangler 登录 Cloudflare 后部署。默认使用免费 Workers 配额。生产绑定的类型要用 Secret，以免明文配置被部署差异或管理界面回显。
 
 ~~~sh
-npx wrangler login
-npx wrangler deploy --config worker/wrangler.jsonc
+npx wrangler@4.170.0 login
+npx wrangler@4.170.0 deploy --config worker/wrangler.jsonc --keep-vars
 npx wrangler secret put LOGIN_HMAC_SECRET --config worker/wrangler.jsonc
 npx wrangler secret put SESSION_SIGNING_SECRET --config worker/wrangler.jsonc
 npx wrangler secret put GITHUB_TOKEN --config worker/wrangler.jsonc
 npx wrangler secret list --config worker/wrangler.jsonc
 ~~~
 
-也可在 Cloudflare 网站的 **Worker → Settings → Variables and Secrets** 把每项添加为 **Secret**。清单只核对名称和绑定类型。可选邀请码通过 `INVITE_CODE` Secret 设置，配合 `REQUIRE_INVITE` 使用。`PUBLIC_REGISTRATION` 控制注册是否开放。生产健康检查 `GET /v1/health` 应返回 HTTP 200，随后使用合成数据做登录、跨设备同步、重试和删除验收。
+远程或容器环境可用 `npx wrangler@4.170.0 login --device --browser=false` 发起授权，在浏览器确认设备码后让命令完成，再执行 `whoami`。浏览器登录状态、API Token 的有效期与执行环境能否取得凭证分别核对；已在另一台机器保存授权，并不表示当前环境已经登录。升级现有 Worker 时沿用现有 Secrets，并使用上面的 `--keep-vars` 部署参数。
+
+也可在 Cloudflare 网站的 **Worker → Settings → Variables and Secrets** 把每项添加为 **Secret**。清单只核对名称和绑定类型。可选邀请码通过 `INVITE_CODE` Secret 设置，配合 `REQUIRE_INVITE` 使用。`PUBLIC_REGISTRATION` 控制注册是否开放。部署新版本后，`GET /v2/health` 应返回 HTTP 200 且 `protocol: 2`；兼容检查 `GET /v1/health` 应继续返回 HTTP 200 且 `protocol: 1`。随后使用合成数据做登录、跨设备同步、重试和删除验收。
 
 ## 认证、密钥与恢复
 

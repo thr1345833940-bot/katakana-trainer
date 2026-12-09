@@ -1,11 +1,14 @@
 import { useMemo, useState } from 'react';
 import { ArrowLeft, Check, Play } from 'lucide-react';
 import {
-  DURATIONS, MAX_WORD_LENGTH, MODE_INFO, RATIOS, SECONDS, numberLabel, usesWords,
-  type Config, type Lexicon, type Library, type Mode,
+  DURATIONS, MAX_WORD_LENGTH, MODE_INFO, RATIOS, SECONDS, SMART_SOURCES, numberLabel, usesWords,
+  type Config, type Lexicon, type Library, type Mode, type Preferences, type SpeechSetting, type SmartSource,
 } from './model';
 import { makePools, phasesFor, setupProblem } from './training';
 import { Button, Heading, Message, ModeIcon, Segments } from './ui';
+import { SmartScope } from './SmartLibrary';
+import { SMART_LABELS, type SmartVocabulary } from './smart-vocabulary';
+import { primeSpeech, SPEECH_LABELS } from './speech';
 
 interface Props {
   mode: Mode;
@@ -13,23 +16,35 @@ interface Props {
   lexicon: Lexicon;
   libraries: Library[];
   tempWords?: string[];
+  smart: SmartVocabulary;
+  specialized?: boolean;
+  preferences: Preferences;
+  onSpeech: (setting: SpeechSetting, enabled: boolean) => void;
   onBack: () => void;
   onStart: (config: Config) => void;
   onLibraries: () => void;
 }
 
-export function Setup({ mode, initial, lexicon, libraries, tempWords, onBack, onStart, onLibraries }: Props) {
+export function Setup({ mode, initial, lexicon, libraries, tempWords, smart, specialized, preferences, onSpeech,
+  onBack, onStart, onLibraries }: Props) {
   const [config, setConfig] = useState(initial);
   const [settings, setSettings] = useState(false);
-  const pools = useMemo(() => makePools(config, lexicon, libraries, tempWords), [config, lexicon, libraries, tempWords]);
+  const pools = useMemo(() => makePools(config, lexicon, libraries, tempWords, smart.words(config)),
+    [config, lexicon, libraries, tempWords, smart]);
   const problem = setupProblem(mode, config, pools);
   const hasWords = usesWords(mode);
   const usesReal = hasWords && (mode !== 'word' || config.wordMix !== 'novel');
   const showCategories = hasWords && mode !== 'mixed' && !tempWords && !!(lexicon.details || config.publicCategory);
   const reader = mode === 'flash' || mode === 'flow' || mode === 'mixed';
+  const speechSettings: SpeechSetting[] = mode === 'flash' ? ['flashAutoSpeech']
+    : mode === 'flow' ? ['flowAutoSpeech'] : mode === 'mixed' ? ['flashAutoSpeech', 'flowAutoSpeech'] : [];
   const patch = (change: Partial<Config>) => setConfig((value) => ({ ...value, ...change }));
   function toggleLibrary(id: string) {
     patch({ libraryIds: config.libraryIds.includes(id) ? config.libraryIds.filter((item) => item !== id) : [...config.libraryIds, id] });
+  }
+  function toggleSmart(source: SmartSource) {
+    const current = config.smartSources ?? [];
+    patch({ smartSources: current.includes(source) ? current.filter(item => item !== source) : [...current, source] });
   }
 
   return <>
@@ -39,6 +54,11 @@ export function Setup({ mode, initial, lexicon, libraries, tempWords, onBack, on
     </Heading>
     <div className="setup-grid">
       <div className="panel setup-panel">
+        {!!config.focusCharacters?.length && <section>
+          <h2>专项字符</h2>
+          <div className="actions"><span lang="ja">{config.focusCharacters.join(' · ')}</span>
+            <Button onClick={() => patch({ focusCharacters: undefined })}>练习全部字符</Button></div>
+        </section>}
         <section>
           <h2>训练时长</h2>
           <Segments label="训练时长" items={DURATIONS.map((minutes) => ({
@@ -51,6 +71,12 @@ export function Setup({ mode, initial, lexicon, libraries, tempWords, onBack, on
           <Segments label={mode === 'flash' ? '每词限时' : '每词间隔'} items={SECONDS.map((seconds) => ({ value: seconds, label: seconds + ' 秒' }))}
             selected={config.seconds} onChange={(seconds) => patch({ seconds })} />
           {mode === 'mixed' && <small>闪读环节按此限时识别，跑步机环节按此间隔换词。</small>}
+          {speechSettings.map(setting => <label key={setting} className="check-control">
+            <input type="checkbox" checked={!!preferences[setting]} onChange={event => {
+              primeSpeech();
+              onSpeech(setting, event.target.checked);
+            }} /> {SPEECH_LABELS[setting]}
+          </label>)}
         </section>}
 
         {mode === 'word' && !config.publicCategory && <section>
@@ -118,10 +144,10 @@ export function Setup({ mode, initial, lexicon, libraries, tempWords, onBack, on
           </label>}
           {config.publicCategory && <p className="source-count">仅使用此分类 · {numberLabel(pools.public.length)} 个符合词长的词</p>}
           {usesReal && !config.publicCategory && <>
-            <Segments label="自定义词库比例" items={RATIOS.map((ratio) => ({ value: ratio, label: ratio + '%' }))}
+            <Segments label="专项词库比例" items={RATIOS.map((ratio) => ({ value: ratio, label: ratio + '%' }))}
               selected={config.ratio} onChange={(ratio) => patch({ ratio })} />
             <div className="ratio-bar" aria-hidden="true"><span style={{ width: config.ratio + '%' }} /></div>
-            <div className="source-count"><span>自定义 {config.ratio}% · {numberLabel(pools.custom.length)} 词</span>
+            <div className="source-count"><span>专项 {config.ratio}% · {numberLabel(pools.custom.length)} 词</span>
               <span>公共 {100 - config.ratio}% · {numberLabel(pools.public.length)} 词</span></div>
             {config.ratio > 0 && !tempWords && <div className="library-picks">
               {libraries.map((library) => <label key={library.id} className="library-pick">
@@ -129,6 +155,15 @@ export function Setup({ mode, initial, lexicon, libraries, tempWords, onBack, on
                 <span>{library.name}</span><small>{numberLabel(library.words.length)} 词</small>
               </label>)}
               {!libraries.length && <Button onClick={onLibraries}>导入词库</Button>}
+              <h3>智能词库</h3>
+              {SMART_SOURCES.map(source => <label key={source} className="library-pick">
+                <input type="checkbox" checked={config.smartSources?.includes(source) ?? false} onChange={() => toggleSmart(source)} />
+                <span>{SMART_LABELS[source]}</span>
+                <small>{numberLabel(smart.entries(source, config.untrainedScope).length)} 词</small>
+              </label>)}
+              {config.smartSources?.some(source => source === 'unseen' || source === 'untested') &&
+                <SmartScope scope={config.untrainedScope} lexicon={lexicon} libraries={libraries}
+                  onChange={untrainedScope => patch({ untrainedScope })} />}
             </div>}
           </>}
         </section>}
@@ -144,7 +179,7 @@ export function Setup({ mode, initial, lexicon, libraries, tempWords, onBack, on
         <div className="setup-action">
           {problem && <Message error>{problem}</Message>}
           <Button variant="primary" disabled={!!problem} onClick={() => onStart(config)}><Play size={18} /> 开始训练</Button>
-          {!problem && <small><Check size={13} /> 配置会保留到下次训练</small>}
+          {!problem && <small><Check size={13} /> {specialized ? '本次专项配置' : '配置会保留到下次训练'}</small>}
         </div>
       </div>
     </div>

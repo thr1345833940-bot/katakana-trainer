@@ -1,5 +1,32 @@
 # 测试与验收
 
+## 2026-12-09 · v0.2.0 发布前复核
+
+- 从远端候选分支恢复提交 `318e275`，TypeScript 检查、29 项 Vitest 与生产构建重新通过。此次构建的离线资源标识为 `186ee6c8ea04d592`。
+- GitHub Actions #33 在同一候选提交上成功，延续此前移动／桌面 Chromium 48 项交互验证。[运行记录](https://github.com/thr1345833940-bot/katakana-trainer/actions/runs/46959334227)
+- 本轮本地尝试运行 48 项 Playwright 用例，全部在浏览器启动阶段受阻：`/usr/bin/chromium` 只有启动脚本，所指向的 `/usr/lib/chromium/chromium` 不存在。随后从 Playwright 官方 CDN 安装浏览器收到 HTTP 403，未能执行本轮本地交互断言；不能记为本地 E2E 通过。
+- 生产 Pages 返回 HTTP 200；Worker `/v1/health` 返回 HTTP 200 和协议 1，`/v2/health` 返回 HTTP 401。v0.2.0 尚未部署，GitHub 仍只有 v0.1.0 正式 Release。
+- 当前执行环境没有 Cloudflare API Token 或已保存的 Wrangler 登录，Cloudflare 管理页面也要求登录。GitHub 连接器仍可操作仓库，但它不提供 Cloudflare 部署权限。授权接入后先部署并验证 Worker v2，再合并候选、验证 Pages 并创建 v0.2.0 标签与 Release。真机及系统语音验收仍待补。
+
+## 2026-12-03 · v0.2.0 候选状态
+
+| 检查 | 结果 |
+| --- | --- |
+| TypeScript 检查 | 通过 |
+| Vitest | 29 项通过，含 Worker v1/v2 协议兼容与旧设置保留测试 |
+| 生产构建 | 通过 |
+| Playwright 用例发现 | 48 项，移动与桌面各 24 项 |
+| 本地 Playwright 浏览器运行 | 未执行成功：当前环境缺少 `chrome-headless-shell`，启动时报 `Executable doesn't exist`；先前下载浏览器时网络返回 403 |
+| GitHub Actions #28 | 提交 `95214ce` 上 48/48 项通过，移动与桌面 Chromium 各 24 项。 [运行记录](https://github.com/thr1345833940-bot/katakana-trainer/actions/runs/46952124786) |
+| GitHub Actions #29 | 提交 `f5ffb76` 上 48/48 项通过；测试先确认标记取消已写入 IndexedDB，再刷新检查持久化状态。 [运行记录](https://github.com/thr1345833940-bot/katakana-trainer/actions/runs/46954435336) |
+| GitHub Actions #30 | 提交 `0c57539` 上 47/48 项通过。唯一失败是测试用文本包含匹配「チ」，同时选中「チャ／チュ／チョ」；应用行为未报告失败，修复后由 #31 复测通过。 [运行记录](https://github.com/thr1345833940-bot/katakana-trainer/actions/runs/46956623316) |
+| GitHub Actions #31 | 提交 `43b11ac` 上 48/48 项通过；精确字符定位修复后移动／桌面 Chromium 回归完整通过。 [运行记录](https://github.com/thr1345833940-bot/katakana-trainer/actions/runs/46958084722) |
+| GitHub Actions #32 | 提交 `0d53662` 上 48/48 项通过；本次提交只更新状态与验收记录，功能代码与 #31 相同。 [运行记录](https://github.com/thr1345833940-bot/katakana-trainer/actions/runs/46958725856) |
+| 线上 Worker | `/v1/health` 返回 HTTP 200、协议 1；`/v2/health` 尚不可用。当前环境无 `CLOUDFLARE_API_TOKEN`，Wrangler 报未认证，Worker v2 未部署 |
+| Pages、正式标签与 Release | v0.2.0 尚未发布；线上仍是 v0.1.0，v0.1.0 标签未改动 |
+
+旧闪读记录不包含每词限时，既有数据保留但不回填或推断；超时按限时分组仅使用具备可靠限时字段的新记录。
+
 ~~~sh
 npm ci
 npm test
@@ -10,7 +37,7 @@ npm run test:e2e
 
 本地已有 Chromium 时可指定 PLAYWRIGHT_CHROMIUM_EXECUTABLE 的绝对路径。浏览器测试用生产构建和 Pages 风格的 /katakana-trainer/ 子路径。覆盖手机和桌面流程、词库、曝光与作答、运行中的滚动、比例、离线、备份、组合模式及后台暂停。
 
-发布后在正式地址检查主要训练流程与离线缓存就绪状态。真机安装需要 Android Chrome 或 iOS Safari。
+发布后在正式地址检查主要训练流程与离线缓存就绪状态。此次自动化运行使用 GitHub Actions 的 Chromium 桌面及移动视口模拟，没有在真实 Android Chrome 或 iOS Safari 设备上运行；真机安装及发音授权仍待验收。
 
 ## 2026-11-30 实测
 

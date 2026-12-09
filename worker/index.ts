@@ -1,8 +1,10 @@
 import {
   ACCOUNT_ID, DIGEST, MAX_BATCH_BYTES, MAX_BATCHES, MAX_PERSONAL_BYTES, MAX_REQUEST_BYTES, MONTH,
-  normalizeCode, only, utf8, validBatch, validPersonal,
+  extendedEvent, normalizeCode, only, utf8, validBatch, validPersonal,
 } from '../src/cloud-schema';
+import { MODES, type Preferences } from '../src/model';
 import { emptyHead, type CloudHead, type TrainingBatch } from '../src/sync-model';
+import type { Observation } from '../src/model';
 import { count } from '../src/validation';
 import { authenticate, hex, inviteMatches, issueSession, loginHash, unauthorized, type Claims, type Profile } from './auth';
 import { Fault, GitHub, file, remove, retryConflict } from './github';
@@ -161,7 +163,31 @@ async function editAccount(request: Request, env: Env, git: GitHub, claims: Clai
   return issueSession(updated, env.SESSION_SIGNING_SECRET);
 }
 
-async function updateState(request: Request, env: Env, git: GitHub, claims: Claims) {
+function legacyHead(head: CloudHead): CloudHead {
+  const { configs, theme, lastMode } = head.personal.preferences;
+  const legacy: Preferences = { theme, lastMode, configs: {} };
+  for (const mode of MODES) {
+    const config = configs[mode];
+    if (!config) continue;
+    const { smartSources, untrainedScope, ...rest } = config;
+    legacy.configs[mode] = rest;
+  }
+  return { ...head, batches: head.batches.filter(batch => batch.format !== 2),
+    personal: { ...head.personal, preferences: legacy } };
+}
+
+function mergeLegacyPreferences(incoming: Preferences, current: Preferences): Preferences {
+  const configs = { ...incoming.configs };
+  for (const mode of MODES) {
+    const saved = current.configs[mode];
+    if (saved?.smartSources?.length || saved?.untrainedScope) {
+      configs[mode] = { ...(configs[mode] ?? saved), smartSources: saved.smartSources, untrainedScope: saved.untrainedScope };
+    }
+  }
+  return { ...incoming, configs, flashAutoSpeech: current.flashAutoSpeech, flowAutoSpeech: current.flowAutoSpeech };
+}
+
+async function updateState(request: Request, env: Env, git: GitHub, claims: Claims, modern: boolean) {
   await limit(env.WRITE_LIMITER, claims.sub);
   const body = await payload(request, MAX_REQUEST_BYTES);
   if (!only(body, 'revision personal events') || !count(body.revision) ||
@@ -173,9 +199,12 @@ async function updateState(request: Request, env: Env, git: GitHub, claims: Clai
   const encoded = events === undefined ? undefined : utf8.encode(JSON.stringify(events));
   let descriptor: TrainingBatch | undefined;
   if (events && encoded) {
+    const extended = events.some(extendedEvent);
+    if (extended && !modern) throw invalid();
     if (encoded.byteLength > MAX_BATCH_BYTES) throw new Fault(413, 'batch_limit', '本批训练记录超过容量。');
     descriptor = {
       month: events[0].day.slice(0, 7), id: hex(await crypto.subtle.digest('SHA-256', encoded)), bytes: encoded.byteLength,
+      ...(extended ? { format: 2 } : {}),
     };
   }
   return git.update(async (parent) => {
@@ -184,8 +213,10 @@ async function updateState(request: Request, env: Env, git: GitHub, claims: Clai
     if (prior.revision !== body.revision) throw retryConflict();
     const newBatch = descriptor && !prior.batches.some(batch => batch.id === descriptor?.id) ? descriptor : undefined;
     if (!personal && !newBatch) return { value: prior, changes: [], message: '' };
-    const next = {
-      revision: prior.revision + 1, personal: personal ?? prior.personal,
+    const next: CloudHead = {
+      revision: prior.revision + 1, personal: personal && !modern
+        ? { ...personal, preferences: mergeLegacyPreferences(personal.preferences, prior.personal.preferences) }
+        : personal ?? prior.personal,
       batches: newBatch ? [...prior.batches, newBatch] : prior.batches,
     };
     const personalBytes = utf8.encode(JSON.stringify(next.personal)).byteLength;
@@ -220,7 +251,9 @@ export function worker(send?: typeof fetch) {
         return new Response(null, { status: 204, headers });
       }
       const url = new URL(request.url);
-      const path = url.pathname.startsWith('/v1/') ? url.pathname.slice(3) : '';
+      const modern = url.pathname.startsWith('/v2/');
+      const path = modern || url.pathname.startsWith('/v1/') ? url.pathname.slice(3) : '';
+      const replyHead = (data: CloudHead) => reply(modern ? data : legacyHead(data));
       try {
         const branch = env.GITHUB_DATA_BRANCH ?? 'main';
         if (!env.GITHUB_TOKEN || !env.LOGIN_HMAC_SECRET || !env.SESSION_SIGNING_SECRET ||
@@ -234,7 +267,7 @@ export function worker(send?: typeof fetch) {
           await limit(env.READ_LIMITER, 'health:' + (request.headers.get('CF-Connecting-IP') ?? 'unknown'));
           await limit(env.AUTH_TOTAL_LIMITER, 'diagnostics');
           await git.verifyPrivate();
-          return reply({ ok: true, protocol: 1, registrationOpen: env.PUBLIC_REGISTRATION === 'true',
+          return reply({ ok: true, protocol: modern ? 2 : 1, registrationOpen: env.PUBLIC_REGISTRATION === 'true',
             inviteRequired: env.REQUIRE_INVITE === 'true' || !!env.INVITE_CODE });
         }
         if (request.method === 'POST' && (path === '/login' || path === '/register')) {
@@ -243,20 +276,21 @@ export function worker(send?: typeof fetch) {
         const claims = await authenticate(request, env.SESSION_SIGNING_SECRET);
         if (request.method === 'POST' && (path === '/rotate' || path === '/delete'))
           return reply(await editAccount(request, env, git, claims, path));
-        if (request.method === 'POST' && path === '/sync') return reply(await updateState(request, env, git, claims));
+        if (request.method === 'POST' && path === '/sync') return replyHead(await updateState(request, env, git, claims, modern));
 
         await limit(env.READ_LIMITER, claims.sub);
         await git.verifyPrivate();
         const parent = await git.version();
         const profile = await getProfile(git, claims, parent);
         if (request.method === 'POST' && path === '/refresh') return reply(await issueSession(profile, env.SESSION_SIGNING_SECRET));
-        if (request.method === 'GET' && path === '/sync') return reply(await head(git, claims.sub, parent));
+        if (request.method === 'GET' && path === '/sync') return replyHead(await head(git, claims.sub, parent));
         if (request.method === 'GET' && path === '/batch') {
           const id = url.searchParams.get('id') ?? '';
           const month = url.searchParams.get('month') ?? '';
           if (!DIGEST.test(id) || !MONTH.test(month)) throw invalid();
-          const data = await git.get(batchPath(claims.sub, month, id), parent);
-          if (data === null) throw new Fault(404, 'missing_batch', '云端记录批次不存在。');
+          const data = await git.get<Observation[]>(batchPath(claims.sub, month, id), parent);
+          if (data === null || (!modern && data.some(extendedEvent)))
+            throw new Fault(404, 'missing_batch', '云端记录批次不存在。');
           return reply(data);
         }
         return reply({ code: 'not_found', message: '服务路径不存在。' }, 404);
