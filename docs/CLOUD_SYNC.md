@@ -50,13 +50,15 @@ users/{accountId}/training/{YYYY-MM}/{batchId}.json
 4. 通过 Wrangler 登录 Cloudflare 后部署。默认使用免费 Workers 配额。生产绑定的类型要用 Secret，以免明文配置被部署差异或管理界面回显。
 
 ~~~sh
-npx wrangler login
+npx wrangler@4.170.0 login
 npx wrangler@4.170.0 deploy --config worker/wrangler.jsonc --keep-vars
 npx wrangler secret put LOGIN_HMAC_SECRET --config worker/wrangler.jsonc
 npx wrangler secret put SESSION_SIGNING_SECRET --config worker/wrangler.jsonc
 npx wrangler secret put GITHUB_TOKEN --config worker/wrangler.jsonc
 npx wrangler secret list --config worker/wrangler.jsonc
 ~~~
+
+远程或容器环境可用 `npx wrangler@4.170.0 login --device --browser=false` 发起授权，在浏览器确认设备码后让命令完成，再执行 `whoami`。浏览器登录状态、API Token 的有效期与执行环境能否取得凭证分别核对；已在另一台机器保存授权，并不表示当前环境已经登录。升级现有 Worker 时沿用现有 Secrets，并使用上面的 `--keep-vars` 部署参数。
 
 也可在 Cloudflare 网站的 **Worker → Settings → Variables and Secrets** 把每项添加为 **Secret**。清单只核对名称和绑定类型。可选邀请码通过 `INVITE_CODE` Secret 设置，配合 `REQUIRE_INVITE` 使用。`PUBLIC_REGISTRATION` 控制注册是否开放。部署新版本后，`GET /v2/health` 应返回 HTTP 200 且 `protocol: 2`；兼容检查 `GET /v1/health` 应继续返回 HTTP 200 且 `protocol: 1`。随后使用合成数据做登录、跨设备同步、重试和删除验收。
 

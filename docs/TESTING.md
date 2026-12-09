@@ -1,5 +1,13 @@
 # 测试与验收
 
+## 2026-12-09 · v0.2.0 发布前复核
+
+- 从远端候选分支恢复提交 `318e275`，TypeScript 检查、29 项 Vitest 与生产构建重新通过。此次构建的离线资源标识为 `186ee6c8ea04d592`。
+- GitHub Actions #33 在同一候选提交上成功，延续此前移动／桌面 Chromium 48 项交互验证。[运行记录](https://github.com/thr1345833940-bot/katakana-trainer/actions/runs/46959334227)
+- 本轮本地尝试运行 48 项 Playwright 用例，全部在浏览器启动阶段受阻：`/usr/bin/chromium` 只有启动脚本，所指向的 `/usr/lib/chromium/chromium` 不存在。随后从 Playwright 官方 CDN 安装浏览器收到 HTTP 403，未能执行本轮本地交互断言；不能记为本地 E2E 通过。
+- 生产 Pages 返回 HTTP 200；Worker `/v1/health` 返回 HTTP 200 和协议 1，`/v2/health` 返回 HTTP 401。v0.2.0 尚未部署，GitHub 仍只有 v0.1.0 正式 Release。
+- 当前执行环境没有 Cloudflare API Token 或已保存的 Wrangler 登录，Cloudflare 管理页面也要求登录。GitHub 连接器仍可操作仓库，但它不提供 Cloudflare 部署权限。授权接入后先部署并验证 Worker v2，再合并候选、验证 Pages 并创建 v0.2.0 标签与 Release。真机及系统语音验收仍待补。
+
 ## 2026-12-03 · v0.2.0 候选状态
 
 | 检查 | 结果 |

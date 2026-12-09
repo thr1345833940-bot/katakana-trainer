@@ -33,6 +33,7 @@
 
 ## v0.2.0 候选 · 2026-12-03
 
+- 2026-12-09 重新核对远端候选 `318e275`：TypeScript、29 项单元测试和生产构建通过，GitHub Actions #33 成功。当前本地 Chromium 实体缺失且官方浏览器下载返回 HTTP 403，本轮本地交互验证受阻。生产仍为 v0.1.0，Cloudflare 授权仍未接入；具体结果见[验收记录](TESTING.md)。
 - 训练交互、统计重组、标记词管理、智能词库和 v2 云同步代码已进入[候选 PR #4](https://github.com/thr1345833940-bot/katakana-trainer/pull/4)。本地候选版本号和发布记录已更新为 v0.2.0；生产仍运行 v0.1.0。
 - 本地 TypeScript 检查、29 项单元测试、生产构建和 48 项浏览器用例清单通过。GitHub Actions #28、#29、#31、#32 均通过移动／桌面 Chromium 全部 48 项用例；#29 验证标记取消写入 IndexedDB 后刷新仍保持取消状态。#30 的单项失败来自随机字符「チ」的包含式测试定位，已于 #31 改为完整无障碍名称匹配并通过。
 - 本地没有可运行的 Playwright Chromium；浏览器验收使用 GitHub Actions 中的桌面及移动视口模拟。Android／iOS 真机尚未验收。
