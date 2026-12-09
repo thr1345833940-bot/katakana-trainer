@@ -1,5 +1,5 @@
 {
-  "mode": "check",
+  "mode": "authorize",
   "pr": 4,
   "sha": "559b60898a7a317ec00dd6841e514cc118b7f50b",
   "version": "v0.2.0"
