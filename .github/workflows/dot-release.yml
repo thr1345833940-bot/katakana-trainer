@@ -15,6 +15,7 @@ jobs:
       pull-requests: read
       actions: read
     outputs:
+      mode: ${{ steps.gate.outputs.mode }}
       pr: ${{ steps.gate.outputs.pr }}
       sha: ${{ steps.gate.outputs.sha }}
       version: ${{ steps.gate.outputs.version }}
@@ -31,7 +32,8 @@ jobs:
           set -euo pipefail
           [[ "$GITHUB_REPOSITORY" == thr1345833940-bot/katakana-trainer && "$GITHUB_REF" == refs/heads/dot-release ]]
           file=.dot-release/request.json
-          jq -e 'type=="object" and (keys==["pr","sha","version"]) and (.pr|type=="number" and .>0 and floor==.) and (.sha|test("^[a-f0-9]{40}$")) and (.version|test("^v[0-9]+\\.[0-9]+\\.[0-9]+$"))' "$file" >/dev/null
+          jq -e 'type=="object" and (keys==["mode","pr","sha","version"]) and (.mode=="check" or .mode=="publish") and (.pr|type=="number" and .>0 and floor==.) and (.sha|test("^[a-f0-9]{40}$")) and (.version|test("^v[0-9]+\\.[0-9]+\\.[0-9]+$"))' "$file" >/dev/null
+          mode=$(jq -r .mode "$file")
           pr=$(jq -r .pr "$file")
           sha=$(jq -r .sha "$file")
           version=$(jq -r .version "$file")
@@ -43,9 +45,10 @@ jobs:
             jq -e --arg sha "$sha" '.workflow_runs[0] | .head_sha==$sha and .event=="pull_request" and .status=="completed" and .conclusion=="success"' >/dev/null
           tags=$(gh api "repos/$GITHUB_REPOSITORY/git/matching-refs/tags/$version")
           jq -e --arg ref "refs/tags/$version" 'all(.[]; .ref != $ref)' <<< "$tags" >/dev/null
-          printf 'pr=%s\nsha=%s\nversion=%s\n' "$pr" "$sha" "$version" >> "$GITHUB_OUTPUT"
+          printf 'mode=%s\npr=%s\nsha=%s\nversion=%s\n' "$mode" "$pr" "$sha" "$version" >> "$GITHUB_OUTPUT"
   publish:
     needs: verify
+    if: needs.verify.outputs.mode == 'publish'
     runs-on: ubuntu-latest
     timeout-minutes: 40
     environment: katakana-production
