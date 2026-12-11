@@ -15,5 +15,5 @@ const build = hash.digest('hex').slice(0, 16);
 const template = await readFile('scripts/sw-template.js', 'utf8');
 await writeFile('dist/sw.js', template
   .replace('__BUILD_ID__', JSON.stringify(build))
-  .replace('__PRECACHE_FILES__', JSON.stringify(files)));
+  .replace('__PRECACHE_FILES__', JSON.stringify(files.filter((file) => !file.endsWith('.mp3')))));
 console.log('Offline build', build, 'assets', files.length);

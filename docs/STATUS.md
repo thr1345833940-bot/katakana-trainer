@@ -1,4 +1,4 @@
-# 当前状态 · v0.1.0
+# 当前版本 · v0.3.0
 
 已部署到 GitHub Pages。推送 main 自动构建和测试，定期任务刷新公共词库。
 
@@ -8,8 +8,18 @@
 | 公共词库 | 2026-12-01 上游快照 11,848 词，另有「IT技术」分类，合并后 12,657 个不同拼写 |
 | GitHub 仓库 | [katakana-trainer](https://github.com/thr1345833940-bot/katakana-trainer) |
 | 正式站 | [开始训练](https://thr1345833940-bot.github.io/katakana-trainer/) |
-| 正式版本 | [v0.1.0](https://github.com/thr1345833940-bot/katakana-trainer/releases/tag/v0.1.0) |
+| 发布记录 | [GitHub Releases](https://github.com/thr1345833940-bot/katakana-trainer/releases) |
 | 验收 | [测试与验收](TESTING.md) |
+
+## v0.3.0 · 跟读・听写
+
+- [跟读・听写](https://thr1345833940-bot.github.io/katakana-trainer/#shadowing)新增 20 条材料和两份授权发布的原始录音。学习、跟读、背诵和听写共用条目与播放位置，收藏、熟练度和听写留在当前浏览器。
+- 段落边界由 FFmpeg 长停顿和本机 Qwen3-ForcedAligner 交叉核对。38 句提供同步高亮、单句播放和逐句听写，词级数据保留供复核。[时间轴与资源维护](SHADOWING.md)
+- 训练器使用静态资源和浏览器本地存储。现有生产 Worker 继续为片假名训练提供 v1/v2 云同步。
+
+## v0.2.0 · 2026-12-09
+
+PR #4 合并后发布到 Pages。Actions #36 通过 29 项单元和 48 项 Chromium 用例；生产 Worker v1、v2 健康检查和合成账号同步通过。[正式 Release](https://github.com/thr1345833940-bot/katakana-trainer/releases/tag/v0.2.0)
 
 ## 首个正式版本 · 2026-12-02
 

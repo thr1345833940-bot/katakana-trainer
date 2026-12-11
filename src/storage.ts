@@ -1,3 +1,4 @@
+import type { LocalStudyBatch, ReviewCollection, StudyProgress, StudySelection } from './shadowing-data';
 import { validVocabularyDetails } from './import-words';
 import { emptyPersonal, eventUnion, mergePersonal, unconfirmedDeletions, type CloudHead, type Deletions, type SyncCheckpoint } from './sync-model';
 import { DEFAULT_PREFERENCES, MODES, type Library, type Observation, type Preferences, type RunState } from './model';
@@ -15,6 +16,7 @@ export interface Snapshot {
 
 const noDeletions: Deletions = { deletedLibraries: [], deletedWords: {} };
 const deletionKey = 'cloudDeletions';
+type StudyField = StudyProgress | StudySelection | ReviewCollection[];
 
 function completed(transaction: IDBTransaction) {
   return new Promise<void>((resolve, reject) => {
@@ -70,6 +72,81 @@ export class Storage {
       events: events.sort((a, b) => a.at - b.at),
       run: run ?? null,
     };
+  }
+
+  async readShadowing() {
+    const fields = this.db.transaction('fields').objectStore('fields');
+    const prefix = (name: string) => IDBKeyRange.bound(name, name + '\uffff');
+    const [progress, batches, selection, collections] = await Promise.all([
+      result<StudyProgress[]>(fields.getAll(prefix('shadowing:progress:'))),
+      result<LocalStudyBatch[]>(fields.getAll(prefix('shadowing:batch:'))),
+      result<StudySelection | undefined>(fields.get('shadowing:selection')),
+      result<ReviewCollection[] | undefined>(fields.get('shadowing:collections')),
+    ]);
+    const entries = new Map(progress.map(value => [value.key, value]));
+    let lastSelection = selection;
+    let savedCollections = collections ?? [];
+    const pending = this.shadowingPending();
+    for (const [key, value] of pending) {
+      if (key === 'shadowing:selection') lastSelection = value as StudySelection;
+      else if (key === 'shadowing:collections') savedCollections = value as ReviewCollection[];
+      else if (key.startsWith('shadowing:progress:')) {
+        const entry = value as StudyProgress;
+        entries.set(entry.key, entry);
+      }
+    }
+    await Promise.allSettled(pending.map(([key, value]) => this.saveShadowingField(key, value)));
+    return { progress: [...entries.values()], batches, selection: lastSelection, collections: savedCollections };
+  }
+
+  saveShadowingProgress(progress: StudyProgress) {
+    return this.saveShadowingField('shadowing:progress:' + progress.key, progress);
+  }
+
+  saveShadowingSelection(selection: StudySelection) {
+    return this.saveShadowingField('shadowing:selection', selection);
+  }
+
+  saveShadowingCollections(collections: ReviewCollection[]) {
+    return this.saveShadowingField('shadowing:collections', collections);
+  }
+
+  saveShadowingBatches(batches: LocalStudyBatch[]) {
+    const tx = this.db.transaction('fields', 'readwrite');
+    const fields = tx.objectStore('fields');
+    for (const batch of batches) fields.put(batch, 'shadowing:batch:' + batch.manifest.batchId);
+    return completed(tx);
+  }
+
+  private get shadowingJournal() { return this.db.name + ':pending-study:'; }
+
+  private shadowingPending(): [string, StudyField][] {
+    const pending: [string, StudyField][] = [];
+    try {
+      for (let index = 0; index < sessionStorage.length; index += 1) {
+        const key = sessionStorage.key(index);
+        if (!key?.startsWith(this.shadowingJournal)) continue;
+        const value = sessionStorage.getItem(key);
+        if (value) {
+          const { field } = JSON.parse(value) as { field?: StudyField };
+          if (field) pending.push([key.slice(this.shadowingJournal.length), field]);
+        }
+      }
+    } catch { /* IndexedDB remains the primary store when session storage is unavailable. */ }
+    return pending;
+  }
+
+  private async saveShadowingField(key: string, value: StudyField) {
+    // Keep the most recent edit through a reload that interrupts an IndexedDB write.
+    const pendingKey = this.shadowingJournal + key;
+    const serialized = JSON.stringify({ revision: crypto.randomUUID(), field: value });
+    try { sessionStorage.setItem(pendingKey, serialized); } catch { /* Continue with IndexedDB. */ }
+    const tx = this.db.transaction('fields', 'readwrite');
+    tx.objectStore('fields').put(value, key);
+    await completed(tx);
+    try {
+      if (sessionStorage.getItem(pendingKey) === serialized) sessionStorage.removeItem(pendingKey);
+    } catch { /* The database already has the value. */ }
   }
 
   savePreferences(preferences: Preferences) {
@@ -194,6 +271,9 @@ export class Storage {
   }
 
   clearAccount() {
+    try {
+      for (const [key] of this.shadowingPending()) sessionStorage.removeItem(this.shadowingJournal + key);
+    } catch { /* The browser may prevent access to session storage. */ }
     const tx = this.db.transaction(['fields', 'libraries', 'events', 'syncedEvents'], 'readwrite');
     for (const store of tx.objectStoreNames) tx.objectStore(store).clear();
     return completed(tx);

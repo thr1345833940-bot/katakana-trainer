@@ -1,10 +1,10 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ArrowLeft, LoaderCircle } from 'lucide-react';
 import { Home } from './Home';
 import { Shell, type Route } from './Shell';
 import { Setup } from './Setup';
-import { Training } from './Training';
+import { Training } from './TrainingView';
 import { Libraries } from './Libraries';
 import { Statistics } from './Statistics';
 import { Settings, type InstallPrompt } from './Settings';
@@ -25,6 +25,8 @@ import { primeSpeech } from './speech';
 import { Button, Message } from './ui';
 import { deviceSession, saveDeviceSession, useCloudSync, watchDeviceSession } from './use-cloud';
 import './styles.css';
+
+const Shadowing = lazy(() => import('./Shadowing'));
 
 interface StartOptions {
   temp?: Vocabulary;
@@ -174,7 +176,9 @@ function Root() {
 function App({ lexicon, storage, snapshot, session, openedFromSettings, offlineReady, install, onInstall, switchWorkspace }:
   Loaded & { offlineReady: boolean; install: InstallPrompt | null; onInstall: () => Promise<void>;
     switchWorkspace: (session: CloudSession | null, mergeGuest?: boolean, clear?: boolean) => Promise<void> }) {
-  const [scene, setScene] = useState<Scene>({ screen: openedFromSettings ? 'settings' : 'home' });
+  const [scene, setScene] = useState<Scene>({
+    screen: openedFromSettings ? 'settings' : location.hash === '#shadowing' ? 'shadowing' : 'home',
+  });
   const [preferences, setPreferences] = useState(snapshot.preferences);
   const prefs = useRef(snapshot.preferences);
   const [libraries, setLibraries] = useState(snapshot.libraries);
@@ -353,6 +357,10 @@ function App({ lexicon, storage, snapshot, session, openedFromSettings, offlineR
 
   function move(page: Route) {
     setRouteError('');
+    const url = new URL(location.href);
+    if (page === 'shadowing') url.hash = 'shadowing';
+    else if (url.hash === '#shadowing') url.hash = '';
+    if (url.href !== location.href) history.replaceState(history.state, '', url);
     setScene({ screen: page });
   }
 
@@ -427,6 +435,9 @@ function App({ lexicon, storage, snapshot, session, openedFromSettings, offlineR
       onDelete={removeLibrary} onTemp={(vocabulary) => void start('flash', {
         ...configFor('flash'), minutes: 5, ratio: 100, publicCategory: undefined, libraryIds: [], minLength: 1, maxLength: 40,
       }, { temp: vocabulary, from: 'libraries' })} />}
+    {scene.screen === 'shadowing' && <Suspense fallback={<Message>正在打开跟读听写…</Message>}>
+      <Shadowing storage={storage} />
+    </Suspense>}
     {scene.screen === 'stats' && <Statistics events={events.current} libraries={libraries}
       onSpecialize={(mode, preset, targetWords) => specialize('stats', mode, preset, targetWords)} />}
     {scene.screen === 'settings' && <Settings theme={preferences.theme} offlineReady={offlineReady} install={install}
