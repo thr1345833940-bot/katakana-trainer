@@ -1,0 +1,8 @@
+{
+  "format": "katakana-shadowing",
+  "version": 1,
+  "batches": [
+    "batch-001",
+    "batch-002"
+  ]
+}

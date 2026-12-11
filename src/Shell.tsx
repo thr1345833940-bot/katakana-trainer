@@ -1,11 +1,12 @@
-import { BarChart3, BookOpenText, Gauge, Moon, Settings, Sun, WifiOff } from 'lucide-react';
+import { BarChart3, BookOpenText, Gauge, Headphones, Moon, Settings, Sun, WifiOff } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-export type Route = 'home' | 'libraries' | 'stats' | 'settings';
+export type Route = 'home' | 'libraries' | 'shadowing' | 'stats' | 'settings';
 
 const navigation = [
   { page: 'home', title: '训练台', icon: Gauge },
   { page: 'libraries', title: '词库', icon: BookOpenText },
+  { page: 'shadowing', title: '跟读听写', icon: Headphones },
   { page: 'stats', title: '统计', icon: BarChart3 },
   { page: 'settings', title: '设置', icon: Settings },
 ] as const;

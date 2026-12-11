@@ -558,7 +558,7 @@ tbody th { font-weight: 560; }
   .navigation {
     position: fixed; z-index: 6; bottom: 0; left: 0; right: 0; margin: 0;
     padding: 4px 8px max(4px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line);
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); background: var(--canvas); gap: 2px;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); background: var(--canvas); gap: 2px;
   }
   .navigation button {
     display: flex; flex-direction: column; justify-content: center; align-items: center;

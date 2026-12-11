@@ -1,0 +1,3440 @@
+{
+  "format": "katakana-shadowing-batch",
+  "version": 1,
+  "batchId": "batch-002",
+  "theme": "幕末から明治維新へ",
+  "title": "開国と通商条約、幕府内部の政治対立",
+  "audio": "audio.mp3",
+  "originalAudioFilename": "訓練００２.mp3",
+  "durationSec": 124.682438,
+  "alignment": {
+    "status": "candidate_unverified",
+    "method": "ffmpeg silencedetect",
+    "noiseDb": -40,
+    "minSilenceSec": 1.1,
+    "gaps": [
+      {
+        "startSec": 13.052948,
+        "endSec": 14.518934
+      },
+      {
+        "startSec": 27.132018,
+        "endSec": 28.548639
+      },
+      {
+        "startSec": 40.332018,
+        "endSec": 41.696463
+      },
+      {
+        "startSec": 53.384898,
+        "endSec": 54.74619
+      },
+      {
+        "startSec": 66.097347,
+        "endSec": 67.47322
+      },
+      {
+        "startSec": 79.368073,
+        "endSec": 80.725351
+      },
+      {
+        "startSec": 92.772041,
+        "endSec": 94.180068
+      },
+      {
+        "startSec": 106.997483,
+        "endSec": 108.351995
+      },
+      {
+        "startSec": 112.866054,
+        "endSec": 114.251565
+      }
+    ],
+    "review": {
+      "method": "qwen3-forced-aligner+ffmpeg",
+      "model": {
+        "id": "mlx-community/Qwen3-ForcedAligner-0.6B-8bit",
+        "revision": "0e1a68e91d815300c7c9754b2a7639378b23db15",
+        "timestamp_bin_s": 0.08
+      },
+      "warnings": {
+        "zero_duration": 6,
+        "timestamp_adjusted": 0,
+        "long_unit": 0,
+        "cross_sentence": 0
+      },
+      "silenceGapsRechecked": 9
+    }
+  },
+  "segments": [
+    {
+      "id": "011",
+      "title": "日米和親条約",
+      "category": "幕末史",
+      "isCore": true,
+      "ja": "1854年に結ばれた日米和親条約によって、下田と箱館の二つの港が開かれた。ただし、この時点では、まだ自由な貿易が認められたわけではなかった。",
+      "zh": "根据1854年签订的日美和亲条约，下田和箱馆两个港口开放了。不过，在这一阶段，自由贸易尚未得到许可。",
+      "anchors": [
+        "1854年",
+        "下田",
+        "箱館"
+      ],
+      "expressions": [
+        "〜によって",
+        "この時点では",
+        "〜わけではなかった"
+      ],
+      "sourceType": "knowledge_paraphrase",
+      "startSec": 0,
+      "endSec": 13.052948,
+      "studyDetails": {
+        "expressions": [
+          {
+            "text": "〜によって"
+          },
+          {
+            "text": "この時点では"
+          },
+          {
+            "text": "〜が認められる"
+          },
+          {
+            "text": "〜わけではなかった"
+          }
+        ],
+        "knowledgeAnchorZh": "1854年、下田、箱馆、开港与通商的区别。"
+      },
+      "timeline": {
+        "startSec": 0,
+        "endSec": 13.32,
+        "voiceStartSec": 0.16,
+        "voiceEndSec": 13.12,
+        "method": "qwen3+ffmpeg",
+        "sentences": [
+          {
+            "charStart": 0,
+            "charEnd": 37,
+            "startSec": 0.16,
+            "endSec": 7.36,
+            "playStartSec": 0.09,
+            "playEndSec": 7.44
+          },
+          {
+            "charStart": 37,
+            "charEnd": 70,
+            "startSec": 8.16,
+            "endSec": 13.12,
+            "playStartSec": 8.09,
+            "playEndSec": 13.2
+          }
+        ],
+        "units": [
+          {
+            "charStart": 0,
+            "charEnd": 1,
+            "startSec": 0.16,
+            "endSec": 0.32,
+            "flags": []
+          },
+          {
+            "charStart": 1,
+            "charEnd": 2,
+            "startSec": 0.32,
+            "endSec": 0.8,
+            "flags": []
+          },
+          {
+            "charStart": 2,
+            "charEnd": 3,
+            "startSec": 0.8,
+            "endSec": 0.8,
+            "flags": [
+              "zero_duration"
+            ]
+          },
+          {
+            "charStart": 3,
+            "charEnd": 4,
+            "startSec": 0.8,
+            "endSec": 1.28,
+            "flags": []
+          },
+          {
+            "charStart": 4,
+            "charEnd": 5,
+            "startSec": 1.28,
+            "endSec": 1.44,
+            "flags": []
+          },
+          {
+            "charStart": 5,
+            "charEnd": 6,
+            "startSec": 1.44,
+            "endSec": 1.6,
+            "flags": []
+          },
+          {
+            "charStart": 6,
+            "charEnd": 8,
+            "startSec": 1.6,
+            "endSec": 1.92,
+            "flags": []
+          },
+          {
+            "charStart": 8,
+            "charEnd": 9,
+            "startSec": 1.92,
+            "endSec": 2.0,
+            "flags": []
+          },
+          {
+            "charStart": 9,
+            "charEnd": 10,
+            "startSec": 2.0,
+            "endSec": 2.32,
+            "flags": []
+          },
+          {
+            "charStart": 10,
+            "charEnd": 12,
+            "startSec": 2.4,
+            "endSec": 2.88,
+            "flags": []
+          },
+          {
+            "charStart": 12,
+            "charEnd": 14,
+            "startSec": 2.88,
+            "endSec": 3.28,
+            "flags": []
+          },
+          {
+            "charStart": 14,
+            "charEnd": 16,
+            "startSec": 3.28,
+            "endSec": 3.68,
+            "flags": []
+          },
+          {
+            "charStart": 16,
+            "charEnd": 17,
+            "startSec": 3.68,
+            "endSec": 3.84,
+            "flags": []
+          },
+          {
+            "charStart": 17,
+            "charEnd": 19,
+            "startSec": 3.84,
+            "endSec": 3.92,
+            "flags": []
+          },
+          {
+            "charStart": 19,
+            "charEnd": 20,
+            "startSec": 3.92,
+            "endSec": 4.24,
+            "flags": []
+          },
+          {
+            "charStart": 21,
+            "charEnd": 23,
+            "startSec": 4.64,
+            "endSec": 5.04,
+            "flags": []
+          },
+          {
+            "charStart": 23,
+            "charEnd": 24,
+            "startSec": 5.04,
+            "endSec": 5.2,
+            "flags": []
+          },
+          {
+            "charStart": 24,
+            "charEnd": 26,
+            "startSec": 5.2,
+            "endSec": 5.68,
+            "flags": []
+          },
+          {
+            "charStart": 26,
+            "charEnd": 27,
+            "startSec": 5.68,
+            "endSec": 5.76,
+            "flags": []
+          },
+          {
+            "charStart": 27,
+            "charEnd": 28,
+            "startSec": 5.76,
+            "endSec": 6.0,
+            "flags": []
+          },
+          {
+            "charStart": 28,
+            "charEnd": 29,
+            "startSec": 6.0,
+            "endSec": 6.16,
+            "flags": []
+          },
+          {
+            "charStart": 29,
+            "charEnd": 30,
+            "startSec": 6.16,
+            "endSec": 6.24,
+            "flags": []
+          },
+          {
+            "charStart": 30,
+            "charEnd": 31,
+            "startSec": 6.24,
+            "endSec": 6.56,
+            "flags": []
+          },
+          {
+            "charStart": 31,
+            "charEnd": 32,
+            "startSec": 6.56,
+            "endSec": 6.72,
+            "flags": []
+          },
+          {
+            "charStart": 32,
+            "charEnd": 34,
+            "startSec": 6.72,
+            "endSec": 7.04,
+            "flags": []
+          },
+          {
+            "charStart": 34,
+            "charEnd": 35,
+            "startSec": 7.04,
+            "endSec": 7.12,
+            "flags": []
+          },
+          {
+            "charStart": 35,
+            "charEnd": 36,
+            "startSec": 7.12,
+            "endSec": 7.36,
+            "flags": []
+          },
+          {
+            "charStart": 37,
+            "charEnd": 40,
+            "startSec": 8.16,
+            "endSec": 8.72,
+            "flags": []
+          },
+          {
+            "charStart": 41,
+            "charEnd": 43,
+            "startSec": 8.96,
+            "endSec": 9.28,
+            "flags": []
+          },
+          {
+            "charStart": 43,
+            "charEnd": 45,
+            "startSec": 9.28,
+            "endSec": 9.6,
+            "flags": []
+          },
+          {
+            "charStart": 45,
+            "charEnd": 46,
+            "startSec": 9.6,
+            "endSec": 9.68,
+            "flags": []
+          },
+          {
+            "charStart": 46,
+            "charEnd": 47,
+            "startSec": 9.68,
+            "endSec": 9.92,
+            "flags": []
+          },
+          {
+            "charStart": 48,
+            "charEnd": 50,
+            "startSec": 10.16,
+            "endSec": 10.4,
+            "flags": []
+          },
+          {
+            "charStart": 50,
+            "charEnd": 52,
+            "startSec": 10.4,
+            "endSec": 10.8,
+            "flags": []
+          },
+          {
+            "charStart": 52,
+            "charEnd": 53,
+            "startSec": 10.8,
+            "endSec": 10.96,
+            "flags": []
+          },
+          {
+            "charStart": 53,
+            "charEnd": 55,
+            "startSec": 10.96,
+            "endSec": 11.36,
+            "flags": []
+          },
+          {
+            "charStart": 55,
+            "charEnd": 56,
+            "startSec": 11.36,
+            "endSec": 11.44,
+            "flags": []
+          },
+          {
+            "charStart": 56,
+            "charEnd": 58,
+            "startSec": 11.44,
+            "endSec": 11.84,
+            "flags": []
+          },
+          {
+            "charStart": 58,
+            "charEnd": 60,
+            "startSec": 11.84,
+            "endSec": 12.0,
+            "flags": []
+          },
+          {
+            "charStart": 60,
+            "charEnd": 61,
+            "startSec": 12.0,
+            "endSec": 12.08,
+            "flags": []
+          },
+          {
+            "charStart": 61,
+            "charEnd": 63,
+            "startSec": 12.08,
+            "endSec": 12.32,
+            "flags": []
+          },
+          {
+            "charStart": 63,
+            "charEnd": 64,
+            "startSec": 12.32,
+            "endSec": 12.4,
+            "flags": []
+          },
+          {
+            "charStart": 64,
+            "charEnd": 65,
+            "startSec": 12.4,
+            "endSec": 12.48,
+            "flags": []
+          },
+          {
+            "charStart": 65,
+            "charEnd": 68,
+            "startSec": 12.48,
+            "endSec": 12.64,
+            "flags": []
+          },
+          {
+            "charStart": 68,
+            "charEnd": 69,
+            "startSec": 12.64,
+            "endSec": 13.12,
+            "flags": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "012",
+      "title": "ハリスの赴任",
+      "category": "幕末史",
+      "isCore": true,
+      "ja": "1856年、アメリカの初代駐日総領事としてハリスが下田に赴任した。ハリスは、日本との本格的な貿易を実現するため、幕府との交渉を重ねた。",
+      "zh": "1856年，哈里斯作为美国首任驻日总领事赴下田任职。为了实现与日本的正式贸易，哈里斯与幕府进行了多次谈判。",
+      "anchors": [
+        "1856年",
+        "ハリス",
+        "初代駐日総領事"
+      ],
+      "expressions": [
+        "〜として赴任する",
+        "〜ため",
+        "交渉を重ねる"
+      ],
+      "sourceType": "knowledge_paraphrase",
+      "startSec": 14.518934,
+      "endSec": 27.132018,
+      "studyDetails": {
+        "expressions": [
+          {
+            "text": "〜として赴任する"
+          },
+          {
+            "text": "本格的な〜"
+          },
+          {
+            "text": "〜を実現するため"
+          },
+          {
+            "text": "交渉を重ねる"
+          }
+        ],
+        "knowledgeAnchorZh": "1856年、哈里斯、首任驻日总领事。"
+      },
+      "timeline": {
+        "startSec": 14.309,
+        "endSec": 27.409,
+        "voiceStartSec": 14.489,
+        "voiceEndSec": 27.209,
+        "method": "qwen3+ffmpeg",
+        "sentences": [
+          {
+            "charStart": 0,
+            "charEnd": 33,
+            "startSec": 14.489,
+            "endSec": 20.809,
+            "playStartSec": 14.419,
+            "playEndSec": 20.889
+          },
+          {
+            "charStart": 33,
+            "charEnd": 67,
+            "startSec": 21.529,
+            "endSec": 27.209,
+            "playStartSec": 21.459,
+            "playEndSec": 27.289
+          }
+        ],
+        "units": [
+          {
+            "charStart": 0,
+            "charEnd": 1,
+            "startSec": 14.489,
+            "endSec": 14.809,
+            "flags": []
+          },
+          {
+            "charStart": 1,
+            "charEnd": 2,
+            "startSec": 14.809,
+            "endSec": 15.209,
+            "flags": []
+          },
+          {
+            "charStart": 2,
+            "charEnd": 3,
+            "startSec": 15.209,
+            "endSec": 15.689,
+            "flags": []
+          },
+          {
+            "charStart": 3,
+            "charEnd": 4,
+            "startSec": 15.689,
+            "endSec": 15.769,
+            "flags": []
+          },
+          {
+            "charStart": 4,
+            "charEnd": 5,
+            "startSec": 15.769,
+            "endSec": 16.009,
+            "flags": []
+          },
+          {
+            "charStart": 6,
+            "charEnd": 10,
+            "startSec": 16.489,
+            "endSec": 16.969,
+            "flags": []
+          },
+          {
+            "charStart": 10,
+            "charEnd": 11,
+            "startSec": 16.969,
+            "endSec": 17.049,
+            "flags": []
+          },
+          {
+            "charStart": 11,
+            "charEnd": 13,
+            "startSec": 17.049,
+            "endSec": 17.449,
+            "flags": []
+          },
+          {
+            "charStart": 13,
+            "charEnd": 15,
+            "startSec": 17.449,
+            "endSec": 17.929,
+            "flags": []
+          },
+          {
+            "charStart": 15,
+            "charEnd": 16,
+            "startSec": 17.929,
+            "endSec": 18.169,
+            "flags": []
+          },
+          {
+            "charStart": 16,
+            "charEnd": 18,
+            "startSec": 18.169,
+            "endSec": 18.409,
+            "flags": []
+          },
+          {
+            "charStart": 18,
+            "charEnd": 19,
+            "startSec": 18.409,
+            "endSec": 18.569,
+            "flags": []
+          },
+          {
+            "charStart": 19,
+            "charEnd": 20,
+            "startSec": 18.569,
+            "endSec": 18.649,
+            "flags": []
+          },
+          {
+            "charStart": 20,
+            "charEnd": 21,
+            "startSec": 18.649,
+            "endSec": 18.889,
+            "flags": []
+          },
+          {
+            "charStart": 21,
+            "charEnd": 24,
+            "startSec": 19.129,
+            "endSec": 19.449,
+            "flags": []
+          },
+          {
+            "charStart": 24,
+            "charEnd": 25,
+            "startSec": 19.449,
+            "endSec": 19.609,
+            "flags": []
+          },
+          {
+            "charStart": 25,
+            "charEnd": 27,
+            "startSec": 19.609,
+            "endSec": 20.009,
+            "flags": []
+          },
+          {
+            "charStart": 27,
+            "charEnd": 28,
+            "startSec": 20.009,
+            "endSec": 20.089,
+            "flags": []
+          },
+          {
+            "charStart": 28,
+            "charEnd": 30,
+            "startSec": 20.089,
+            "endSec": 20.489,
+            "flags": []
+          },
+          {
+            "charStart": 30,
+            "charEnd": 31,
+            "startSec": 20.489,
+            "endSec": 20.569,
+            "flags": []
+          },
+          {
+            "charStart": 31,
+            "charEnd": 32,
+            "startSec": 20.569,
+            "endSec": 20.809,
+            "flags": []
+          },
+          {
+            "charStart": 33,
+            "charEnd": 36,
+            "startSec": 21.529,
+            "endSec": 21.929,
+            "flags": []
+          },
+          {
+            "charStart": 36,
+            "charEnd": 37,
+            "startSec": 21.929,
+            "endSec": 22.089,
+            "flags": []
+          },
+          {
+            "charStart": 38,
+            "charEnd": 40,
+            "startSec": 22.409,
+            "endSec": 22.729,
+            "flags": []
+          },
+          {
+            "charStart": 40,
+            "charEnd": 41,
+            "startSec": 22.729,
+            "endSec": 22.889,
+            "flags": []
+          },
+          {
+            "charStart": 41,
+            "charEnd": 42,
+            "startSec": 22.889,
+            "endSec": 22.969,
+            "flags": []
+          },
+          {
+            "charStart": 42,
+            "charEnd": 44,
+            "startSec": 22.969,
+            "endSec": 23.369,
+            "flags": []
+          },
+          {
+            "charStart": 44,
+            "charEnd": 45,
+            "startSec": 23.369,
+            "endSec": 23.609,
+            "flags": []
+          },
+          {
+            "charStart": 45,
+            "charEnd": 46,
+            "startSec": 23.609,
+            "endSec": 23.689,
+            "flags": []
+          },
+          {
+            "charStart": 46,
+            "charEnd": 48,
+            "startSec": 23.689,
+            "endSec": 24.169,
+            "flags": []
+          },
+          {
+            "charStart": 48,
+            "charEnd": 49,
+            "startSec": 24.169,
+            "endSec": 24.249,
+            "flags": []
+          },
+          {
+            "charStart": 49,
+            "charEnd": 51,
+            "startSec": 24.249,
+            "endSec": 24.649,
+            "flags": []
+          },
+          {
+            "charStart": 51,
+            "charEnd": 53,
+            "startSec": 24.649,
+            "endSec": 24.889,
+            "flags": []
+          },
+          {
+            "charStart": 53,
+            "charEnd": 55,
+            "startSec": 24.889,
+            "endSec": 25.209,
+            "flags": []
+          },
+          {
+            "charStart": 56,
+            "charEnd": 58,
+            "startSec": 25.529,
+            "endSec": 25.929,
+            "flags": []
+          },
+          {
+            "charStart": 58,
+            "charEnd": 59,
+            "startSec": 25.929,
+            "endSec": 25.929,
+            "flags": [
+              "zero_duration"
+            ]
+          },
+          {
+            "charStart": 59,
+            "charEnd": 60,
+            "startSec": 25.929,
+            "endSec": 26.009,
+            "flags": []
+          },
+          {
+            "charStart": 60,
+            "charEnd": 62,
+            "startSec": 26.009,
+            "endSec": 26.569,
+            "flags": []
+          },
+          {
+            "charStart": 62,
+            "charEnd": 63,
+            "startSec": 26.569,
+            "endSec": 26.569,
+            "flags": [
+              "zero_duration"
+            ]
+          },
+          {
+            "charStart": 63,
+            "charEnd": 65,
+            "startSec": 26.569,
+            "endSec": 26.969,
+            "flags": []
+          },
+          {
+            "charStart": 65,
+            "charEnd": 66,
+            "startSec": 26.969,
+            "endSec": 27.209,
+            "flags": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "013",
+      "title": "日米修好通商条約",
+      "category": "幕末史",
+      "isCore": true,
+      "ja": "1858年に締結された日米修好通商条約では、日本は関税を自由に決める権利を持たず、アメリカ人に対する領事裁判権も認めることになった。",
+      "zh": "在1858年签订的日美修好通商条约中，日本没有自由决定关税的权利，还不得不承认美国人享有的领事裁判权。",
+      "anchors": [
+        "1858年",
+        "関税自主権",
+        "領事裁判権"
+      ],
+      "expressions": [
+        "〜する権利",
+        "〜を持たず",
+        "〜に対する",
+        "〜ことになった"
+      ],
+      "sourceType": "knowledge_paraphrase",
+      "startSec": 28.548639,
+      "endSec": 40.332018,
+      "studyDetails": {
+        "expressions": [
+          {
+            "text": "〜が締結される"
+          },
+          {
+            "text": "〜する権利"
+          },
+          {
+            "text": "〜を持たず"
+          },
+          {
+            "text": "〜に対する"
+          },
+          {
+            "text": "〜ことになった"
+          }
+        ],
+        "knowledgeAnchorZh": "关税自主权、领事裁判权、不平等条约。"
+      },
+      "timeline": {
+        "startSec": 28.339,
+        "endSec": 40.639,
+        "voiceStartSec": 28.519,
+        "voiceEndSec": 40.439,
+        "method": "qwen3+ffmpeg",
+        "sentences": [
+          {
+            "charStart": 0,
+            "charEnd": 66,
+            "startSec": 28.519,
+            "endSec": 40.439,
+            "playStartSec": 28.449,
+            "playEndSec": 40.519
+          }
+        ],
+        "units": [
+          {
+            "charStart": 0,
+            "charEnd": 1,
+            "startSec": 28.519,
+            "endSec": 28.839,
+            "flags": []
+          },
+          {
+            "charStart": 1,
+            "charEnd": 2,
+            "startSec": 28.839,
+            "endSec": 29.239,
+            "flags": []
+          },
+          {
+            "charStart": 2,
+            "charEnd": 3,
+            "startSec": 29.239,
+            "endSec": 29.639,
+            "flags": []
+          },
+          {
+            "charStart": 3,
+            "charEnd": 4,
+            "startSec": 29.639,
+            "endSec": 29.879,
+            "flags": []
+          },
+          {
+            "charStart": 4,
+            "charEnd": 5,
+            "startSec": 29.879,
+            "endSec": 30.039,
+            "flags": []
+          },
+          {
+            "charStart": 5,
+            "charEnd": 6,
+            "startSec": 30.039,
+            "endSec": 30.119,
+            "flags": []
+          },
+          {
+            "charStart": 6,
+            "charEnd": 8,
+            "startSec": 30.119,
+            "endSec": 30.519,
+            "flags": []
+          },
+          {
+            "charStart": 8,
+            "charEnd": 9,
+            "startSec": 30.519,
+            "endSec": 30.679,
+            "flags": []
+          },
+          {
+            "charStart": 9,
+            "charEnd": 10,
+            "startSec": 30.679,
+            "endSec": 30.759,
+            "flags": []
+          },
+          {
+            "charStart": 10,
+            "charEnd": 11,
+            "startSec": 30.759,
+            "endSec": 31.079,
+            "flags": []
+          },
+          {
+            "charStart": 11,
+            "charEnd": 13,
+            "startSec": 31.159,
+            "endSec": 31.639,
+            "flags": []
+          },
+          {
+            "charStart": 13,
+            "charEnd": 14,
+            "startSec": 31.639,
+            "endSec": 31.959,
+            "flags": []
+          },
+          {
+            "charStart": 14,
+            "charEnd": 16,
+            "startSec": 31.959,
+            "endSec": 32.359,
+            "flags": []
+          },
+          {
+            "charStart": 16,
+            "charEnd": 17,
+            "startSec": 32.359,
+            "endSec": 32.599,
+            "flags": []
+          },
+          {
+            "charStart": 17,
+            "charEnd": 19,
+            "startSec": 32.599,
+            "endSec": 32.999,
+            "flags": []
+          },
+          {
+            "charStart": 19,
+            "charEnd": 20,
+            "startSec": 32.999,
+            "endSec": 33.079,
+            "flags": []
+          },
+          {
+            "charStart": 20,
+            "charEnd": 21,
+            "startSec": 33.079,
+            "endSec": 33.319,
+            "flags": []
+          },
+          {
+            "charStart": 22,
+            "charEnd": 24,
+            "startSec": 33.799,
+            "endSec": 34.119,
+            "flags": []
+          },
+          {
+            "charStart": 24,
+            "charEnd": 25,
+            "startSec": 34.119,
+            "endSec": 34.279,
+            "flags": []
+          },
+          {
+            "charStart": 25,
+            "charEnd": 27,
+            "startSec": 34.279,
+            "endSec": 34.759,
+            "flags": []
+          },
+          {
+            "charStart": 27,
+            "charEnd": 28,
+            "startSec": 34.759,
+            "endSec": 34.839,
+            "flags": []
+          },
+          {
+            "charStart": 28,
+            "charEnd": 30,
+            "startSec": 34.839,
+            "endSec": 35.239,
+            "flags": []
+          },
+          {
+            "charStart": 30,
+            "charEnd": 31,
+            "startSec": 35.239,
+            "endSec": 35.319,
+            "flags": []
+          },
+          {
+            "charStart": 31,
+            "charEnd": 34,
+            "startSec": 35.319,
+            "endSec": 35.719,
+            "flags": []
+          },
+          {
+            "charStart": 34,
+            "charEnd": 36,
+            "startSec": 35.719,
+            "endSec": 36.039,
+            "flags": []
+          },
+          {
+            "charStart": 36,
+            "charEnd": 37,
+            "startSec": 36.039,
+            "endSec": 36.119,
+            "flags": []
+          },
+          {
+            "charStart": 37,
+            "charEnd": 39,
+            "startSec": 36.119,
+            "endSec": 36.359,
+            "flags": []
+          },
+          {
+            "charStart": 39,
+            "charEnd": 40,
+            "startSec": 36.359,
+            "endSec": 36.599,
+            "flags": []
+          },
+          {
+            "charStart": 41,
+            "charEnd": 45,
+            "startSec": 36.999,
+            "endSec": 37.479,
+            "flags": []
+          },
+          {
+            "charStart": 45,
+            "charEnd": 46,
+            "startSec": 37.479,
+            "endSec": 37.639,
+            "flags": []
+          },
+          {
+            "charStart": 46,
+            "charEnd": 47,
+            "startSec": 37.639,
+            "endSec": 37.799,
+            "flags": []
+          },
+          {
+            "charStart": 47,
+            "charEnd": 50,
+            "startSec": 37.799,
+            "endSec": 38.199,
+            "flags": []
+          },
+          {
+            "charStart": 50,
+            "charEnd": 52,
+            "startSec": 38.199,
+            "endSec": 38.519,
+            "flags": []
+          },
+          {
+            "charStart": 52,
+            "charEnd": 54,
+            "startSec": 38.519,
+            "endSec": 38.999,
+            "flags": []
+          },
+          {
+            "charStart": 54,
+            "charEnd": 55,
+            "startSec": 38.999,
+            "endSec": 39.159,
+            "flags": []
+          },
+          {
+            "charStart": 55,
+            "charEnd": 56,
+            "startSec": 39.159,
+            "endSec": 39.239,
+            "flags": []
+          },
+          {
+            "charStart": 56,
+            "charEnd": 59,
+            "startSec": 39.239,
+            "endSec": 39.639,
+            "flags": []
+          },
+          {
+            "charStart": 59,
+            "charEnd": 61,
+            "startSec": 39.639,
+            "endSec": 39.879,
+            "flags": []
+          },
+          {
+            "charStart": 61,
+            "charEnd": 62,
+            "startSec": 39.879,
+            "endSec": 39.959,
+            "flags": []
+          },
+          {
+            "charStart": 62,
+            "charEnd": 64,
+            "startSec": 39.959,
+            "endSec": 40.119,
+            "flags": []
+          },
+          {
+            "charStart": 64,
+            "charEnd": 65,
+            "startSec": 40.119,
+            "endSec": 40.439,
+            "flags": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "014",
+      "title": "安政の五か国条約",
+      "category": "幕末史",
+      "isCore": true,
+      "ja": "幕府はアメリカに続いて、オランダ、ロシア、イギリス、フランスとも同様の条約を結んだ。これらの条約をまとめて、安政の五か国条約という。",
+      "zh": "继美国之后，幕府又与荷兰、俄罗斯、英国和法国签订了类似的条约。这些条约被统称为安政五国条约。",
+      "anchors": [
+        "安政の五か国条約"
+      ],
+      "expressions": [
+        "〜に続いて",
+        "〜とも",
+        "同様の〜",
+        "〜をまとめて"
+      ],
+      "sourceType": "knowledge_paraphrase",
+      "startSec": 41.696463,
+      "endSec": 53.384898,
+      "studyDetails": {
+        "expressions": [
+          {
+            "text": "〜に続いて"
+          },
+          {
+            "text": "〜とも"
+          },
+          {
+            "text": "同様の〜"
+          },
+          {
+            "text": "〜をまとめて"
+          },
+          {
+            "text": "〜という"
+          }
+        ],
+        "knowledgeAnchorZh": "安政五国条约及五个缔约国。"
+      },
+      "timeline": {
+        "startSec": 41.486,
+        "endSec": 53.626,
+        "voiceStartSec": 41.666,
+        "voiceEndSec": 53.426,
+        "method": "qwen3+ffmpeg",
+        "sentences": [
+          {
+            "charStart": 0,
+            "charEnd": 42,
+            "startSec": 41.666,
+            "endSec": 48.866,
+            "playStartSec": 41.596,
+            "playEndSec": 48.946
+          },
+          {
+            "charStart": 42,
+            "charEnd": 66,
+            "startSec": 49.586,
+            "endSec": 53.426,
+            "playStartSec": 49.516,
+            "playEndSec": 53.506
+          }
+        ],
+        "units": [
+          {
+            "charStart": 0,
+            "charEnd": 2,
+            "startSec": 41.666,
+            "endSec": 42.066,
+            "flags": []
+          },
+          {
+            "charStart": 2,
+            "charEnd": 3,
+            "startSec": 42.066,
+            "endSec": 42.386,
+            "flags": []
+          },
+          {
+            "charStart": 3,
+            "charEnd": 7,
+            "startSec": 42.466,
+            "endSec": 42.866,
+            "flags": []
+          },
+          {
+            "charStart": 7,
+            "charEnd": 8,
+            "startSec": 42.866,
+            "endSec": 43.026,
+            "flags": []
+          },
+          {
+            "charStart": 8,
+            "charEnd": 10,
+            "startSec": 43.026,
+            "endSec": 43.346,
+            "flags": []
+          },
+          {
+            "charStart": 10,
+            "charEnd": 11,
+            "startSec": 43.346,
+            "endSec": 43.586,
+            "flags": []
+          },
+          {
+            "charStart": 12,
+            "charEnd": 16,
+            "startSec": 43.906,
+            "endSec": 44.466,
+            "flags": []
+          },
+          {
+            "charStart": 17,
+            "charEnd": 20,
+            "startSec": 44.866,
+            "endSec": 45.346,
+            "flags": []
+          },
+          {
+            "charStart": 21,
+            "charEnd": 25,
+            "startSec": 45.666,
+            "endSec": 46.306,
+            "flags": []
+          },
+          {
+            "charStart": 26,
+            "charEnd": 30,
+            "startSec": 46.626,
+            "endSec": 47.026,
+            "flags": []
+          },
+          {
+            "charStart": 30,
+            "charEnd": 31,
+            "startSec": 47.026,
+            "endSec": 47.106,
+            "flags": []
+          },
+          {
+            "charStart": 31,
+            "charEnd": 32,
+            "startSec": 47.106,
+            "endSec": 47.266,
+            "flags": []
+          },
+          {
+            "charStart": 32,
+            "charEnd": 34,
+            "startSec": 47.266,
+            "endSec": 47.666,
+            "flags": []
+          },
+          {
+            "charStart": 34,
+            "charEnd": 35,
+            "startSec": 47.666,
+            "endSec": 47.826,
+            "flags": []
+          },
+          {
+            "charStart": 35,
+            "charEnd": 37,
+            "startSec": 47.826,
+            "endSec": 48.226,
+            "flags": []
+          },
+          {
+            "charStart": 37,
+            "charEnd": 38,
+            "startSec": 48.226,
+            "endSec": 48.306,
+            "flags": []
+          },
+          {
+            "charStart": 38,
+            "charEnd": 40,
+            "startSec": 48.306,
+            "endSec": 48.626,
+            "flags": []
+          },
+          {
+            "charStart": 40,
+            "charEnd": 41,
+            "startSec": 48.626,
+            "endSec": 48.866,
+            "flags": []
+          },
+          {
+            "charStart": 42,
+            "charEnd": 44,
+            "startSec": 49.586,
+            "endSec": 49.826,
+            "flags": []
+          },
+          {
+            "charStart": 44,
+            "charEnd": 45,
+            "startSec": 49.826,
+            "endSec": 49.906,
+            "flags": []
+          },
+          {
+            "charStart": 45,
+            "charEnd": 46,
+            "startSec": 49.906,
+            "endSec": 50.066,
+            "flags": []
+          },
+          {
+            "charStart": 46,
+            "charEnd": 48,
+            "startSec": 50.066,
+            "endSec": 50.466,
+            "flags": []
+          },
+          {
+            "charStart": 48,
+            "charEnd": 49,
+            "startSec": 50.466,
+            "endSec": 50.546,
+            "flags": []
+          },
+          {
+            "charStart": 49,
+            "charEnd": 52,
+            "startSec": 50.546,
+            "endSec": 50.866,
+            "flags": []
+          },
+          {
+            "charStart": 52,
+            "charEnd": 53,
+            "startSec": 50.866,
+            "endSec": 51.186,
+            "flags": []
+          },
+          {
+            "charStart": 54,
+            "charEnd": 56,
+            "startSec": 51.426,
+            "endSec": 51.906,
+            "flags": []
+          },
+          {
+            "charStart": 56,
+            "charEnd": 57,
+            "startSec": 51.906,
+            "endSec": 52.066,
+            "flags": []
+          },
+          {
+            "charStart": 57,
+            "charEnd": 58,
+            "startSec": 52.066,
+            "endSec": 52.226,
+            "flags": []
+          },
+          {
+            "charStart": 58,
+            "charEnd": 60,
+            "startSec": 52.226,
+            "endSec": 52.626,
+            "flags": []
+          },
+          {
+            "charStart": 60,
+            "charEnd": 62,
+            "startSec": 52.626,
+            "endSec": 53.026,
+            "flags": []
+          },
+          {
+            "charStart": 62,
+            "charEnd": 63,
+            "startSec": 53.026,
+            "endSec": 53.186,
+            "flags": []
+          },
+          {
+            "charStart": 63,
+            "charEnd": 65,
+            "startSec": 53.186,
+            "endSec": 53.426,
+            "flags": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "015",
+      "title": "勅許をめぐる対立",
+      "category": "幕末史",
+      "isCore": true,
+      "ja": "孝明天皇が条約の締結に反対していたにもかかわらず、幕府は天皇の許可を得ないまま調印に踏み切った。これをめぐって、朝廷と幕府の対立が深まった。",
+      "zh": "尽管孝明天皇反对签订条约，幕府还是在没有获得天皇许可的情况下决定签署条约。围绕此事，朝廷与幕府的对立进一步加深。",
+      "anchors": [
+        "孝明天皇",
+        "勅許"
+      ],
+      "expressions": [
+        "〜にもかかわらず",
+        "〜ないまま",
+        "〜に踏み切る",
+        "〜をめぐって"
+      ],
+      "sourceType": "knowledge_paraphrase",
+      "startSec": 54.74619,
+      "endSec": 66.097347,
+      "studyDetails": {
+        "expressions": [
+          {
+            "text": "〜にもかかわらず"
+          },
+          {
+            "text": "〜ないまま"
+          },
+          {
+            "text": "〜に踏み切る"
+          },
+          {
+            "text": "〜をめぐって"
+          },
+          {
+            "text": "対立が深まる"
+          }
+        ],
+        "knowledgeAnchorZh": "孝明天皇、敕许问题、朝廷与幕府的权力冲突。"
+      },
+      "timeline": {
+        "startSec": 54.536,
+        "endSec": 66.436,
+        "voiceStartSec": 54.716,
+        "voiceEndSec": 66.236,
+        "method": "qwen3+ffmpeg",
+        "sentences": [
+          {
+            "charStart": 0,
+            "charEnd": 48,
+            "startSec": 54.716,
+            "endSec": 62.076,
+            "playStartSec": 54.646,
+            "playEndSec": 62.156
+          },
+          {
+            "charStart": 48,
+            "charEnd": 70,
+            "startSec": 62.876,
+            "endSec": 66.236,
+            "playStartSec": 62.806,
+            "playEndSec": 66.316
+          }
+        ],
+        "units": [
+          {
+            "charStart": 0,
+            "charEnd": 2,
+            "startSec": 54.716,
+            "endSec": 55.116,
+            "flags": []
+          },
+          {
+            "charStart": 2,
+            "charEnd": 4,
+            "startSec": 55.356,
+            "endSec": 55.516,
+            "flags": []
+          },
+          {
+            "charStart": 4,
+            "charEnd": 5,
+            "startSec": 55.516,
+            "endSec": 55.676,
+            "flags": []
+          },
+          {
+            "charStart": 5,
+            "charEnd": 7,
+            "startSec": 55.676,
+            "endSec": 56.156,
+            "flags": []
+          },
+          {
+            "charStart": 7,
+            "charEnd": 8,
+            "startSec": 56.156,
+            "endSec": 56.236,
+            "flags": []
+          },
+          {
+            "charStart": 8,
+            "charEnd": 10,
+            "startSec": 56.236,
+            "endSec": 56.636,
+            "flags": []
+          },
+          {
+            "charStart": 10,
+            "charEnd": 11,
+            "startSec": 56.636,
+            "endSec": 56.796,
+            "flags": []
+          },
+          {
+            "charStart": 11,
+            "charEnd": 13,
+            "startSec": 56.796,
+            "endSec": 57.196,
+            "flags": []
+          },
+          {
+            "charStart": 13,
+            "charEnd": 14,
+            "startSec": 57.196,
+            "endSec": 57.276,
+            "flags": []
+          },
+          {
+            "charStart": 14,
+            "charEnd": 15,
+            "startSec": 57.276,
+            "endSec": 57.436,
+            "flags": []
+          },
+          {
+            "charStart": 15,
+            "charEnd": 16,
+            "startSec": 57.436,
+            "endSec": 57.436,
+            "flags": [
+              "zero_duration"
+            ]
+          },
+          {
+            "charStart": 16,
+            "charEnd": 17,
+            "startSec": 57.436,
+            "endSec": 57.596,
+            "flags": []
+          },
+          {
+            "charStart": 17,
+            "charEnd": 18,
+            "startSec": 57.596,
+            "endSec": 57.676,
+            "flags": []
+          },
+          {
+            "charStart": 18,
+            "charEnd": 19,
+            "startSec": 57.676,
+            "endSec": 57.756,
+            "flags": []
+          },
+          {
+            "charStart": 19,
+            "charEnd": 23,
+            "startSec": 57.756,
+            "endSec": 58.236,
+            "flags": []
+          },
+          {
+            "charStart": 23,
+            "charEnd": 24,
+            "startSec": 58.236,
+            "endSec": 58.476,
+            "flags": []
+          },
+          {
+            "charStart": 25,
+            "charEnd": 27,
+            "startSec": 58.876,
+            "endSec": 59.196,
+            "flags": []
+          },
+          {
+            "charStart": 27,
+            "charEnd": 28,
+            "startSec": 59.196,
+            "endSec": 59.356,
+            "flags": []
+          },
+          {
+            "charStart": 28,
+            "charEnd": 30,
+            "startSec": 59.436,
+            "endSec": 59.836,
+            "flags": []
+          },
+          {
+            "charStart": 30,
+            "charEnd": 31,
+            "startSec": 59.836,
+            "endSec": 59.996,
+            "flags": []
+          },
+          {
+            "charStart": 31,
+            "charEnd": 33,
+            "startSec": 59.996,
+            "endSec": 60.316,
+            "flags": []
+          },
+          {
+            "charStart": 33,
+            "charEnd": 34,
+            "startSec": 60.316,
+            "endSec": 60.316,
+            "flags": [
+              "zero_duration"
+            ]
+          },
+          {
+            "charStart": 34,
+            "charEnd": 35,
+            "startSec": 60.316,
+            "endSec": 60.476,
+            "flags": []
+          },
+          {
+            "charStart": 35,
+            "charEnd": 37,
+            "startSec": 60.476,
+            "endSec": 60.636,
+            "flags": []
+          },
+          {
+            "charStart": 37,
+            "charEnd": 39,
+            "startSec": 60.636,
+            "endSec": 60.876,
+            "flags": []
+          },
+          {
+            "charStart": 39,
+            "charEnd": 41,
+            "startSec": 60.876,
+            "endSec": 61.356,
+            "flags": []
+          },
+          {
+            "charStart": 41,
+            "charEnd": 42,
+            "startSec": 61.356,
+            "endSec": 61.436,
+            "flags": []
+          },
+          {
+            "charStart": 42,
+            "charEnd": 46,
+            "startSec": 61.436,
+            "endSec": 61.756,
+            "flags": []
+          },
+          {
+            "charStart": 46,
+            "charEnd": 47,
+            "startSec": 61.756,
+            "endSec": 62.076,
+            "flags": []
+          },
+          {
+            "charStart": 48,
+            "charEnd": 50,
+            "startSec": 62.876,
+            "endSec": 63.116,
+            "flags": []
+          },
+          {
+            "charStart": 50,
+            "charEnd": 51,
+            "startSec": 63.116,
+            "endSec": 63.196,
+            "flags": []
+          },
+          {
+            "charStart": 51,
+            "charEnd": 54,
+            "startSec": 63.196,
+            "endSec": 63.436,
+            "flags": []
+          },
+          {
+            "charStart": 54,
+            "charEnd": 55,
+            "startSec": 63.436,
+            "endSec": 63.676,
+            "flags": []
+          },
+          {
+            "charStart": 56,
+            "charEnd": 58,
+            "startSec": 63.996,
+            "endSec": 64.396,
+            "flags": []
+          },
+          {
+            "charStart": 58,
+            "charEnd": 59,
+            "startSec": 64.396,
+            "endSec": 64.556,
+            "flags": []
+          },
+          {
+            "charStart": 59,
+            "charEnd": 61,
+            "startSec": 64.556,
+            "endSec": 64.956,
+            "flags": []
+          },
+          {
+            "charStart": 61,
+            "charEnd": 62,
+            "startSec": 64.956,
+            "endSec": 65.036,
+            "flags": []
+          },
+          {
+            "charStart": 62,
+            "charEnd": 64,
+            "startSec": 65.036,
+            "endSec": 65.436,
+            "flags": []
+          },
+          {
+            "charStart": 64,
+            "charEnd": 65,
+            "startSec": 65.436,
+            "endSec": 65.516,
+            "flags": []
+          },
+          {
+            "charStart": 65,
+            "charEnd": 68,
+            "startSec": 65.516,
+            "endSec": 65.916,
+            "flags": []
+          },
+          {
+            "charStart": 68,
+            "charEnd": 69,
+            "startSec": 65.916,
+            "endSec": 66.236,
+            "flags": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "016",
+      "title": "安政の大獄",
+      "category": "幕末史",
+      "isCore": true,
+      "ja": "大老の井伊直弼は、幕府の政策に反対する人々を厳しく取り締まった。安政の大獄と呼ばれるこの弾圧によって、吉田松陰や橋本左内らが処刑された。",
+      "zh": "大老井伊直弼严厉镇压反对幕府政策的人们。在这场被称为安政大狱的镇压中，吉田松阴、桥本左内等人被处死。",
+      "anchors": [
+        "井伊直弼",
+        "安政の大獄",
+        "吉田松陰",
+        "橋本左内"
+      ],
+      "expressions": [
+        "〜に反対する",
+        "〜と呼ばれる",
+        "〜によって"
+      ],
+      "sourceType": "knowledge_paraphrase",
+      "startSec": 67.47322,
+      "endSec": 79.368073,
+      "studyDetails": {
+        "expressions": [
+          {
+            "text": "〜に反対する"
+          },
+          {
+            "text": "厳しく取り締まる"
+          },
+          {
+            "text": "〜と呼ばれる"
+          },
+          {
+            "text": "〜によって"
+          },
+          {
+            "text": "〜が処刑される"
+          }
+        ],
+        "knowledgeAnchorZh": "井伊直弼、安政大狱、吉田松阴、桥本左内。"
+      },
+      "timeline": {
+        "startSec": 67.263,
+        "endSec": 79.643,
+        "voiceStartSec": 67.443,
+        "voiceEndSec": 79.443,
+        "method": "qwen3+ffmpeg",
+        "sentences": [
+          {
+            "charStart": 0,
+            "charEnd": 32,
+            "startSec": 67.443,
+            "endSec": 72.563,
+            "playStartSec": 67.373,
+            "playEndSec": 72.643
+          },
+          {
+            "charStart": 32,
+            "charEnd": 68,
+            "startSec": 73.283,
+            "endSec": 79.443,
+            "playStartSec": 73.213,
+            "playEndSec": 79.523
+          }
+        ],
+        "units": [
+          {
+            "charStart": 0,
+            "charEnd": 2,
+            "startSec": 67.443,
+            "endSec": 67.923,
+            "flags": []
+          },
+          {
+            "charStart": 2,
+            "charEnd": 3,
+            "startSec": 67.923,
+            "endSec": 68.003,
+            "flags": []
+          },
+          {
+            "charStart": 3,
+            "charEnd": 5,
+            "startSec": 68.003,
+            "endSec": 68.243,
+            "flags": []
+          },
+          {
+            "charStart": 5,
+            "charEnd": 7,
+            "startSec": 68.243,
+            "endSec": 68.643,
+            "flags": []
+          },
+          {
+            "charStart": 7,
+            "charEnd": 8,
+            "startSec": 68.643,
+            "endSec": 68.883,
+            "flags": []
+          },
+          {
+            "charStart": 9,
+            "charEnd": 11,
+            "startSec": 69.123,
+            "endSec": 69.523,
+            "flags": []
+          },
+          {
+            "charStart": 11,
+            "charEnd": 12,
+            "startSec": 69.523,
+            "endSec": 69.603,
+            "flags": []
+          },
+          {
+            "charStart": 12,
+            "charEnd": 14,
+            "startSec": 69.603,
+            "endSec": 70.083,
+            "flags": []
+          },
+          {
+            "charStart": 14,
+            "charEnd": 15,
+            "startSec": 70.083,
+            "endSec": 70.163,
+            "flags": []
+          },
+          {
+            "charStart": 15,
+            "charEnd": 17,
+            "startSec": 70.163,
+            "endSec": 70.563,
+            "flags": []
+          },
+          {
+            "charStart": 17,
+            "charEnd": 19,
+            "startSec": 70.563,
+            "endSec": 70.803,
+            "flags": []
+          },
+          {
+            "charStart": 19,
+            "charEnd": 21,
+            "startSec": 70.803,
+            "endSec": 71.283,
+            "flags": []
+          },
+          {
+            "charStart": 21,
+            "charEnd": 22,
+            "startSec": 71.283,
+            "endSec": 71.363,
+            "flags": []
+          },
+          {
+            "charStart": 22,
+            "charEnd": 25,
+            "startSec": 71.363,
+            "endSec": 71.843,
+            "flags": []
+          },
+          {
+            "charStart": 25,
+            "charEnd": 30,
+            "startSec": 71.843,
+            "endSec": 72.243,
+            "flags": []
+          },
+          {
+            "charStart": 30,
+            "charEnd": 31,
+            "startSec": 72.243,
+            "endSec": 72.563,
+            "flags": []
+          },
+          {
+            "charStart": 32,
+            "charEnd": 34,
+            "startSec": 73.283,
+            "endSec": 73.763,
+            "flags": []
+          },
+          {
+            "charStart": 34,
+            "charEnd": 35,
+            "startSec": 73.763,
+            "endSec": 73.923,
+            "flags": []
+          },
+          {
+            "charStart": 35,
+            "charEnd": 37,
+            "startSec": 73.923,
+            "endSec": 74.323,
+            "flags": []
+          },
+          {
+            "charStart": 37,
+            "charEnd": 38,
+            "startSec": 74.323,
+            "endSec": 74.483,
+            "flags": []
+          },
+          {
+            "charStart": 38,
+            "charEnd": 40,
+            "startSec": 74.483,
+            "endSec": 74.643,
+            "flags": []
+          },
+          {
+            "charStart": 40,
+            "charEnd": 42,
+            "startSec": 74.643,
+            "endSec": 74.883,
+            "flags": []
+          },
+          {
+            "charStart": 42,
+            "charEnd": 44,
+            "startSec": 74.883,
+            "endSec": 75.123,
+            "flags": []
+          },
+          {
+            "charStart": 44,
+            "charEnd": 46,
+            "startSec": 75.123,
+            "endSec": 75.523,
+            "flags": []
+          },
+          {
+            "charStart": 46,
+            "charEnd": 47,
+            "startSec": 75.523,
+            "endSec": 75.683,
+            "flags": []
+          },
+          {
+            "charStart": 47,
+            "charEnd": 49,
+            "startSec": 75.683,
+            "endSec": 75.763,
+            "flags": []
+          },
+          {
+            "charStart": 49,
+            "charEnd": 50,
+            "startSec": 75.763,
+            "endSec": 76.083,
+            "flags": []
+          },
+          {
+            "charStart": 51,
+            "charEnd": 53,
+            "startSec": 76.483,
+            "endSec": 76.883,
+            "flags": []
+          },
+          {
+            "charStart": 53,
+            "charEnd": 55,
+            "startSec": 76.883,
+            "endSec": 77.283,
+            "flags": []
+          },
+          {
+            "charStart": 55,
+            "charEnd": 56,
+            "startSec": 77.283,
+            "endSec": 77.523,
+            "flags": []
+          },
+          {
+            "charStart": 56,
+            "charEnd": 58,
+            "startSec": 77.603,
+            "endSec": 78.083,
+            "flags": []
+          },
+          {
+            "charStart": 58,
+            "charEnd": 60,
+            "startSec": 78.083,
+            "endSec": 78.403,
+            "flags": []
+          },
+          {
+            "charStart": 60,
+            "charEnd": 61,
+            "startSec": 78.403,
+            "endSec": 78.563,
+            "flags": []
+          },
+          {
+            "charStart": 61,
+            "charEnd": 62,
+            "startSec": 78.563,
+            "endSec": 78.643,
+            "flags": []
+          },
+          {
+            "charStart": 62,
+            "charEnd": 64,
+            "startSec": 78.643,
+            "endSec": 78.963,
+            "flags": []
+          },
+          {
+            "charStart": 64,
+            "charEnd": 65,
+            "startSec": 78.963,
+            "endSec": 79.123,
+            "flags": []
+          },
+          {
+            "charStart": 65,
+            "charEnd": 66,
+            "startSec": 79.123,
+            "endSec": 79.203,
+            "flags": []
+          },
+          {
+            "charStart": 66,
+            "charEnd": 67,
+            "startSec": 79.203,
+            "endSec": 79.443,
+            "flags": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "017",
+      "title": "海底の磁気異常",
+      "category": "地球科学",
+      "isCore": false,
+      "ja": "海嶺でマグマが冷えて固まる際、岩石にはその当時の地磁気の向きが記録される。海底に残された磁気の縞模様は、海洋底の拡大を裏付ける重要な証拠となった。",
+      "zh": "在大洋中脊的岩浆冷却凝固时，当时地磁场的方向会被记录在岩石中。留存在海底的磁性条带成为证实海底扩张的重要证据。",
+      "anchors": [
+        "海嶺",
+        "地磁気",
+        "磁気の縞模様"
+      ],
+      "expressions": [
+        "〜する際",
+        "冷えて固まる",
+        "〜に残された",
+        "〜を裏付ける"
+      ],
+      "sourceType": "knowledge_paraphrase",
+      "startSec": 80.725351,
+      "endSec": 92.772041,
+      "studyDetails": {
+        "expressions": [
+          {
+            "text": "〜する際"
+          },
+          {
+            "text": "冷えて固まる"
+          },
+          {
+            "text": "その当時の〜"
+          },
+          {
+            "text": "〜が記録される"
+          },
+          {
+            "text": "〜に残された"
+          },
+          {
+            "text": "〜を裏付ける"
+          }
+        ],
+        "knowledgeAnchorZh": "大洋中脊、古地磁、磁异常条带、海底扩张学说。"
+      },
+      "timeline": {
+        "startSec": 80.515,
+        "endSec": 93.055,
+        "voiceStartSec": 80.695,
+        "voiceEndSec": 92.855,
+        "method": "qwen3+ffmpeg",
+        "sentences": [
+          {
+            "charStart": 0,
+            "charEnd": 37,
+            "startSec": 80.695,
+            "endSec": 86.295,
+            "playStartSec": 80.625,
+            "playEndSec": 86.375
+          },
+          {
+            "charStart": 37,
+            "charEnd": 73,
+            "startSec": 87.095,
+            "endSec": 92.855,
+            "playStartSec": 87.025,
+            "playEndSec": 92.935
+          }
+        ],
+        "units": [
+          {
+            "charStart": 0,
+            "charEnd": 2,
+            "startSec": 80.695,
+            "endSec": 81.175,
+            "flags": []
+          },
+          {
+            "charStart": 2,
+            "charEnd": 3,
+            "startSec": 81.175,
+            "endSec": 81.255,
+            "flags": []
+          },
+          {
+            "charStart": 3,
+            "charEnd": 6,
+            "startSec": 81.255,
+            "endSec": 81.655,
+            "flags": []
+          },
+          {
+            "charStart": 6,
+            "charEnd": 7,
+            "startSec": 81.655,
+            "endSec": 81.735,
+            "flags": []
+          },
+          {
+            "charStart": 7,
+            "charEnd": 9,
+            "startSec": 81.735,
+            "endSec": 81.975,
+            "flags": []
+          },
+          {
+            "charStart": 9,
+            "charEnd": 10,
+            "startSec": 81.975,
+            "endSec": 82.135,
+            "flags": []
+          },
+          {
+            "charStart": 10,
+            "charEnd": 13,
+            "startSec": 82.135,
+            "endSec": 82.535,
+            "flags": []
+          },
+          {
+            "charStart": 13,
+            "charEnd": 14,
+            "startSec": 82.535,
+            "endSec": 82.855,
+            "flags": []
+          },
+          {
+            "charStart": 15,
+            "charEnd": 17,
+            "startSec": 83.255,
+            "endSec": 83.655,
+            "flags": []
+          },
+          {
+            "charStart": 17,
+            "charEnd": 18,
+            "startSec": 83.655,
+            "endSec": 83.815,
+            "flags": []
+          },
+          {
+            "charStart": 18,
+            "charEnd": 19,
+            "startSec": 83.815,
+            "endSec": 83.975,
+            "flags": []
+          },
+          {
+            "charStart": 19,
+            "charEnd": 21,
+            "startSec": 84.055,
+            "endSec": 84.375,
+            "flags": []
+          },
+          {
+            "charStart": 21,
+            "charEnd": 23,
+            "startSec": 84.375,
+            "endSec": 84.615,
+            "flags": []
+          },
+          {
+            "charStart": 23,
+            "charEnd": 24,
+            "startSec": 84.615,
+            "endSec": 84.775,
+            "flags": []
+          },
+          {
+            "charStart": 24,
+            "charEnd": 25,
+            "startSec": 84.775,
+            "endSec": 84.935,
+            "flags": []
+          },
+          {
+            "charStart": 25,
+            "charEnd": 27,
+            "startSec": 84.935,
+            "endSec": 85.175,
+            "flags": []
+          },
+          {
+            "charStart": 27,
+            "charEnd": 28,
+            "startSec": 85.175,
+            "endSec": 85.255,
+            "flags": []
+          },
+          {
+            "charStart": 28,
+            "charEnd": 30,
+            "startSec": 85.255,
+            "endSec": 85.495,
+            "flags": []
+          },
+          {
+            "charStart": 30,
+            "charEnd": 31,
+            "startSec": 85.495,
+            "endSec": 85.655,
+            "flags": []
+          },
+          {
+            "charStart": 31,
+            "charEnd": 33,
+            "startSec": 85.655,
+            "endSec": 85.895,
+            "flags": []
+          },
+          {
+            "charStart": 33,
+            "charEnd": 34,
+            "startSec": 85.895,
+            "endSec": 86.055,
+            "flags": []
+          },
+          {
+            "charStart": 34,
+            "charEnd": 36,
+            "startSec": 86.055,
+            "endSec": 86.295,
+            "flags": []
+          },
+          {
+            "charStart": 37,
+            "charEnd": 39,
+            "startSec": 87.095,
+            "endSec": 87.575,
+            "flags": []
+          },
+          {
+            "charStart": 39,
+            "charEnd": 40,
+            "startSec": 87.575,
+            "endSec": 87.655,
+            "flags": []
+          },
+          {
+            "charStart": 40,
+            "charEnd": 42,
+            "startSec": 87.655,
+            "endSec": 87.975,
+            "flags": []
+          },
+          {
+            "charStart": 42,
+            "charEnd": 43,
+            "startSec": 87.975,
+            "endSec": 88.055,
+            "flags": []
+          },
+          {
+            "charStart": 43,
+            "charEnd": 44,
+            "startSec": 88.055,
+            "endSec": 88.215,
+            "flags": []
+          },
+          {
+            "charStart": 44,
+            "charEnd": 46,
+            "startSec": 88.215,
+            "endSec": 88.455,
+            "flags": []
+          },
+          {
+            "charStart": 46,
+            "charEnd": 47,
+            "startSec": 88.455,
+            "endSec": 88.535,
+            "flags": []
+          },
+          {
+            "charStart": 47,
+            "charEnd": 48,
+            "startSec": 88.535,
+            "endSec": 88.855,
+            "flags": []
+          },
+          {
+            "charStart": 48,
+            "charEnd": 50,
+            "startSec": 88.855,
+            "endSec": 89.175,
+            "flags": []
+          },
+          {
+            "charStart": 50,
+            "charEnd": 51,
+            "startSec": 89.175,
+            "endSec": 89.415,
+            "flags": []
+          },
+          {
+            "charStart": 52,
+            "charEnd": 54,
+            "startSec": 89.655,
+            "endSec": 90.055,
+            "flags": []
+          },
+          {
+            "charStart": 54,
+            "charEnd": 55,
+            "startSec": 90.055,
+            "endSec": 90.295,
+            "flags": []
+          },
+          {
+            "charStart": 55,
+            "charEnd": 56,
+            "startSec": 90.295,
+            "endSec": 90.375,
+            "flags": []
+          },
+          {
+            "charStart": 56,
+            "charEnd": 58,
+            "startSec": 90.375,
+            "endSec": 90.775,
+            "flags": []
+          },
+          {
+            "charStart": 58,
+            "charEnd": 59,
+            "startSec": 90.775,
+            "endSec": 90.935,
+            "flags": []
+          },
+          {
+            "charStart": 59,
+            "charEnd": 63,
+            "startSec": 90.935,
+            "endSec": 91.415,
+            "flags": []
+          },
+          {
+            "charStart": 63,
+            "charEnd": 65,
+            "startSec": 91.415,
+            "endSec": 91.895,
+            "flags": []
+          },
+          {
+            "charStart": 65,
+            "charEnd": 66,
+            "startSec": 91.895,
+            "endSec": 91.975,
+            "flags": []
+          },
+          {
+            "charStart": 66,
+            "charEnd": 68,
+            "startSec": 91.975,
+            "endSec": 92.295,
+            "flags": []
+          },
+          {
+            "charStart": 68,
+            "charEnd": 69,
+            "startSec": 92.295,
+            "endSec": 92.455,
+            "flags": []
+          },
+          {
+            "charStart": 69,
+            "charEnd": 71,
+            "startSec": 92.455,
+            "endSec": 92.615,
+            "flags": []
+          },
+          {
+            "charStart": 71,
+            "charEnd": 72,
+            "startSec": 92.615,
+            "endSec": 92.855,
+            "flags": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "018",
+      "title": "憲法改正の手続き",
+      "category": "法律",
+      "isCore": false,
+      "ja": "日本国憲法第96条によれば、憲法を改正するには、衆参両院それぞれの総議員の三分の二以上の賛成に加え、国民投票で過半数の賛成を得る必要がある。",
+      "zh": "根据日本国宪法第96条，要修改宪法，除了需要众参两院各自全体议员三分之二以上的赞成，还需要在全民公投中获得过半数的赞成。",
+      "anchors": [
+        "憲法96条",
+        "三分の二",
+        "過半数"
+      ],
+      "expressions": [
+        "〜によれば",
+        "〜するには",
+        "〜に加え",
+        "〜必要がある"
+      ],
+      "sourceType": "knowledge_paraphrase",
+      "startSec": 94.180068,
+      "endSec": 106.997483,
+      "studyDetails": {
+        "expressions": [
+          {
+            "text": "〜によれば"
+          },
+          {
+            "text": "〜するには"
+          },
+          {
+            "text": "それぞれ"
+          },
+          {
+            "text": "〜に加え"
+          },
+          {
+            "text": "〜を得る必要がある"
+          }
+        ],
+        "knowledgeAnchorZh": "宪法第96条、两院各三分之二、全民公投过半数。",
+        "source": {
+          "work": "日本国憲法",
+          "locator": "第96条",
+          "type": "knowledge_paraphrase"
+        }
+      },
+      "timeline": {
+        "startSec": 93.97,
+        "endSec": 107.31,
+        "voiceStartSec": 94.15,
+        "voiceEndSec": 107.11,
+        "method": "qwen3+ffmpeg",
+        "sentences": [
+          {
+            "charStart": 0,
+            "charEnd": 70,
+            "startSec": 94.15,
+            "endSec": 107.11,
+            "playStartSec": 94.08,
+            "playEndSec": 107.19
+          }
+        ],
+        "units": [
+          {
+            "charStart": 0,
+            "charEnd": 2,
+            "startSec": 94.15,
+            "endSec": 94.47,
+            "flags": []
+          },
+          {
+            "charStart": 2,
+            "charEnd": 3,
+            "startSec": 94.47,
+            "endSec": 94.63,
+            "flags": []
+          },
+          {
+            "charStart": 3,
+            "charEnd": 5,
+            "startSec": 94.71,
+            "endSec": 95.19,
+            "flags": []
+          },
+          {
+            "charStart": 5,
+            "charEnd": 6,
+            "startSec": 95.19,
+            "endSec": 95.43,
+            "flags": []
+          },
+          {
+            "charStart": 6,
+            "charEnd": 7,
+            "startSec": 95.43,
+            "endSec": 95.99,
+            "flags": []
+          },
+          {
+            "charStart": 7,
+            "charEnd": 8,
+            "startSec": 95.99,
+            "endSec": 95.99,
+            "flags": [
+              "zero_duration"
+            ]
+          },
+          {
+            "charStart": 8,
+            "charEnd": 9,
+            "startSec": 96.15,
+            "endSec": 96.31,
+            "flags": []
+          },
+          {
+            "charStart": 9,
+            "charEnd": 10,
+            "startSec": 96.31,
+            "endSec": 96.47,
+            "flags": []
+          },
+          {
+            "charStart": 10,
+            "charEnd": 12,
+            "startSec": 96.47,
+            "endSec": 96.63,
+            "flags": []
+          },
+          {
+            "charStart": 12,
+            "charEnd": 13,
+            "startSec": 96.63,
+            "endSec": 96.87,
+            "flags": []
+          },
+          {
+            "charStart": 14,
+            "charEnd": 16,
+            "startSec": 97.27,
+            "endSec": 97.75,
+            "flags": []
+          },
+          {
+            "charStart": 16,
+            "charEnd": 17,
+            "startSec": 97.75,
+            "endSec": 97.83,
+            "flags": []
+          },
+          {
+            "charStart": 17,
+            "charEnd": 19,
+            "startSec": 97.83,
+            "endSec": 98.23,
+            "flags": []
+          },
+          {
+            "charStart": 19,
+            "charEnd": 21,
+            "startSec": 98.23,
+            "endSec": 98.47,
+            "flags": []
+          },
+          {
+            "charStart": 21,
+            "charEnd": 22,
+            "startSec": 98.47,
+            "endSec": 98.55,
+            "flags": []
+          },
+          {
+            "charStart": 22,
+            "charEnd": 23,
+            "startSec": 98.55,
+            "endSec": 98.79,
+            "flags": []
+          },
+          {
+            "charStart": 24,
+            "charEnd": 26,
+            "startSec": 99.03,
+            "endSec": 99.59,
+            "flags": []
+          },
+          {
+            "charStart": 26,
+            "charEnd": 28,
+            "startSec": 99.59,
+            "endSec": 100.15,
+            "flags": []
+          },
+          {
+            "charStart": 28,
+            "charEnd": 32,
+            "startSec": 100.15,
+            "endSec": 100.63,
+            "flags": []
+          },
+          {
+            "charStart": 32,
+            "charEnd": 33,
+            "startSec": 100.63,
+            "endSec": 100.71,
+            "flags": []
+          },
+          {
+            "charStart": 33,
+            "charEnd": 34,
+            "startSec": 100.71,
+            "endSec": 100.95,
+            "flags": []
+          },
+          {
+            "charStart": 34,
+            "charEnd": 36,
+            "startSec": 100.95,
+            "endSec": 101.27,
+            "flags": []
+          },
+          {
+            "charStart": 36,
+            "charEnd": 37,
+            "startSec": 101.27,
+            "endSec": 101.43,
+            "flags": []
+          },
+          {
+            "charStart": 37,
+            "charEnd": 38,
+            "startSec": 101.43,
+            "endSec": 101.67,
+            "flags": []
+          },
+          {
+            "charStart": 38,
+            "charEnd": 39,
+            "startSec": 101.67,
+            "endSec": 101.91,
+            "flags": []
+          },
+          {
+            "charStart": 39,
+            "charEnd": 40,
+            "startSec": 101.91,
+            "endSec": 101.99,
+            "flags": []
+          },
+          {
+            "charStart": 40,
+            "charEnd": 41,
+            "startSec": 101.99,
+            "endSec": 102.23,
+            "flags": []
+          },
+          {
+            "charStart": 41,
+            "charEnd": 43,
+            "startSec": 102.23,
+            "endSec": 102.47,
+            "flags": []
+          },
+          {
+            "charStart": 43,
+            "charEnd": 44,
+            "startSec": 102.47,
+            "endSec": 102.55,
+            "flags": []
+          },
+          {
+            "charStart": 44,
+            "charEnd": 46,
+            "startSec": 102.55,
+            "endSec": 102.95,
+            "flags": []
+          },
+          {
+            "charStart": 46,
+            "charEnd": 47,
+            "startSec": 102.95,
+            "endSec": 103.11,
+            "flags": []
+          },
+          {
+            "charStart": 47,
+            "charEnd": 49,
+            "startSec": 103.11,
+            "endSec": 103.59,
+            "flags": []
+          },
+          {
+            "charStart": 50,
+            "charEnd": 52,
+            "startSec": 103.91,
+            "endSec": 104.39,
+            "flags": []
+          },
+          {
+            "charStart": 52,
+            "charEnd": 54,
+            "startSec": 104.39,
+            "endSec": 104.71,
+            "flags": []
+          },
+          {
+            "charStart": 54,
+            "charEnd": 55,
+            "startSec": 104.71,
+            "endSec": 104.87,
+            "flags": []
+          },
+          {
+            "charStart": 55,
+            "charEnd": 56,
+            "startSec": 104.87,
+            "endSec": 105.03,
+            "flags": []
+          },
+          {
+            "charStart": 56,
+            "charEnd": 58,
+            "startSec": 105.03,
+            "endSec": 105.43,
+            "flags": []
+          },
+          {
+            "charStart": 58,
+            "charEnd": 59,
+            "startSec": 105.43,
+            "endSec": 105.59,
+            "flags": []
+          },
+          {
+            "charStart": 59,
+            "charEnd": 61,
+            "startSec": 105.59,
+            "endSec": 105.99,
+            "flags": []
+          },
+          {
+            "charStart": 61,
+            "charEnd": 62,
+            "startSec": 105.99,
+            "endSec": 106.15,
+            "flags": []
+          },
+          {
+            "charStart": 62,
+            "charEnd": 64,
+            "startSec": 106.15,
+            "endSec": 106.31,
+            "flags": []
+          },
+          {
+            "charStart": 64,
+            "charEnd": 66,
+            "startSec": 106.31,
+            "endSec": 106.71,
+            "flags": []
+          },
+          {
+            "charStart": 66,
+            "charEnd": 67,
+            "startSec": 106.71,
+            "endSec": 106.87,
+            "flags": []
+          },
+          {
+            "charStart": 67,
+            "charEnd": 69,
+            "startSec": 106.87,
+            "endSec": 107.11,
+            "flags": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "019",
+      "title": "方丈記",
+      "category": "文学",
+      "isCore": false,
+      "ja": "ゆく河の流れは絶えずして、しかも、もとの水にあらず。",
+      "zh": "流逝的河水永不停息，然而已不是原来的水了。",
+      "anchors": [
+        "鴨長明",
+        "方丈記",
+        "無常"
+      ],
+      "expressions": [
+        "絶えず",
+        "しかも",
+        "〜にあらず"
+      ],
+      "sourceType": "excerpt",
+      "startSec": 108.351995,
+      "endSec": 112.866054,
+      "sourceNote": "鴨長明『方丈記』冒頭。本文の表記は元の学習稿に従う。",
+      "studyDetails": {
+        "expressions": [
+          {
+            "text": "絶えず",
+            "explanationZh": "不间断"
+          },
+          {
+            "text": "しかも",
+            "explanationZh": "而且、然而"
+          },
+          {
+            "text": "もとの〜",
+            "explanationZh": "原来的……"
+          },
+          {
+            "text": "〜にあらず",
+            "explanationZh": "并非……（古典表达）"
+          }
+        ],
+        "knowledgeAnchorZh": "《方丈記》开篇、无常观。",
+        "source": {
+          "author": "鴨長明",
+          "work": "方丈記",
+          "year": 1212,
+          "type": "original_excerpt"
+        }
+      },
+      "timeline": {
+        "startSec": 108.142,
+        "endSec": 113.082,
+        "voiceStartSec": 108.322,
+        "voiceEndSec": 112.882,
+        "method": "qwen3+ffmpeg",
+        "sentences": [
+          {
+            "charStart": 0,
+            "charEnd": 26,
+            "startSec": 108.322,
+            "endSec": 112.882,
+            "playStartSec": 108.252,
+            "playEndSec": 112.962
+          }
+        ],
+        "units": [
+          {
+            "charStart": 0,
+            "charEnd": 2,
+            "startSec": 108.322,
+            "endSec": 108.642,
+            "flags": []
+          },
+          {
+            "charStart": 2,
+            "charEnd": 3,
+            "startSec": 108.642,
+            "endSec": 108.882,
+            "flags": []
+          },
+          {
+            "charStart": 3,
+            "charEnd": 4,
+            "startSec": 108.882,
+            "endSec": 108.962,
+            "flags": []
+          },
+          {
+            "charStart": 4,
+            "charEnd": 6,
+            "startSec": 108.962,
+            "endSec": 109.362,
+            "flags": []
+          },
+          {
+            "charStart": 6,
+            "charEnd": 7,
+            "startSec": 109.362,
+            "endSec": 109.522,
+            "flags": []
+          },
+          {
+            "charStart": 7,
+            "charEnd": 9,
+            "startSec": 109.522,
+            "endSec": 109.842,
+            "flags": []
+          },
+          {
+            "charStart": 9,
+            "charEnd": 10,
+            "startSec": 109.842,
+            "endSec": 109.922,
+            "flags": []
+          },
+          {
+            "charStart": 10,
+            "charEnd": 11,
+            "startSec": 109.922,
+            "endSec": 110.082,
+            "flags": []
+          },
+          {
+            "charStart": 11,
+            "charEnd": 12,
+            "startSec": 110.082,
+            "endSec": 110.242,
+            "flags": []
+          },
+          {
+            "charStart": 13,
+            "charEnd": 16,
+            "startSec": 110.802,
+            "endSec": 111.362,
+            "flags": []
+          },
+          {
+            "charStart": 17,
+            "charEnd": 19,
+            "startSec": 111.602,
+            "endSec": 111.922,
+            "flags": []
+          },
+          {
+            "charStart": 19,
+            "charEnd": 20,
+            "startSec": 111.922,
+            "endSec": 112.002,
+            "flags": []
+          },
+          {
+            "charStart": 20,
+            "charEnd": 21,
+            "startSec": 112.002,
+            "endSec": 112.322,
+            "flags": []
+          },
+          {
+            "charStart": 21,
+            "charEnd": 22,
+            "startSec": 112.322,
+            "endSec": 112.482,
+            "flags": []
+          },
+          {
+            "charStart": 22,
+            "charEnd": 24,
+            "startSec": 112.482,
+            "endSec": 112.722,
+            "flags": []
+          },
+          {
+            "charStart": 24,
+            "charEnd": 25,
+            "startSec": 112.722,
+            "endSec": 112.882,
+            "flags": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "020",
+      "title": "反対方向の電車",
+      "category": "生活叙事",
+      "isCore": false,
+      "ja": "電車に乗ってしばらくしてから、反対方向に向かっていることに気がついた。慌てて降りようとしたものの、次の駅まではまだかなり時間がかかりそうだった。",
+      "zh": "坐上电车过了一会儿，才发现自己正在向相反的方向行驶。虽然想赶紧下车，但距离下一站似乎还需要相当长的时间。",
+      "anchors": [
+        "反対方向",
+        "次の駅"
+      ],
+      "expressions": [
+        "〜てしばらくしてから",
+        "〜ことに気がつく",
+        "〜ものの",
+        "〜そうだった"
+      ],
+      "sourceType": "original_narrative",
+      "startSec": 114.251565,
+      "endSec": 124.682438,
+      "studyDetails": {
+        "expressions": [
+          {
+            "text": "〜てしばらくしてから"
+          },
+          {
+            "text": "〜に向かっている"
+          },
+          {
+            "text": "〜ことに気がつく"
+          },
+          {
+            "text": "慌てて〜"
+          },
+          {
+            "text": "〜ようとする"
+          },
+          {
+            "text": "〜ものの"
+          },
+          {
+            "text": "〜そうだった"
+          }
+        ]
+      },
+      "timeline": {
+        "startSec": 114.042,
+        "endSec": 124.682,
+        "voiceStartSec": 114.222,
+        "voiceEndSec": 124.302,
+        "method": "qwen3+ffmpeg",
+        "sentences": [
+          {
+            "charStart": 0,
+            "charEnd": 35,
+            "startSec": 114.222,
+            "endSec": 118.622,
+            "playStartSec": 114.152,
+            "playEndSec": 118.702
+          },
+          {
+            "charStart": 35,
+            "charEnd": 72,
+            "startSec": 119.342,
+            "endSec": 124.302,
+            "playStartSec": 119.272,
+            "playEndSec": 124.382
+          }
+        ],
+        "units": [
+          {
+            "charStart": 0,
+            "charEnd": 2,
+            "startSec": 114.222,
+            "endSec": 114.622,
+            "flags": []
+          },
+          {
+            "charStart": 2,
+            "charEnd": 3,
+            "startSec": 114.622,
+            "endSec": 114.702,
+            "flags": []
+          },
+          {
+            "charStart": 3,
+            "charEnd": 5,
+            "startSec": 114.702,
+            "endSec": 114.862,
+            "flags": []
+          },
+          {
+            "charStart": 5,
+            "charEnd": 6,
+            "startSec": 114.862,
+            "endSec": 115.022,
+            "flags": []
+          },
+          {
+            "charStart": 6,
+            "charEnd": 10,
+            "startSec": 115.022,
+            "endSec": 115.502,
+            "flags": []
+          },
+          {
+            "charStart": 10,
+            "charEnd": 11,
+            "startSec": 115.502,
+            "endSec": 115.582,
+            "flags": []
+          },
+          {
+            "charStart": 11,
+            "charEnd": 12,
+            "startSec": 115.582,
+            "endSec": 115.662,
+            "flags": []
+          },
+          {
+            "charStart": 12,
+            "charEnd": 14,
+            "startSec": 115.662,
+            "endSec": 115.982,
+            "flags": []
+          },
+          {
+            "charStart": 15,
+            "charEnd": 17,
+            "startSec": 116.142,
+            "endSec": 116.542,
+            "flags": []
+          },
+          {
+            "charStart": 17,
+            "charEnd": 19,
+            "startSec": 116.542,
+            "endSec": 116.942,
+            "flags": []
+          },
+          {
+            "charStart": 19,
+            "charEnd": 20,
+            "startSec": 116.942,
+            "endSec": 117.022,
+            "flags": []
+          },
+          {
+            "charStart": 20,
+            "charEnd": 23,
+            "startSec": 117.022,
+            "endSec": 117.262,
+            "flags": []
+          },
+          {
+            "charStart": 23,
+            "charEnd": 24,
+            "startSec": 117.262,
+            "endSec": 117.422,
+            "flags": []
+          },
+          {
+            "charStart": 24,
+            "charEnd": 26,
+            "startSec": 117.422,
+            "endSec": 117.582,
+            "flags": []
+          },
+          {
+            "charStart": 26,
+            "charEnd": 28,
+            "startSec": 117.582,
+            "endSec": 117.822,
+            "flags": []
+          },
+          {
+            "charStart": 28,
+            "charEnd": 29,
+            "startSec": 117.822,
+            "endSec": 117.902,
+            "flags": []
+          },
+          {
+            "charStart": 29,
+            "charEnd": 30,
+            "startSec": 117.902,
+            "endSec": 118.062,
+            "flags": []
+          },
+          {
+            "charStart": 30,
+            "charEnd": 31,
+            "startSec": 118.062,
+            "endSec": 118.142,
+            "flags": []
+          },
+          {
+            "charStart": 31,
+            "charEnd": 33,
+            "startSec": 118.142,
+            "endSec": 118.382,
+            "flags": []
+          },
+          {
+            "charStart": 33,
+            "charEnd": 34,
+            "startSec": 118.382,
+            "endSec": 118.622,
+            "flags": []
+          },
+          {
+            "charStart": 35,
+            "charEnd": 37,
+            "startSec": 119.342,
+            "endSec": 119.662,
+            "flags": []
+          },
+          {
+            "charStart": 37,
+            "charEnd": 38,
+            "startSec": 119.662,
+            "endSec": 119.822,
+            "flags": []
+          },
+          {
+            "charStart": 38,
+            "charEnd": 42,
+            "startSec": 119.822,
+            "endSec": 120.142,
+            "flags": []
+          },
+          {
+            "charStart": 42,
+            "charEnd": 43,
+            "startSec": 120.142,
+            "endSec": 120.302,
+            "flags": []
+          },
+          {
+            "charStart": 43,
+            "charEnd": 44,
+            "startSec": 120.302,
+            "endSec": 120.382,
+            "flags": []
+          },
+          {
+            "charStart": 44,
+            "charEnd": 45,
+            "startSec": 120.382,
+            "endSec": 120.462,
+            "flags": []
+          },
+          {
+            "charStart": 45,
+            "charEnd": 47,
+            "startSec": 120.462,
+            "endSec": 120.702,
+            "flags": []
+          },
+          {
+            "charStart": 47,
+            "charEnd": 48,
+            "startSec": 120.702,
+            "endSec": 120.862,
+            "flags": []
+          },
+          {
+            "charStart": 49,
+            "charEnd": 50,
+            "startSec": 121.182,
+            "endSec": 121.422,
+            "flags": []
+          },
+          {
+            "charStart": 50,
+            "charEnd": 51,
+            "startSec": 121.422,
+            "endSec": 121.582,
+            "flags": []
+          },
+          {
+            "charStart": 51,
+            "charEnd": 52,
+            "startSec": 121.582,
+            "endSec": 121.742,
+            "flags": []
+          },
+          {
+            "charStart": 52,
+            "charEnd": 54,
+            "startSec": 121.742,
+            "endSec": 121.982,
+            "flags": []
+          },
+          {
+            "charStart": 54,
+            "charEnd": 55,
+            "startSec": 121.982,
+            "endSec": 122.222,
+            "flags": []
+          },
+          {
+            "charStart": 55,
+            "charEnd": 57,
+            "startSec": 122.302,
+            "endSec": 122.542,
+            "flags": []
+          },
+          {
+            "charStart": 57,
+            "charEnd": 60,
+            "startSec": 122.622,
+            "endSec": 123.022,
+            "flags": []
+          },
+          {
+            "charStart": 60,
+            "charEnd": 62,
+            "startSec": 123.022,
+            "endSec": 123.262,
+            "flags": []
+          },
+          {
+            "charStart": 62,
+            "charEnd": 63,
+            "startSec": 123.262,
+            "endSec": 123.422,
+            "flags": []
+          },
+          {
+            "charStart": 63,
+            "charEnd": 66,
+            "startSec": 123.422,
+            "endSec": 123.662,
+            "flags": []
+          },
+          {
+            "charStart": 66,
+            "charEnd": 68,
+            "startSec": 123.662,
+            "endSec": 123.902,
+            "flags": []
+          },
+          {
+            "charStart": 68,
+            "charEnd": 70,
+            "startSec": 123.902,
+            "endSec": 123.982,
+            "flags": []
+          },
+          {
+            "charStart": 70,
+            "charEnd": 71,
+            "startSec": 123.982,
+            "endSec": 124.302,
+            "flags": []
+          }
+        ]
+      }
+    }
+  ],
+  "audioSource": "ElevenLabs",
+  "audioSha256": "9e46239c68f989f38e48e28ce4a16407031ff452ef92fc36b8e7f1497235f28f"
+}
