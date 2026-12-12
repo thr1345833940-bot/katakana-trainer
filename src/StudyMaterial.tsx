@@ -135,6 +135,7 @@ function JapaneseText({ item, sentences, position, jump, furiganaVisible }:
       <JapaneseWithFurigana text={text.slice(index ? sentences[index - 1].charEnd : 0, sentence.charStart).join('')}
         annotations={item.segment.furigana} visible={furiganaVisible} offset={index ? sentences[index - 1].charEnd : 0} />
       <button type="button" className="study-sentence"
+        aria-label={sentenceText(item.segment, sentence)}
         data-current={position >= sentence.startSec && position < sentence.endSec ? 'true' : undefined}
         title={'播放第 ' + (index + 1) + ' 句'} onClick={() => jump(index)}>
         <JapaneseWithFurigana text={sentenceText(item.segment, sentence)} annotations={item.segment.furigana}
