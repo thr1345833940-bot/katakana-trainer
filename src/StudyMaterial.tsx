@@ -226,7 +226,7 @@ export function StudyMaterial({ item, mode, progress, update, onMode, onBack, pr
     <header className="study-material-header">
       <div>
         <p>{showTitle ? [segment.theme ?? batch.theme, segment.category, segment.id].join(' · ') : '听写训练'}</p>
-        <h1 lang={showTitle ? 'ja' : undefined}>{showTitle
+        <h1 lang={showTitle ? 'ja' : undefined} aria-label={showTitle ? segment.title : '材料 ' + segment.id}>{showTitle
           ? <JapaneseWithFurigana text={segment.title} annotations={segment.titleFurigana} visible={furiganaVisible} />
           : '材料 ' + segment.id}</h1>
       </div>
