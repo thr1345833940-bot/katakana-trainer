@@ -11,6 +11,7 @@
 - `public/shadowing/catalog.json` 列出内置批次。每个批次保存 `manifest.json`、原始 MP3、`ja.txt` 和 `zh.txt`。
 - 批次格式为 `katakana-shadowing-batch` v1。每个批次包括 `batchId`、`theme`、`title`、音频文件名、来源、摘要及总时长。条目稳定键为 `batchId/id`，条目可单独指定 `theme`。
 - 条目保留独立的 `anchors`、`expressions`、`tags` 筛选字段。完整解释留在 `studyDetails`。可提供知识锚点、语感与语法说明、补充知识，以及 `grammar`、`collocations`、`vocabulary` 各组。条目支持 Markdown 多行文本、列表、强调和链接。出处支持来源类型、作者、作品、年代、定位和链接。
+- 日语标题可选 `titleFurigana`，正文可选 `furigana`。两者都是 `{start, end, reading}` 数组，区间从 0 开始，以 Unicode 码点计数，右端不含；`reading` 使用平假名。它们仅作展示标记，不插入或改写 `title`、`ja`，因此不会使句子时间轴偏移。注音开关状态随条目本机保存；听写在提交或主动查看答案前不渲染原文、标题或注音。
 - 原始候选 `startSec/endSec` 和 FFmpeg 停顿留在原位置。新 `timeline` 保存段落播放范围、模型语音范围、句子及可选分词时间轴。时间以相对于整份音频的秒数表示。字符区间以段落内 Unicode 码点计数，右端不含。播放应用使用 `playStartSec/playEndSec` 给句子保留短余量，句子不可用时回退到整段。
 - 导入兼容 `shadowing-test-fixture` v1 和正式批次 v1。新批次使用不同的稳定批次 ID。时间轴和正文应以同一份音频为准。
 

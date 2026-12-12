@@ -4,6 +4,13 @@ export const appVersion = 'v' + pkg.version;
 
 export const releases = [
   {
+    version: 'v0.4.0', date: '2026-12-12', title: '日语汉字注音',
+    changes: [
+      '跟读资料的日语标题和原文新增平假名注音，可按材料切换显示或隐藏。',
+      '听写提交或主动查看答案前继续隐藏原文、标题和注音。',
+    ],
+  },
+  {
     version: 'v0.3.1', date: '2026-12-12', title: '自定义跟读循环',
     changes: [
       '每条跟读与听写材料可设置额外循环次数和两次播放之间的间隔。',

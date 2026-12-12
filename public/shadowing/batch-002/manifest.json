@@ -70,9 +70,108 @@
     {
       "id": "011",
       "title": "日米和親条約",
+      "titleFurigana": [
+        {
+          "start": 0,
+          "end": 1,
+          "reading": "にち"
+        },
+        {
+          "start": 1,
+          "end": 2,
+          "reading": "べい"
+        },
+        {
+          "start": 2,
+          "end": 4,
+          "reading": "わしん"
+        },
+        {
+          "start": 4,
+          "end": 6,
+          "reading": "じょうやく"
+        }
+      ],
       "category": "幕末史",
       "isCore": true,
       "ja": "1854年に結ばれた日米和親条約によって、下田と箱館の二つの港が開かれた。ただし、この時点では、まだ自由な貿易が認められたわけではなかった。",
+      "furigana": [
+        {
+          "start": 4,
+          "end": 5,
+          "reading": "ねん"
+        },
+        {
+          "start": 6,
+          "end": 7,
+          "reading": "むす"
+        },
+        {
+          "start": 10,
+          "end": 11,
+          "reading": "にち"
+        },
+        {
+          "start": 11,
+          "end": 12,
+          "reading": "べい"
+        },
+        {
+          "start": 12,
+          "end": 14,
+          "reading": "わしん"
+        },
+        {
+          "start": 14,
+          "end": 16,
+          "reading": "じょうやく"
+        },
+        {
+          "start": 21,
+          "end": 23,
+          "reading": "しもだ"
+        },
+        {
+          "start": 24,
+          "end": 26,
+          "reading": "はこだて"
+        },
+        {
+          "start": 27,
+          "end": 28,
+          "reading": "ふた"
+        },
+        {
+          "start": 30,
+          "end": 31,
+          "reading": "みなと"
+        },
+        {
+          "start": 32,
+          "end": 33,
+          "reading": "ひら"
+        },
+        {
+          "start": 43,
+          "end": 45,
+          "reading": "じてん"
+        },
+        {
+          "start": 50,
+          "end": 52,
+          "reading": "じゆう"
+        },
+        {
+          "start": 53,
+          "end": 55,
+          "reading": "ぼうえき"
+        },
+        {
+          "start": 56,
+          "end": 57,
+          "reading": "みと"
+        }
+      ],
       "zh": "根据1854年签订的日美和亲条约，下田和箱馆两个港口开放了。不过，在这一阶段，自由贸易尚未得到许可。",
       "anchors": [
         "1854年",
@@ -184,13 +283,13 @@
             "charStart": 8,
             "charEnd": 9,
             "startSec": 1.92,
-            "endSec": 2.0,
+            "endSec": 2,
             "flags": []
           },
           {
             "charStart": 9,
             "charEnd": 10,
-            "startSec": 2.0,
+            "startSec": 2,
             "endSec": 2.32,
             "flags": []
           },
@@ -268,13 +367,13 @@
             "charStart": 27,
             "charEnd": 28,
             "startSec": 5.76,
-            "endSec": 6.0,
+            "endSec": 6,
             "flags": []
           },
           {
             "charStart": 28,
             "charEnd": 29,
-            "startSec": 6.0,
+            "startSec": 6,
             "endSec": 6.16,
             "flags": []
           },
@@ -401,13 +500,13 @@
             "charStart": 58,
             "charEnd": 60,
             "startSec": 11.84,
-            "endSec": 12.0,
+            "endSec": 12,
             "flags": []
           },
           {
             "charStart": 60,
             "charEnd": 61,
-            "startSec": 12.0,
+            "startSec": 12,
             "endSec": 12.08,
             "flags": []
           },
@@ -452,9 +551,88 @@
     {
       "id": "012",
       "title": "ハリスの赴任",
+      "titleFurigana": [
+        {
+          "start": 4,
+          "end": 6,
+          "reading": "ふにん"
+        }
+      ],
       "category": "幕末史",
       "isCore": true,
       "ja": "1856年、アメリカの初代駐日総領事としてハリスが下田に赴任した。ハリスは、日本との本格的な貿易を実現するため、幕府との交渉を重ねた。",
+      "furigana": [
+        {
+          "start": 4,
+          "end": 5,
+          "reading": "ねん"
+        },
+        {
+          "start": 11,
+          "end": 13,
+          "reading": "しょだい"
+        },
+        {
+          "start": 13,
+          "end": 15,
+          "reading": "ちゅうにち"
+        },
+        {
+          "start": 15,
+          "end": 18,
+          "reading": "そうりょうじ"
+        },
+        {
+          "start": 25,
+          "end": 27,
+          "reading": "しもだ"
+        },
+        {
+          "start": 28,
+          "end": 30,
+          "reading": "ふにん"
+        },
+        {
+          "start": 38,
+          "end": 40,
+          "reading": "にほん"
+        },
+        {
+          "start": 42,
+          "end": 44,
+          "reading": "ほんかく"
+        },
+        {
+          "start": 44,
+          "end": 45,
+          "reading": "てき"
+        },
+        {
+          "start": 46,
+          "end": 48,
+          "reading": "ぼうえき"
+        },
+        {
+          "start": 49,
+          "end": 51,
+          "reading": "じつげん"
+        },
+        {
+          "start": 56,
+          "end": 58,
+          "reading": "ばくふ"
+        },
+        {
+          "start": 60,
+          "end": 62,
+          "reading": "こうしょう"
+        },
+        {
+          "start": 63,
+          "end": 64,
+          "reading": "かさ"
+        }
+      ],
       "zh": "1856年，哈里斯作为美国首任驻日总领事赴下田任职。为了实现与日本的正式贸易，哈里斯与幕府进行了多次谈判。",
       "anchors": [
         "1856年",
@@ -808,9 +986,133 @@
     {
       "id": "013",
       "title": "日米修好通商条約",
+      "titleFurigana": [
+        {
+          "start": 0,
+          "end": 1,
+          "reading": "にち"
+        },
+        {
+          "start": 1,
+          "end": 2,
+          "reading": "べい"
+        },
+        {
+          "start": 2,
+          "end": 4,
+          "reading": "しゅうこう"
+        },
+        {
+          "start": 4,
+          "end": 6,
+          "reading": "つうしょう"
+        },
+        {
+          "start": 6,
+          "end": 8,
+          "reading": "じょうやく"
+        }
+      ],
       "category": "幕末史",
       "isCore": true,
       "ja": "1858年に締結された日米修好通商条約では、日本は関税を自由に決める権利を持たず、アメリカ人に対する領事裁判権も認めることになった。",
+      "furigana": [
+        {
+          "start": 4,
+          "end": 5,
+          "reading": "ねん"
+        },
+        {
+          "start": 6,
+          "end": 8,
+          "reading": "ていけつ"
+        },
+        {
+          "start": 11,
+          "end": 12,
+          "reading": "にち"
+        },
+        {
+          "start": 12,
+          "end": 13,
+          "reading": "べい"
+        },
+        {
+          "start": 13,
+          "end": 15,
+          "reading": "しゅうこう"
+        },
+        {
+          "start": 15,
+          "end": 17,
+          "reading": "つうしょう"
+        },
+        {
+          "start": 17,
+          "end": 19,
+          "reading": "じょうやく"
+        },
+        {
+          "start": 22,
+          "end": 24,
+          "reading": "にほん"
+        },
+        {
+          "start": 25,
+          "end": 27,
+          "reading": "かんぜい"
+        },
+        {
+          "start": 28,
+          "end": 30,
+          "reading": "じゆう"
+        },
+        {
+          "start": 31,
+          "end": 32,
+          "reading": "き"
+        },
+        {
+          "start": 34,
+          "end": 36,
+          "reading": "けんり"
+        },
+        {
+          "start": 37,
+          "end": 38,
+          "reading": "も"
+        },
+        {
+          "start": 45,
+          "end": 46,
+          "reading": "じん"
+        },
+        {
+          "start": 47,
+          "end": 48,
+          "reading": "たい"
+        },
+        {
+          "start": 50,
+          "end": 52,
+          "reading": "りょうじ"
+        },
+        {
+          "start": 52,
+          "end": 54,
+          "reading": "さいばん"
+        },
+        {
+          "start": 54,
+          "end": 55,
+          "reading": "けん"
+        },
+        {
+          "start": 56,
+          "end": 57,
+          "reading": "みと"
+        }
+      ],
       "zh": "在1858年签订的日美修好通商条约中，日本没有自由决定关税的权利，还不得不承认美国人享有的领事裁判权。",
       "anchors": [
         "1858年",
@@ -1156,9 +1458,83 @@
     {
       "id": "014",
       "title": "安政の五か国条約",
+      "titleFurigana": [
+        {
+          "start": 0,
+          "end": 2,
+          "reading": "あんせい"
+        },
+        {
+          "start": 3,
+          "end": 4,
+          "reading": "ご"
+        },
+        {
+          "start": 5,
+          "end": 6,
+          "reading": "こく"
+        },
+        {
+          "start": 6,
+          "end": 8,
+          "reading": "じょうやく"
+        }
+      ],
       "category": "幕末史",
       "isCore": true,
       "ja": "幕府はアメリカに続いて、オランダ、ロシア、イギリス、フランスとも同様の条約を結んだ。これらの条約をまとめて、安政の五か国条約という。",
+      "furigana": [
+        {
+          "start": 0,
+          "end": 2,
+          "reading": "ばくふ"
+        },
+        {
+          "start": 8,
+          "end": 9,
+          "reading": "つづ"
+        },
+        {
+          "start": 32,
+          "end": 34,
+          "reading": "どうよう"
+        },
+        {
+          "start": 35,
+          "end": 37,
+          "reading": "じょうやく"
+        },
+        {
+          "start": 38,
+          "end": 39,
+          "reading": "むす"
+        },
+        {
+          "start": 46,
+          "end": 48,
+          "reading": "じょうやく"
+        },
+        {
+          "start": 54,
+          "end": 56,
+          "reading": "あんせい"
+        },
+        {
+          "start": 57,
+          "end": 58,
+          "reading": "ご"
+        },
+        {
+          "start": 59,
+          "end": 60,
+          "reading": "こく"
+        },
+        {
+          "start": 60,
+          "end": 62,
+          "reading": "じょうやく"
+        }
+      ],
       "zh": "继美国之后，幕府又与荷兰、俄罗斯、英国和法国签订了类似的条约。这些条约被统称为安政五国条约。",
       "anchors": [
         "安政の五か国条約"
@@ -1447,9 +1823,93 @@
     {
       "id": "015",
       "title": "勅許をめぐる対立",
+      "titleFurigana": [
+        {
+          "start": 0,
+          "end": 2,
+          "reading": "ちょっきょ"
+        },
+        {
+          "start": 6,
+          "end": 8,
+          "reading": "たいりつ"
+        }
+      ],
       "category": "幕末史",
       "isCore": true,
       "ja": "孝明天皇が条約の締結に反対していたにもかかわらず、幕府は天皇の許可を得ないまま調印に踏み切った。これをめぐって、朝廷と幕府の対立が深まった。",
+      "furigana": [
+        {
+          "start": 0,
+          "end": 4,
+          "reading": "こうめいてんのう"
+        },
+        {
+          "start": 5,
+          "end": 7,
+          "reading": "じょうやく"
+        },
+        {
+          "start": 8,
+          "end": 10,
+          "reading": "ていけつ"
+        },
+        {
+          "start": 11,
+          "end": 13,
+          "reading": "はんたい"
+        },
+        {
+          "start": 25,
+          "end": 27,
+          "reading": "ばくふ"
+        },
+        {
+          "start": 28,
+          "end": 30,
+          "reading": "てんのう"
+        },
+        {
+          "start": 31,
+          "end": 33,
+          "reading": "きょか"
+        },
+        {
+          "start": 34,
+          "end": 35,
+          "reading": "え"
+        },
+        {
+          "start": 39,
+          "end": 41,
+          "reading": "ちょういん"
+        },
+        {
+          "start": 42,
+          "end": 45,
+          "reading": "ふみき"
+        },
+        {
+          "start": 56,
+          "end": 58,
+          "reading": "ちょうてい"
+        },
+        {
+          "start": 59,
+          "end": 61,
+          "reading": "ばくふ"
+        },
+        {
+          "start": 62,
+          "end": 64,
+          "reading": "たいりつ"
+        },
+        {
+          "start": 65,
+          "end": 66,
+          "reading": "ふか"
+        }
+      ],
       "zh": "尽管孝明天皇反对签订条约，幕府还是在没有获得天皇许可的情况下决定签署条约。围绕此事，朝廷与幕府的对立进一步加深。",
       "anchors": [
         "孝明天皇",
@@ -1806,9 +2266,113 @@
     {
       "id": "016",
       "title": "安政の大獄",
+      "titleFurigana": [
+        {
+          "start": 0,
+          "end": 2,
+          "reading": "あんせい"
+        },
+        {
+          "start": 3,
+          "end": 5,
+          "reading": "たいごく"
+        }
+      ],
       "category": "幕末史",
       "isCore": true,
       "ja": "大老の井伊直弼は、幕府の政策に反対する人々を厳しく取り締まった。安政の大獄と呼ばれるこの弾圧によって、吉田松陰や橋本左内らが処刑された。",
+      "furigana": [
+        {
+          "start": 0,
+          "end": 2,
+          "reading": "たいろう"
+        },
+        {
+          "start": 3,
+          "end": 5,
+          "reading": "いい"
+        },
+        {
+          "start": 5,
+          "end": 7,
+          "reading": "なおすけ"
+        },
+        {
+          "start": 9,
+          "end": 11,
+          "reading": "ばくふ"
+        },
+        {
+          "start": 12,
+          "end": 14,
+          "reading": "せいさく"
+        },
+        {
+          "start": 15,
+          "end": 17,
+          "reading": "はんたい"
+        },
+        {
+          "start": 19,
+          "end": 21,
+          "reading": "ひとびと"
+        },
+        {
+          "start": 22,
+          "end": 23,
+          "reading": "きび"
+        },
+        {
+          "start": 25,
+          "end": 28,
+          "reading": "とりし"
+        },
+        {
+          "start": 32,
+          "end": 34,
+          "reading": "あんせい"
+        },
+        {
+          "start": 35,
+          "end": 37,
+          "reading": "たいごく"
+        },
+        {
+          "start": 38,
+          "end": 39,
+          "reading": "よ"
+        },
+        {
+          "start": 44,
+          "end": 46,
+          "reading": "だんあつ"
+        },
+        {
+          "start": 51,
+          "end": 53,
+          "reading": "よしだ"
+        },
+        {
+          "start": 53,
+          "end": 55,
+          "reading": "しょういん"
+        },
+        {
+          "start": 56,
+          "end": 58,
+          "reading": "はしもと"
+        },
+        {
+          "start": 58,
+          "end": 60,
+          "reading": "さない"
+        },
+        {
+          "start": 62,
+          "end": 64,
+          "reading": "しょけい"
+        }
+      ],
       "zh": "大老井伊直弼严厉镇压反对幕府政策的人们。在这场被称为安政大狱的镇压中，吉田松阴、桥本左内等人被处死。",
       "anchors": [
         "井伊直弼",
@@ -2141,9 +2705,128 @@
     {
       "id": "017",
       "title": "海底の磁気異常",
+      "titleFurigana": [
+        {
+          "start": 0,
+          "end": 2,
+          "reading": "かいてい"
+        },
+        {
+          "start": 3,
+          "end": 5,
+          "reading": "じき"
+        },
+        {
+          "start": 5,
+          "end": 7,
+          "reading": "いじょう"
+        }
+      ],
       "category": "地球科学",
       "isCore": false,
       "ja": "海嶺でマグマが冷えて固まる際、岩石にはその当時の地磁気の向きが記録される。海底に残された磁気の縞模様は、海洋底の拡大を裏付ける重要な証拠となった。",
+      "furigana": [
+        {
+          "start": 0,
+          "end": 2,
+          "reading": "かいれい"
+        },
+        {
+          "start": 7,
+          "end": 8,
+          "reading": "ひ"
+        },
+        {
+          "start": 10,
+          "end": 11,
+          "reading": "かた"
+        },
+        {
+          "start": 13,
+          "end": 14,
+          "reading": "さい"
+        },
+        {
+          "start": 15,
+          "end": 17,
+          "reading": "がんせき"
+        },
+        {
+          "start": 21,
+          "end": 23,
+          "reading": "とうじ"
+        },
+        {
+          "start": 24,
+          "end": 27,
+          "reading": "ちじき"
+        },
+        {
+          "start": 28,
+          "end": 29,
+          "reading": "む"
+        },
+        {
+          "start": 31,
+          "end": 33,
+          "reading": "きろく"
+        },
+        {
+          "start": 37,
+          "end": 39,
+          "reading": "かいてい"
+        },
+        {
+          "start": 40,
+          "end": 41,
+          "reading": "のこ"
+        },
+        {
+          "start": 44,
+          "end": 46,
+          "reading": "じき"
+        },
+        {
+          "start": 47,
+          "end": 48,
+          "reading": "しま"
+        },
+        {
+          "start": 48,
+          "end": 50,
+          "reading": "もよう"
+        },
+        {
+          "start": 52,
+          "end": 54,
+          "reading": "かいよう"
+        },
+        {
+          "start": 54,
+          "end": 55,
+          "reading": "そこ"
+        },
+        {
+          "start": 56,
+          "end": 58,
+          "reading": "かくだい"
+        },
+        {
+          "start": 59,
+          "end": 61,
+          "reading": "うらづ"
+        },
+        {
+          "start": 63,
+          "end": 65,
+          "reading": "じゅうよう"
+        },
+        {
+          "start": 66,
+          "end": 68,
+          "reading": "しょうこ"
+        }
+      ],
       "zh": "在大洋中脊的岩浆冷却凝固时，当时地磁场的方向会被记录在岩石中。留存在海底的磁性条带成为证实海底扩张的重要证据。",
       "anchors": [
         "海嶺",
@@ -2521,9 +3204,138 @@
     {
       "id": "018",
       "title": "憲法改正の手続き",
+      "titleFurigana": [
+        {
+          "start": 0,
+          "end": 2,
+          "reading": "けんぽう"
+        },
+        {
+          "start": 2,
+          "end": 4,
+          "reading": "かいせい"
+        },
+        {
+          "start": 5,
+          "end": 7,
+          "reading": "てつづ"
+        }
+      ],
       "category": "法律",
       "isCore": false,
       "ja": "日本国憲法第96条によれば、憲法を改正するには、衆参両院それぞれの総議員の三分の二以上の賛成に加え、国民投票で過半数の賛成を得る必要がある。",
+      "furigana": [
+        {
+          "start": 0,
+          "end": 3,
+          "reading": "にほんこく"
+        },
+        {
+          "start": 3,
+          "end": 5,
+          "reading": "けんぽう"
+        },
+        {
+          "start": 5,
+          "end": 6,
+          "reading": "だい"
+        },
+        {
+          "start": 8,
+          "end": 9,
+          "reading": "じょう"
+        },
+        {
+          "start": 14,
+          "end": 16,
+          "reading": "けんぽう"
+        },
+        {
+          "start": 17,
+          "end": 19,
+          "reading": "かいせい"
+        },
+        {
+          "start": 24,
+          "end": 26,
+          "reading": "しゅうさん"
+        },
+        {
+          "start": 26,
+          "end": 28,
+          "reading": "りょういん"
+        },
+        {
+          "start": 33,
+          "end": 34,
+          "reading": "そう"
+        },
+        {
+          "start": 34,
+          "end": 36,
+          "reading": "ぎいん"
+        },
+        {
+          "start": 37,
+          "end": 38,
+          "reading": "さん"
+        },
+        {
+          "start": 38,
+          "end": 39,
+          "reading": "ぶん"
+        },
+        {
+          "start": 40,
+          "end": 41,
+          "reading": "に"
+        },
+        {
+          "start": 41,
+          "end": 43,
+          "reading": "いじょう"
+        },
+        {
+          "start": 44,
+          "end": 46,
+          "reading": "さんせい"
+        },
+        {
+          "start": 47,
+          "end": 48,
+          "reading": "くわ"
+        },
+        {
+          "start": 50,
+          "end": 52,
+          "reading": "こくみん"
+        },
+        {
+          "start": 52,
+          "end": 54,
+          "reading": "とうひょう"
+        },
+        {
+          "start": 55,
+          "end": 58,
+          "reading": "かはんすう"
+        },
+        {
+          "start": 59,
+          "end": 61,
+          "reading": "さんせい"
+        },
+        {
+          "start": 62,
+          "end": 63,
+          "reading": "え"
+        },
+        {
+          "start": 64,
+          "end": 66,
+          "reading": "ひつよう"
+        }
+      ],
       "zh": "根据日本国宪法第96条，要修改宪法，除了需要众参两院各自全体议员三分之二以上的赞成，还需要在全民公投中获得过半数的赞成。",
       "anchors": [
         "憲法96条",
@@ -2897,9 +3709,43 @@
     {
       "id": "019",
       "title": "方丈記",
+      "titleFurigana": [
+        {
+          "start": 0,
+          "end": 2,
+          "reading": "ほうじょう"
+        },
+        {
+          "start": 2,
+          "end": 3,
+          "reading": "き"
+        }
+      ],
       "category": "文学",
       "isCore": false,
       "ja": "ゆく河の流れは絶えずして、しかも、もとの水にあらず。",
+      "furigana": [
+        {
+          "start": 2,
+          "end": 3,
+          "reading": "かわ"
+        },
+        {
+          "start": 4,
+          "end": 5,
+          "reading": "なが"
+        },
+        {
+          "start": 7,
+          "end": 8,
+          "reading": "た"
+        },
+        {
+          "start": 20,
+          "end": 21,
+          "reading": "みず"
+        }
+      ],
       "zh": "流逝的河水永不停息，然而已不是原来的水了。",
       "anchors": [
         "鴨長明",
@@ -3077,9 +3923,83 @@
     {
       "id": "020",
       "title": "反対方向の電車",
+      "titleFurigana": [
+        {
+          "start": 0,
+          "end": 2,
+          "reading": "はんたい"
+        },
+        {
+          "start": 2,
+          "end": 4,
+          "reading": "ほうこう"
+        },
+        {
+          "start": 5,
+          "end": 7,
+          "reading": "でんしゃ"
+        }
+      ],
       "category": "生活叙事",
       "isCore": false,
       "ja": "電車に乗ってしばらくしてから、反対方向に向かっていることに気がついた。慌てて降りようとしたものの、次の駅まではまだかなり時間がかかりそうだった。",
+      "furigana": [
+        {
+          "start": 0,
+          "end": 2,
+          "reading": "でんしゃ"
+        },
+        {
+          "start": 3,
+          "end": 4,
+          "reading": "の"
+        },
+        {
+          "start": 15,
+          "end": 17,
+          "reading": "はんたい"
+        },
+        {
+          "start": 17,
+          "end": 19,
+          "reading": "ほうこう"
+        },
+        {
+          "start": 20,
+          "end": 21,
+          "reading": "む"
+        },
+        {
+          "start": 29,
+          "end": 30,
+          "reading": "き"
+        },
+        {
+          "start": 35,
+          "end": 36,
+          "reading": "あわ"
+        },
+        {
+          "start": 38,
+          "end": 39,
+          "reading": "お"
+        },
+        {
+          "start": 49,
+          "end": 50,
+          "reading": "つぎ"
+        },
+        {
+          "start": 51,
+          "end": 52,
+          "reading": "えき"
+        },
+        {
+          "start": 60,
+          "end": 62,
+          "reading": "じかん"
+        }
+      ],
       "zh": "坐上电车过了一会儿，才发现自己正在向相反的方向行驶。虽然想赶紧下车，但距离下一站似乎还需要相当长的时间。",
       "anchors": [
         "反対方向",

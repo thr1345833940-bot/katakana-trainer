@@ -30,6 +30,12 @@ export interface StudyDetails {
   source?: StudySource;
 }
 
+export interface FuriganaAnnotation {
+  start: number;
+  end: number;
+  reading: string;
+}
+
 export interface Clip {
   startSec: number;
   endSec: number;
@@ -56,7 +62,9 @@ interface ParagraphTiming extends Clip {
 export interface StudySegment extends Clip {
   id: string;
   title: string;
+  titleFurigana?: FuriganaAnnotation[];
   ja: string;
+  furigana?: FuriganaAnnotation[];
   zh?: string;
   category: string;
   theme?: string;
@@ -114,6 +122,7 @@ export interface StudyProgress {
   sentence?: number | null;
   loopRepeats?: number | null;
   loopIntervalSec?: number;
+  furiganaVisible?: boolean;
   attempts?: Record<string, DictationAttempt>;
 }
 
@@ -202,13 +211,31 @@ function validTimeline(value: unknown, length: number, duration: number) {
   return true;
 }
 
+function validFurigana(value: unknown, text: string) {
+  if (value === undefined) return true;
+  if (!Array.isArray(value)) return false;
+  const chars = Array.from(text);
+  let previousEnd = 0;
+  for (const annotation of value) {
+    if (!object(annotation) || typeof annotation.start !== 'number' || typeof annotation.end !== 'number' ||
+      !Number.isInteger(annotation.start) || !Number.isInteger(annotation.end) ||
+      !nonempty(annotation.reading) || !/^[ぁ-ゖゔー]+$/u.test(annotation.reading) ||
+      annotation.start < previousEnd || annotation.start < 0 || annotation.end <= annotation.start ||
+      annotation.end > chars.length || !/[\u3400-\u4dbf\u4e00-\u9fff\uf900-\ufaff々]/u.test(
+        chars.slice(annotation.start, annotation.end).join(''))) return false;
+    previousEnd = annotation.end;
+  }
+  return true;
+}
+
 function validSegment(value: unknown, duration: number): value is StudySegment {
   if (!object(value) || !nonempty(value.id) || !segmentId.test(value.id) ||
       !nonempty(value.title) || !nonempty(value.ja) || !nonempty(value.category) ||
       !isClip(value, duration)) return false;
   return ['zh', 'theme', 'sourceType', 'sourceNote'].every(key => optionalString(value[key])) &&
     ['anchors', 'expressions', 'tags'].every(key => optionalStrings(value[key])) &&
-    validDetails(value.studyDetails) && validTimeline(value.timeline, Array.from(value.ja).length, duration);
+    validDetails(value.studyDetails) && validTimeline(value.timeline, Array.from(value.ja).length, duration) &&
+    validFurigana(value.titleFurigana, value.title) && validFurigana(value.furigana, value.ja);
 }
 
 export function parseStudyBatch(value: unknown): StudyBatch {
