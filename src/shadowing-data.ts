@@ -112,6 +112,8 @@ export interface StudyProgress {
   mastery?: Mastery;
   position?: number;
   sentence?: number | null;
+  loopRepeats?: number | null;
+  loopIntervalSec?: number;
   attempts?: Record<string, DictationAttempt>;
 }
 
