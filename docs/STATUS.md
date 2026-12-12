@@ -1,4 +1,4 @@
-# 当前版本 · v0.3.1
+# 当前版本 · v0.4.0
 
 已部署到 GitHub Pages。推送 main 自动构建和测试，定期任务刷新公共词库。
 
@@ -11,16 +11,22 @@
 | 发布记录 | [GitHub Releases](https://github.com/thr1345833940-bot/katakana-trainer/releases) |
 | 验收 | [测试与验收](TESTING.md) |
 
-## v0.3.0 · 跟读・听写
+## v0.4.0 · 日语汉字注音
 
-- [跟读・听写](https://thr1345833940-bot.github.io/katakana-trainer/#shadowing)新增 20 条材料和两份授权发布的原始录音。学习、跟读、背诵和听写共用条目与播放位置，收藏、熟练度和听写留在当前浏览器。
-- 段落边界由 FFmpeg 长停顿和本机 Qwen3-ForcedAligner 交叉核对。38 句提供同步高亮、单句播放和逐句听写，词级数据保留供复核。[时间轴与资源维护](SHADOWING.md)
-- 训练器使用静态资源和浏览器本地存储。现有生产 Worker 继续为片假名训练提供 v1/v2 云同步。
+- 20 条材料的标题和原文均提供可切换的平假名注音。原文、段落及句子时间轴保持不变；注音开关按材料保存在本机。
+- 听写在提交或主动查看答案前隐藏原文、标题和注音。
+- [PR #7](https://github.com/thr1345833940-bot/katakana-trainer/pull/7) 已合并。GitHub Actions 通过 29 项单元测试、56 项移动／桌面 Chromium 用例及 Pages 部署；线上版本和注音资源已核对。[验收记录](TESTING.md)
 
 ## v0.3.1 · 循环播放
 
 - 播放器新增每条材料独立的额外循环次数和间隔设置。默认不限次数、无间隔。
 - Mac 本地生产构建通过。GitHub Actions PR #6 的 29 项单元测试和 56 项移动／桌面 Chromium 用例通过。
+
+## v0.3.0 · 跟读・听写
+
+- [跟读・听写](https://thr1345833940-bot.github.io/katakana-trainer/#shadowing)新增 20 条材料和两份授权发布的原始录音。学习、跟读、背诵和听写共用条目与播放位置，收藏、熟练度和听写留在当前浏览器。
+- 段落边界由 FFmpeg 长停顿和本机 Qwen3-ForcedAligner 交叉核对。38 句提供同步高亮、单句播放和逐句听写，词级数据保留供复核。[时间轴与资源维护](SHADOWING.md)
+- 训练器使用静态资源和浏览器本地存储。现有生产 Worker 继续为片假名训练提供 v1/v2 云同步。
 
 ## v0.2.0 · 2026-12-09
 

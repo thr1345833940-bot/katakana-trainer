@@ -1,5 +1,14 @@
 # 测试与验收
 
+## 2026-12-12 · v0.4.0 日语汉字注音
+
+- Mac 上 `npm run build` 通过，包含 TypeScript 检查。本机未运行测试套件。
+- 核对 20 条材料，共 342 个不重叠注音区间；每条日语标题和原文中的汉字均有平假名读音。所有 290 个正文注音区间都位于一个句子时间范围内。
+- 对比 `origin/main` 中的原始清单，标题、正文、详情、原始音频引用及时间轴字段均未改写。
+- PR #7 的 GitHub Actions 通过 29 项单元测试、56 项移动／桌面 Chromium 用例及生产构建。[运行记录](https://github.com/thr1345833940-bot/katakana-trainer/actions/runs/48954583718)
+- 合并后 main Actions 再次通过 29 项单元测试、56 项 Chromium 用例、生产构建和 Pages 部署。[运行记录](https://github.com/thr1345833940-bot/katakana-trainer/actions/runs/48954822487)。公共词库上游下载失败时，流程使用已提交的快照继续发布。
+- 线上首页、主脚本、跟读模块脚本与样式、batch-001 清单均返回 HTTP 200；已确认版本为 v0.4.0，线上脚本包含注音开关和 ruby 样式，清单中有标题及正文注音。
+
 ## 2026-12-12 · v0.3.1 循环播放
 
 - Mac 上 TypeScript 与 Vite 生产构建通过。未新增或运行本机测试用例。
