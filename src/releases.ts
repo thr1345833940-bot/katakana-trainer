@@ -4,6 +4,13 @@ export const appVersion = 'v' + pkg.version;
 
 export const releases = [
   {
+    version: 'v0.3.1', date: '2026-12-12', title: '自定义跟读循环',
+    changes: [
+      '每条跟读与听写材料可设置额外循环次数和两次播放之间的间隔。',
+      '默认保持不限循环次数和无间隔，并保存材料各自的循环设置。',
+    ],
+  },
+  {
     version: 'v0.3.0', date: '2026-12-12', title: '跟读・听写与日语短篇资料库',
     changes: [
       '新增学习、跟读、背诵和听写，内置两批共 20 条日语短篇、中文译文、注解与原始音频。',

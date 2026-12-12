@@ -79,6 +79,8 @@
 .study-deck { display: grid; gap: 10px; }
 .study-playline { gap: 7px; }
 .study-playline label { margin-left: auto; }
+.study-loop-options { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.study-loop-options label { margin: 0; }
 .study-loop[aria-pressed="true"] { background: var(--surface-strong); border-color: var(--green); }
 .study-scrub { display: grid; grid-template-columns: 3ch minmax(0, 1fr) 3ch; align-items: center; column-gap: 10px; }
 .study-scrub span { color: var(--muted); font-size: 12px; font-variant-numeric: tabular-nums; }
@@ -125,6 +127,8 @@
 }
 @media (max-width: 355px) {
   .study-playline label { margin-left: 0; }
+  .study-loop-options { flex: 1 1 100%; }
+  .study-loop-options label { flex: 1 1 105px; }
   .study-material > .segments { gap: 3px; }
   .study-material > .segments button { flex-basis: 55px; }
 }

@@ -134,7 +134,6 @@ export function StudyMaterial({ item, mode, progress, update, onMode, onBack, pr
   const paragraph = segment.timeline ?? segment;
   const [sentenceIndex, setSentenceIndex] = useState<number | null>(
     typeof progress.sentence === 'number' && sentences[progress.sentence] ? progress.sentence : null);
-  const [loop, setLoop] = useState(false);
   const [speed, setSpeed] = useState(1);
   const [reciteVisible, setReciteVisible] = useState(false);
   const [url, setUrl] = useState(typeof item.audio === 'string' ? item.audio : '');
@@ -150,6 +149,13 @@ export function StudyMaterial({ item, mode, progress, update, onMode, onBack, pr
   const elapsed = Math.min(clip.endSec - clip.startSec, Math.max(0, player.position - clip.startSec));
   const answer = sentence ? sentenceText(segment, sentence) : segment.ja;
   const matched = attempt.submitted !== undefined && comparableDictation(attempt.submitted) === comparableDictation(answer);
+  const loopRepeats = progress.loopRepeats ?? null;
+  const loopIntervalSec = progress.loopIntervalSec ?? 0;
+
+  function updateLoop(repeats: number | null, intervalSec: number) {
+    update({ loopRepeats: repeats, loopIntervalSec: intervalSec });
+    player.setLoop(player.loopActive, repeats, intervalSec);
+  }
 
   useEffect(() => {
     if (typeof item.audio === 'string') { setUrl(item.audio); return; }
@@ -216,10 +222,25 @@ export function StudyMaterial({ item, mode, progress, update, onMode, onBack, pr
           player.seek(clip.startSec);
           player.play();
         }}><RotateCcw size={17} /></Button>
-        <Button className="study-loop" aria-pressed={loop} onClick={() => {
-          player.setLoop(!loop);
-          setLoop(!loop);
+        <Button className="study-loop" aria-pressed={player.loopActive} onClick={() => {
+          player.setLoop(!player.loopActive, loopRepeats, loopIntervalSec);
         }}><Repeat2 size={17} />循环</Button>
+        <div className="study-loop-options">
+          <label>循环次数<select aria-label="循环次数" value={loopRepeats === null ? 'unlimited' : String(loopRepeats)}
+            onChange={event => {
+              const value = event.currentTarget.value;
+              updateLoop(value === 'unlimited' ? null : Number(value), loopIntervalSec);
+            }}>
+            <option value="unlimited">不限</option>
+            {[1, 2, 3, 5, 10].map(count => <option key={count} value={count}>额外 {count} 次</option>)}
+          </select></label>
+          <label>循环间隔<select aria-label="循环间隔" value={loopIntervalSec} onChange={event => {
+            updateLoop(loopRepeats, Number(event.currentTarget.value));
+          }}>
+            {[0, 0.5, 1, 2, 3, 5, 10].map(seconds =>
+              <option key={seconds} value={seconds}>{seconds === 0 ? '无间隔' : seconds + ' 秒'}</option>)}
+          </select></label>
+        </div>
         <label>速度<select value={speed} onChange={event => {
           const value = Number(event.currentTarget.value);
           setSpeed(value);
