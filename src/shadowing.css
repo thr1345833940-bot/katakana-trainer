@@ -67,6 +67,7 @@
 .study-queue { color: var(--muted); font-size: 13px; font-variant-numeric: tabular-nums; }
 .study-material-header { gap: 10px 16px; align-items: flex-end; margin-bottom: 18px; }
 .study-material-header h1 { font-size: clamp(23px, 4vw, 38px); letter-spacing: -.015em; }
+.study-material-header h1 rt { color: var(--muted); font-size: .45em; letter-spacing: 0; line-height: 1; }
 .study-material-header p { color: var(--muted); font-size: 12px; margin-bottom: 4px; }
 .study-personal { gap: 8px; align-items: flex-end; }
 .study-personal label, .study-playline label, .study-sentence-controls label {
@@ -87,8 +88,14 @@
 .study-scrub input { width: 100%; margin: 0; min-height: 28px; accent-color: var(--green); }
 .study-sentence-controls .button { min-height: 39px; }
 .study-reading, .study-recite { margin-top: 12px; }
-.study-reading h2, .study-dictation > label { margin-bottom: 9px; font-size: 14px; color: var(--muted); font-weight: 650; }
+.study-reading h2, .study-answer-heading h2, .study-dictation > label { margin-bottom: 9px; font-size: 14px; color: var(--muted); font-weight: 650; }
+.study-reading-header, .study-answer-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+.study-reading-header h2, .study-answer-heading h2 { margin-bottom: 9px; }
+.study-furigana-toggle { min-height: 35px; gap: 5px; padding-inline: 9px; color: var(--muted); font-size: 12px; }
+.study-furigana-toggle[aria-pressed="true"] { color: var(--green); background: var(--surface); }
 .study-japanese { font-size: clamp(18px, 2.5vw, 23px); line-height: 1.95; letter-spacing: .018em; white-space: pre-wrap; overflow-wrap: anywhere; }
+.study-japanese ruby { ruby-position: over; ruby-align: center; }
+.study-japanese rt { color: var(--muted); font-size: .52em; font-weight: 450; letter-spacing: 0; line-height: 1; }
 .study-sentence {
   display: inline; border: 0; background: transparent; border-radius: 3px;
   padding: 0; text-align: inherit; line-height: inherit; letter-spacing: inherit;

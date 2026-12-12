@@ -132,6 +132,8 @@ export default function Shadowing({ storage }: { storage: Storage }) {
           alignment: value.manifest.format === 'shadowing-test-fixture' ? official.alignment : value.manifest.alignment,
           segments: value.manifest.segments.map((segment, index) => ({
             ...segment, timeline: segment.timeline ?? official.segments[index].timeline,
+            titleFurigana: segment.titleFurigana ?? official.segments[index].titleFurigana,
+            furigana: segment.furigana ?? official.segments[index].furigana,
           })),
         };
       }

@@ -1,11 +1,11 @@
 import { Fragment, useEffect, useState } from 'react';
-import { ArrowLeft, ChevronLeft, ChevronRight, Pause, Play, Repeat2, RotateCcw, Star } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Languages, Pause, Play, Repeat2, RotateCcw, Star } from 'lucide-react';
 import Markdown from 'react-markdown';
 import { Button, Message, Segments } from './ui';
 import { useStudyAudio } from './shadowing-audio';
 import {
   comparableDictation, emptyAttempt, expressionGroups, sentenceText,
-  type Clip, type DictationAttempt, type Mastery, type SentenceTiming, type StudyExpression,
+  type Clip, type DictationAttempt, type FuriganaAnnotation, type Mastery, type SentenceTiming, type StudyExpression,
   type StudyItem, type StudyMode, type StudyProgress,
 } from './shadowing-data';
 
@@ -31,6 +31,30 @@ function clock(seconds: number) {
 
 function MarkdownText({ text }: { text: string }) {
   return <div className="study-markdown"><Markdown skipHtml>{text}</Markdown></div>;
+}
+
+function JapaneseWithFurigana({ text, annotations, visible, offset = 0 }:
+  { text: string; annotations?: FuriganaAnnotation[]; visible: boolean; offset?: number }) {
+  if (!visible || !annotations?.length) return <>{text}</>;
+  const chars = Array.from(text);
+  const relevant = annotations.filter(value => value.start >= offset && value.end <= offset + chars.length);
+  const parts: React.ReactNode[] = [];
+  let cursor = 0;
+  for (const annotation of relevant) {
+    const start = annotation.start - offset;
+    const end = annotation.end - offset;
+    if (start < cursor || start < 0 || end > chars.length) continue;
+    if (start > cursor) parts.push(chars.slice(cursor, start).join(''));
+    parts.push(<ruby key={annotation.start}>{chars.slice(start, end).join('')}<rt>{annotation.reading}</rt></ruby>);
+    cursor = end;
+  }
+  if (cursor < chars.length) parts.push(chars.slice(cursor).join(''));
+  return <>{parts}</>;
+}
+
+function FuriganaToggle({ visible, onChange }: { visible: boolean; onChange: () => void }) {
+  return <Button variant="quiet" className="study-furigana-toggle" aria-label="汉字注音" aria-pressed={visible}
+    onClick={onChange}><Languages size={16} />注音 {visible ? '开' : '关'}</Button>;
 }
 
 function Details({ title, open, children }: { title: string; open: boolean; children: React.ReactNode }) {
@@ -100,18 +124,26 @@ function audioClip(paragraph: Clip, sentence: SentenceTiming | undefined): Clip 
   return sentence ? { startSec: sentence.playStartSec, endSec: sentence.playEndSec } : paragraph;
 }
 
-function JapaneseText({ item, sentences, position, jump }:
-  { item: StudyItem; sentences: SentenceTiming[]; position: number; jump: (index: number) => void }) {
-  if (!sentences.length) return <div className="study-japanese" lang="ja"><MarkdownText text={item.segment.ja} /></div>;
+function JapaneseText({ item, sentences, position, jump, furiganaVisible }:
+  { item: StudyItem; sentences: SentenceTiming[]; position: number; jump: (index: number) => void; furiganaVisible: boolean }) {
+  if (!sentences.length) return <div className="study-japanese" lang="ja">
+    <JapaneseWithFurigana text={item.segment.ja} annotations={item.segment.furigana} visible={furiganaVisible} />
+  </div>;
   const text = Array.from(item.segment.ja);
   return <p className="study-japanese" lang="ja">
     {sentences.map((sentence, index) => <Fragment key={sentence.charStart}>
-      {text.slice(index ? sentences[index - 1].charEnd : 0, sentence.charStart).join('')}
+      <JapaneseWithFurigana text={text.slice(index ? sentences[index - 1].charEnd : 0, sentence.charStart).join('')}
+        annotations={item.segment.furigana} visible={furiganaVisible} offset={index ? sentences[index - 1].charEnd : 0} />
       <button type="button" className="study-sentence"
+        aria-label={sentenceText(item.segment, sentence)}
         data-current={position >= sentence.startSec && position < sentence.endSec ? 'true' : undefined}
-        title={'播放第 ' + (index + 1) + ' 句'} onClick={() => jump(index)}>{sentenceText(item.segment, sentence)}</button>
+        title={'播放第 ' + (index + 1) + ' 句'} onClick={() => jump(index)}>
+        <JapaneseWithFurigana text={sentenceText(item.segment, sentence)} annotations={item.segment.furigana}
+          visible={furiganaVisible} offset={sentence.charStart} />
+      </button>
     </Fragment>)}
-    {text.slice(sentences[sentences.length - 1].charEnd).join('')}
+    <JapaneseWithFurigana text={text.slice(sentences[sentences.length - 1].charEnd).join('')}
+      annotations={item.segment.furigana} visible={furiganaVisible} offset={sentences[sentences.length - 1].charEnd} />
   </p>;
 }
 
@@ -144,6 +176,8 @@ export function StudyMaterial({ item, mode, progress, update, onMode, onBack, pr
   const attempt = progress.attempts?.[attemptKey] ?? emptyAttempt;
   const dictating = mode === 'dictation';
   const answerVisible = !!attempt.revealed || attempt.submitted !== undefined;
+  const hasFurigana = !!(segment.titleFurigana?.length || segment.furigana?.length);
+  const furiganaVisible = progress.furiganaVisible ?? true;
   const showTitle = !dictating || answerVisible;
   const showOriginal = mode === 'learn' || mode === 'shadow' || (mode === 'recite' && reciteVisible);
   const elapsed = Math.min(clip.endSec - clip.startSec, Math.max(0, player.position - clip.startSec));
@@ -193,7 +227,9 @@ export function StudyMaterial({ item, mode, progress, update, onMode, onBack, pr
     <header className="study-material-header">
       <div>
         <p>{showTitle ? [segment.theme ?? batch.theme, segment.category, segment.id].join(' · ') : '听写训练'}</p>
-        <h1 lang={showTitle ? 'ja' : undefined}>{showTitle ? segment.title : '材料 ' + segment.id}</h1>
+        <h1 lang={showTitle ? 'ja' : undefined} aria-label={showTitle ? segment.title : '材料 ' + segment.id}>{showTitle
+          ? <JapaneseWithFurigana text={segment.title} annotations={segment.titleFurigana} visible={furiganaVisible} />
+          : '材料 ' + segment.id}</h1>
       </div>
       <div className="study-personal">
         <Button className="study-favorite" aria-pressed={!!progress.favorite} onClick={() => update({ favorite: !progress.favorite })}>
@@ -280,8 +316,11 @@ export function StudyMaterial({ item, mode, progress, update, onMode, onBack, pr
       </Button>
     </div>}
     {showOriginal && <section className="study-reading" aria-label="日语原文">
-      <h2>日语原文</h2>
-      <JapaneseText item={item} sentences={sentences} position={player.position} jump={index => chooseSentence(index, true)} />
+      <div className="study-reading-header"><h2>日语原文</h2>
+        {hasFurigana && <FuriganaToggle visible={furiganaVisible} onChange={() => update({ furiganaVisible: !furiganaVisible })} />}
+      </div>
+      <JapaneseText item={item} sentences={sentences} position={player.position} furiganaVisible={furiganaVisible}
+        jump={index => chooseSentence(index, true)} />
     </section>}
 
     {dictating && <section className="study-reading study-dictation" aria-label="听写作答">
@@ -299,8 +338,11 @@ export function StudyMaterial({ item, mode, progress, update, onMode, onBack, pr
       {answerVisible && <div className="study-answer">
         <p role="status">{attempt.submitted === undefined ? '已查看答案'
           : (matched ? '和原文一致' : '和原文有出入，请对照原文') + (attempt.peeked ? ' · 提交前已查看答案' : '')}</p>
-        <h2>{sentenceIndex === null ? '日语原文' : '本句原文'}</h2>
-        <div className="study-japanese" lang="ja"><MarkdownText text={answer} /></div>
+        <div className="study-answer-heading"><h2>{sentenceIndex === null ? '日语原文' : '本句原文'}</h2>
+          {hasFurigana && <FuriganaToggle visible={furiganaVisible} onChange={() => update({ furiganaVisible: !furiganaVisible })} />}
+        </div>
+        <div className="study-japanese" lang="ja"><JapaneseWithFurigana text={answer} annotations={segment.furigana}
+          visible={furiganaVisible} offset={sentence?.charStart ?? 0} /></div>
       </div>}
     </section>}
     {(!dictating || answerVisible) && <StudyNotes key={mode} item={item} expanded={mode === 'learn'} />}

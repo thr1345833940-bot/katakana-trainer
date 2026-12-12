@@ -70,9 +70,108 @@
     {
       "id": "001",
       "title": "鎖国と四つの口",
+      "titleFurigana": [
+        {
+          "start": 0,
+          "end": 2,
+          "reading": "さこく"
+        },
+        {
+          "start": 3,
+          "end": 4,
+          "reading": "よっ"
+        },
+        {
+          "start": 6,
+          "end": 7,
+          "reading": "くち"
+        }
+      ],
       "category": "幕末史",
       "isCore": true,
       "ja": "鎖国といっても、日本が海外との交流を完全に断っていたわけではない。長崎、対馬、薩摩、松前という四つの窓口を通じて、対外交流は続けられていた。",
+      "furigana": [
+        {
+          "start": 0,
+          "end": 2,
+          "reading": "さこく"
+        },
+        {
+          "start": 8,
+          "end": 10,
+          "reading": "にほん"
+        },
+        {
+          "start": 11,
+          "end": 13,
+          "reading": "かいがい"
+        },
+        {
+          "start": 15,
+          "end": 17,
+          "reading": "こうりゅう"
+        },
+        {
+          "start": 18,
+          "end": 20,
+          "reading": "かんぜん"
+        },
+        {
+          "start": 21,
+          "end": 22,
+          "reading": "ことわ"
+        },
+        {
+          "start": 33,
+          "end": 35,
+          "reading": "ながさき"
+        },
+        {
+          "start": 36,
+          "end": 38,
+          "reading": "つしま"
+        },
+        {
+          "start": 39,
+          "end": 41,
+          "reading": "さつま"
+        },
+        {
+          "start": 42,
+          "end": 44,
+          "reading": "まつまえ"
+        },
+        {
+          "start": 47,
+          "end": 48,
+          "reading": "よっ"
+        },
+        {
+          "start": 50,
+          "end": 52,
+          "reading": "まどぐち"
+        },
+        {
+          "start": 53,
+          "end": 54,
+          "reading": "つう"
+        },
+        {
+          "start": 57,
+          "end": 59,
+          "reading": "たいがい"
+        },
+        {
+          "start": 59,
+          "end": 61,
+          "reading": "こうりゅう"
+        },
+        {
+          "start": 62,
+          "end": 63,
+          "reading": "つづ"
+        }
+      ],
       "zh": "虽说是锁国，但日本并没有完全断绝与海外的交流。通过长崎、对马、萨摩、松前这四个窗口，对外交流仍在继续。",
       "anchors": [
         "四つの口",
@@ -234,13 +333,13 @@
             "charStart": 20,
             "charEnd": 21,
             "startSec": 3.84,
-            "endSec": 4.0,
+            "endSec": 4,
             "flags": []
           },
           {
             "charStart": 21,
             "charEnd": 23,
-            "startSec": 4.0,
+            "startSec": 4,
             "endSec": 4.32,
             "flags": []
           },
@@ -462,9 +561,113 @@
     {
       "id": "002",
       "title": "異国船打払令",
+      "titleFurigana": [
+        {
+          "start": 0,
+          "end": 6,
+          "reading": "いこくせんうちはらいれい"
+        }
+      ],
       "category": "幕末史",
       "isCore": true,
       "ja": "日本近海に外国船が現れることが増えるにつれて、幕府は対外警戒を強めていった。1825年には異国船打払令を出し、外国船を打ち払うよう諸藩に命じた。",
+      "furigana": [
+        {
+          "start": 0,
+          "end": 2,
+          "reading": "にほん"
+        },
+        {
+          "start": 2,
+          "end": 4,
+          "reading": "きんかい"
+        },
+        {
+          "start": 5,
+          "end": 7,
+          "reading": "がいこく"
+        },
+        {
+          "start": 7,
+          "end": 8,
+          "reading": "せん"
+        },
+        {
+          "start": 9,
+          "end": 10,
+          "reading": "あらわ"
+        },
+        {
+          "start": 15,
+          "end": 16,
+          "reading": "ふ"
+        },
+        {
+          "start": 23,
+          "end": 25,
+          "reading": "ばくふ"
+        },
+        {
+          "start": 26,
+          "end": 28,
+          "reading": "たいがい"
+        },
+        {
+          "start": 28,
+          "end": 30,
+          "reading": "けいかい"
+        },
+        {
+          "start": 31,
+          "end": 32,
+          "reading": "つよ"
+        },
+        {
+          "start": 42,
+          "end": 43,
+          "reading": "ねん"
+        },
+        {
+          "start": 45,
+          "end": 51,
+          "reading": "いこくせんうちはらいれい"
+        },
+        {
+          "start": 52,
+          "end": 53,
+          "reading": "だ"
+        },
+        {
+          "start": 55,
+          "end": 57,
+          "reading": "がいこく"
+        },
+        {
+          "start": 57,
+          "end": 58,
+          "reading": "せん"
+        },
+        {
+          "start": 59,
+          "end": 62,
+          "reading": "うちはら"
+        },
+        {
+          "start": 65,
+          "end": 66,
+          "reading": "しょ"
+        },
+        {
+          "start": 66,
+          "end": 67,
+          "reading": "はん"
+        },
+        {
+          "start": 68,
+          "end": 69,
+          "reading": "めい"
+        }
+      ],
       "zh": "随着出现在日本近海的外国船只越来越多，幕府逐渐加强了对外警戒。1825年，幕府颁布异国船驱逐令，命令各藩驱逐外国船只。",
       "anchors": [
         "1825年",
@@ -837,9 +1040,73 @@
     {
       "id": "003",
       "title": "アヘン戦争の衝撃",
+      "titleFurigana": [
+        {
+          "start": 3,
+          "end": 5,
+          "reading": "せんそう"
+        },
+        {
+          "start": 6,
+          "end": 8,
+          "reading": "しょうげき"
+        }
+      ],
       "category": "幕末史",
       "isCore": true,
       "ja": "幕府にとって大きな衝撃となったのが、アヘン戦争における清の敗北だった。日本も同じような事態に直面するおそれがあったからだ。",
+      "furigana": [
+        {
+          "start": 0,
+          "end": 2,
+          "reading": "ばくふ"
+        },
+        {
+          "start": 6,
+          "end": 7,
+          "reading": "おお"
+        },
+        {
+          "start": 9,
+          "end": 11,
+          "reading": "しょうげき"
+        },
+        {
+          "start": 21,
+          "end": 23,
+          "reading": "せんそう"
+        },
+        {
+          "start": 27,
+          "end": 28,
+          "reading": "しん"
+        },
+        {
+          "start": 29,
+          "end": 31,
+          "reading": "はいぼく"
+        },
+        {
+          "start": 35,
+          "end": 37,
+          "reading": "にほん"
+        },
+        {
+          "start": 38,
+          "end": 39,
+          "reading": "おな"
+        },
+        {
+          "start": 43,
+          "end": 45,
+          "reading": "じたい"
+        },
+        {
+          "start": 46,
+          "end": 48,
+          "reading": "ちょくめん"
+        }
+      ],
       "zh": "对幕府而言，清朝在鸦片战争中的失败构成了巨大的冲击。因为日本也有可能面临类似的局面。",
       "anchors": [
         "アヘン戦争",
@@ -1166,9 +1433,128 @@
     {
       "id": "004",
       "title": "薪水給与令",
+      "titleFurigana": [
+        {
+          "start": 0,
+          "end": 2,
+          "reading": "しんすい"
+        },
+        {
+          "start": 2,
+          "end": 4,
+          "reading": "きゅうよ"
+        },
+        {
+          "start": 4,
+          "end": 5,
+          "reading": "れい"
+        }
+      ],
       "category": "幕末史",
       "isCore": true,
       "ja": "アヘン戦争の影響を受け、幕府は1842年に薪水給与令を出した。外国船を武力で追い払うのではなく、燃料や食料、水などを与えて帰らせる方針に切り替えたのである。",
+      "furigana": [
+        {
+          "start": 3,
+          "end": 5,
+          "reading": "せんそう"
+        },
+        {
+          "start": 6,
+          "end": 8,
+          "reading": "えいきょう"
+        },
+        {
+          "start": 9,
+          "end": 10,
+          "reading": "う"
+        },
+        {
+          "start": 12,
+          "end": 14,
+          "reading": "ばくふ"
+        },
+        {
+          "start": 19,
+          "end": 20,
+          "reading": "ねん"
+        },
+        {
+          "start": 21,
+          "end": 23,
+          "reading": "しんすい"
+        },
+        {
+          "start": 23,
+          "end": 25,
+          "reading": "きゅうよ"
+        },
+        {
+          "start": 25,
+          "end": 26,
+          "reading": "れい"
+        },
+        {
+          "start": 27,
+          "end": 28,
+          "reading": "だ"
+        },
+        {
+          "start": 31,
+          "end": 33,
+          "reading": "がいこく"
+        },
+        {
+          "start": 33,
+          "end": 34,
+          "reading": "せん"
+        },
+        {
+          "start": 35,
+          "end": 37,
+          "reading": "ぶりょく"
+        },
+        {
+          "start": 38,
+          "end": 41,
+          "reading": "おいはら"
+        },
+        {
+          "start": 48,
+          "end": 50,
+          "reading": "ねんりょう"
+        },
+        {
+          "start": 51,
+          "end": 53,
+          "reading": "しょくりょう"
+        },
+        {
+          "start": 54,
+          "end": 55,
+          "reading": "みず"
+        },
+        {
+          "start": 58,
+          "end": 59,
+          "reading": "あた"
+        },
+        {
+          "start": 61,
+          "end": 62,
+          "reading": "かえ"
+        },
+        {
+          "start": 65,
+          "end": 67,
+          "reading": "ほうしん"
+        },
+        {
+          "start": 68,
+          "end": 71,
+          "reading": "きりか"
+        }
+      ],
       "zh": "受到鸦片战争的影响，幕府于1842年颁布薪水供给令。不再以武力驱逐外国船只，而是转变为提供燃料、食物和水等物资，使其离开的方针。",
       "anchors": [
         "1842年",
@@ -1568,9 +1954,108 @@
     {
       "id": "005",
       "title": "アメリカが日本に接近した理由",
+      "titleFurigana": [
+        {
+          "start": 5,
+          "end": 7,
+          "reading": "にほん"
+        },
+        {
+          "start": 8,
+          "end": 10,
+          "reading": "せっきん"
+        },
+        {
+          "start": 12,
+          "end": 14,
+          "reading": "りゆう"
+        }
+      ],
       "category": "幕末史",
       "isCore": true,
       "ja": "アメリカは、中国との間に蒸気船による太平洋航路を開こうとしていた。そのため、石炭や食料を補給できる中継地として、日本の重要性が高まっていた。",
+      "furigana": [
+        {
+          "start": 6,
+          "end": 8,
+          "reading": "ちゅうごく"
+        },
+        {
+          "start": 10,
+          "end": 11,
+          "reading": "あいだ"
+        },
+        {
+          "start": 12,
+          "end": 14,
+          "reading": "じょうき"
+        },
+        {
+          "start": 14,
+          "end": 15,
+          "reading": "せん"
+        },
+        {
+          "start": 18,
+          "end": 21,
+          "reading": "たいへいよう"
+        },
+        {
+          "start": 21,
+          "end": 23,
+          "reading": "こうろ"
+        },
+        {
+          "start": 24,
+          "end": 25,
+          "reading": "ひら"
+        },
+        {
+          "start": 38,
+          "end": 40,
+          "reading": "せきたん"
+        },
+        {
+          "start": 41,
+          "end": 43,
+          "reading": "しょくりょう"
+        },
+        {
+          "start": 44,
+          "end": 46,
+          "reading": "ほきゅう"
+        },
+        {
+          "start": 49,
+          "end": 51,
+          "reading": "ちゅうけい"
+        },
+        {
+          "start": 51,
+          "end": 52,
+          "reading": "ち"
+        },
+        {
+          "start": 56,
+          "end": 58,
+          "reading": "にほん"
+        },
+        {
+          "start": 59,
+          "end": 61,
+          "reading": "じゅうよう"
+        },
+        {
+          "start": 61,
+          "end": 62,
+          "reading": "せい"
+        },
+        {
+          "start": 63,
+          "end": 64,
+          "reading": "たか"
+        }
+      ],
       "zh": "美国当时正试图开辟与中国之间的蒸汽船太平洋航线。因此，日本作为能够补充煤炭和食物的中转地，其重要性不断提高。",
       "anchors": [
         "蒸気船",
@@ -1951,9 +2436,88 @@
     {
       "id": "006",
       "title": "黒船来航",
+      "titleFurigana": [
+        {
+          "start": 0,
+          "end": 2,
+          "reading": "くろふね"
+        },
+        {
+          "start": 2,
+          "end": 4,
+          "reading": "らいこう"
+        }
+      ],
       "category": "幕末史",
       "isCore": true,
       "ja": "1853年、ペリーは四隻の軍艦を率いて浦賀沖に現れた。幕府はアメリカ大統領フィルモアの国書を受け取らざるを得なかった。",
+      "furigana": [
+        {
+          "start": 4,
+          "end": 5,
+          "reading": "ねん"
+        },
+        {
+          "start": 10,
+          "end": 11,
+          "reading": "よん"
+        },
+        {
+          "start": 11,
+          "end": 12,
+          "reading": "せき"
+        },
+        {
+          "start": 13,
+          "end": 15,
+          "reading": "ぐんかん"
+        },
+        {
+          "start": 16,
+          "end": 17,
+          "reading": "ひき"
+        },
+        {
+          "start": 19,
+          "end": 21,
+          "reading": "うらが"
+        },
+        {
+          "start": 21,
+          "end": 22,
+          "reading": "おき"
+        },
+        {
+          "start": 23,
+          "end": 24,
+          "reading": "あらわ"
+        },
+        {
+          "start": 27,
+          "end": 29,
+          "reading": "ばくふ"
+        },
+        {
+          "start": 34,
+          "end": 37,
+          "reading": "だいとうりょう"
+        },
+        {
+          "start": 43,
+          "end": 45,
+          "reading": "こくしょ"
+        },
+        {
+          "start": 46,
+          "end": 49,
+          "reading": "うけと"
+        },
+        {
+          "start": 53,
+          "end": 54,
+          "reading": "え"
+        }
+      ],
       "zh": "1853年，佩里率领四艘军舰出现在浦贺海域。幕府不得不接受美国总统菲尔莫尔的国书。",
       "anchors": [
         "1853年",
@@ -2253,9 +2817,103 @@
     {
       "id": "007",
       "title": "GPSと相対性理論",
+      "titleFurigana": [
+        {
+          "start": 4,
+          "end": 9,
+          "reading": "そうたいせいりろん"
+        }
+      ],
       "category": "自然科学",
       "isCore": false,
       "ja": "相対性理論による時間のずれを補正しなければ、GPS衛星の時計は地上の時計より一日に約38マイクロ秒進む。このわずかなずれが、測距精度に大きな影響を及ぼす。",
+      "furigana": [
+        {
+          "start": 0,
+          "end": 5,
+          "reading": "そうたいせいりろん"
+        },
+        {
+          "start": 8,
+          "end": 10,
+          "reading": "じかん"
+        },
+        {
+          "start": 14,
+          "end": 16,
+          "reading": "ほせい"
+        },
+        {
+          "start": 25,
+          "end": 27,
+          "reading": "えいせい"
+        },
+        {
+          "start": 28,
+          "end": 30,
+          "reading": "とけい"
+        },
+        {
+          "start": 31,
+          "end": 33,
+          "reading": "ちじょう"
+        },
+        {
+          "start": 34,
+          "end": 36,
+          "reading": "とけい"
+        },
+        {
+          "start": 38,
+          "end": 39,
+          "reading": "いち"
+        },
+        {
+          "start": 39,
+          "end": 40,
+          "reading": "にち"
+        },
+        {
+          "start": 41,
+          "end": 42,
+          "reading": "やく"
+        },
+        {
+          "start": 48,
+          "end": 49,
+          "reading": "びょう"
+        },
+        {
+          "start": 49,
+          "end": 50,
+          "reading": "すす"
+        },
+        {
+          "start": 62,
+          "end": 64,
+          "reading": "そっきょ"
+        },
+        {
+          "start": 64,
+          "end": 66,
+          "reading": "せいど"
+        },
+        {
+          "start": 67,
+          "end": 68,
+          "reading": "おお"
+        },
+        {
+          "start": 70,
+          "end": 72,
+          "reading": "えいきょう"
+        },
+        {
+          "start": 73,
+          "end": 74,
+          "reading": "およ"
+        }
+      ],
       "zh": "如果不修正相对论导致的时间偏差，GPS卫星的时钟每天会比地面时钟快约38微秒。这一微小的偏差会对测距精度产生很大的影响。",
       "anchors": [
         "GPS",
@@ -2621,9 +3279,108 @@
     {
       "id": "008",
       "title": "不動産登記と対抗要件",
+      "titleFurigana": [
+        {
+          "start": 0,
+          "end": 3,
+          "reading": "ふどうさん"
+        },
+        {
+          "start": 3,
+          "end": 5,
+          "reading": "とうき"
+        },
+        {
+          "start": 6,
+          "end": 8,
+          "reading": "たいこう"
+        },
+        {
+          "start": 8,
+          "end": 10,
+          "reading": "ようけん"
+        }
+      ],
       "category": "法律",
       "isCore": false,
       "ja": "日本の民法では、不動産の所有権は原則として当事者の合意だけで移転する。ただし、登記をしなければ、その所有権の取得を第三者に対抗することはできない。",
+      "furigana": [
+        {
+          "start": 0,
+          "end": 2,
+          "reading": "にほん"
+        },
+        {
+          "start": 3,
+          "end": 5,
+          "reading": "みんぽう"
+        },
+        {
+          "start": 8,
+          "end": 11,
+          "reading": "ふどうさん"
+        },
+        {
+          "start": 12,
+          "end": 14,
+          "reading": "しょゆう"
+        },
+        {
+          "start": 14,
+          "end": 15,
+          "reading": "けん"
+        },
+        {
+          "start": 16,
+          "end": 18,
+          "reading": "げんそく"
+        },
+        {
+          "start": 21,
+          "end": 24,
+          "reading": "とうじしゃ"
+        },
+        {
+          "start": 25,
+          "end": 27,
+          "reading": "ごうい"
+        },
+        {
+          "start": 30,
+          "end": 32,
+          "reading": "いてん"
+        },
+        {
+          "start": 39,
+          "end": 41,
+          "reading": "とうき"
+        },
+        {
+          "start": 50,
+          "end": 52,
+          "reading": "しょゆう"
+        },
+        {
+          "start": 52,
+          "end": 53,
+          "reading": "けん"
+        },
+        {
+          "start": 54,
+          "end": 56,
+          "reading": "しゅとく"
+        },
+        {
+          "start": 57,
+          "end": 60,
+          "reading": "だいさんしゃ"
+        },
+        {
+          "start": 61,
+          "end": 63,
+          "reading": "たいこう"
+        }
+      ],
       "zh": "在日本民法中，不动产的所有权原则上仅凭当事人之间的合意即可转移。但是，如果不办理登记，就不能以取得的所有权对抗第三人。",
       "anchors": [
         "民法176条・177条",
@@ -3022,9 +3779,53 @@
     {
       "id": "009",
       "title": "吾輩は猫である",
+      "titleFurigana": [
+        {
+          "start": 0,
+          "end": 2,
+          "reading": "わがはい"
+        },
+        {
+          "start": 3,
+          "end": 4,
+          "reading": "ねこ"
+        }
+      ],
       "category": "文学",
       "isCore": false,
       "ja": "吾輩は猫である。名前はまだ無い。どこで生れたかとんと見当がつかぬ。",
+      "furigana": [
+        {
+          "start": 0,
+          "end": 2,
+          "reading": "わがはい"
+        },
+        {
+          "start": 3,
+          "end": 4,
+          "reading": "ねこ"
+        },
+        {
+          "start": 8,
+          "end": 10,
+          "reading": "なまえ"
+        },
+        {
+          "start": 13,
+          "end": 14,
+          "reading": "な"
+        },
+        {
+          "start": 19,
+          "end": 20,
+          "reading": "うま"
+        },
+        {
+          "start": 26,
+          "end": 28,
+          "reading": "けんとう"
+        }
+      ],
       "zh": "吾辈是一只猫。尚未有名字。至于出生在哪里，则完全没有头绪。",
       "anchors": [
         "夏目漱石",
@@ -3244,9 +4045,78 @@
     {
       "id": "010",
       "title": "山道での出来事",
+      "titleFurigana": [
+        {
+          "start": 0,
+          "end": 2,
+          "reading": "やまみち"
+        },
+        {
+          "start": 4,
+          "end": 7,
+          "reading": "できごと"
+        }
+      ],
       "category": "生活叙事",
       "isCore": false,
       "ja": "道が合っているかどうか不安になって、何度か地図を確認した。しばらく歩いているうちに、ようやく見覚えのある場所に出た。",
+      "furigana": [
+        {
+          "start": 0,
+          "end": 1,
+          "reading": "みち"
+        },
+        {
+          "start": 2,
+          "end": 3,
+          "reading": "あ"
+        },
+        {
+          "start": 11,
+          "end": 13,
+          "reading": "ふあん"
+        },
+        {
+          "start": 18,
+          "end": 19,
+          "reading": "なん"
+        },
+        {
+          "start": 19,
+          "end": 20,
+          "reading": "ど"
+        },
+        {
+          "start": 21,
+          "end": 23,
+          "reading": "ちず"
+        },
+        {
+          "start": 24,
+          "end": 26,
+          "reading": "かくにん"
+        },
+        {
+          "start": 33,
+          "end": 34,
+          "reading": "ある"
+        },
+        {
+          "start": 46,
+          "end": 48,
+          "reading": "みおぼ"
+        },
+        {
+          "start": 52,
+          "end": 54,
+          "reading": "ばしょ"
+        },
+        {
+          "start": 55,
+          "end": 56,
+          "reading": "で"
+        }
+      ],
       "zh": "因为不确定道路是否正确，我查看了好几次地图。走了一会儿之后，终于来到了一个有印象的地方。",
       "anchors": [
         "地図",
