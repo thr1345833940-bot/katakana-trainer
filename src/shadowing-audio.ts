@@ -1,191 +1,365 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Clip } from './shadowing-data';
+import { localStudyClipper } from './shadowing-clip';
+import type { Clip, StudyPlayback } from './shadowing-data';
 
-function inside(value: number, clip: Clip) {
-  return Number.isFinite(value) && value >= clip.startSec && value < clip.endSec;
+interface Track {
+  source: string | Blob;
+  clip: Clip;
+  position?: number;
+  save: (position: number) => void;
+  complete: () => void;
 }
 
-export function useStudyAudio(initialClip: Clip, restored: number | undefined, save: (seconds: number) => void) {
+type Phase = 'idle' | 'starting' | 'playing' | 'waiting' | 'paused';
+interface RepeatWait {
+  remainingMs: number;
+  deadline?: number;
+}
+
+export function useStudyAudio() {
   const element = useRef<HTMLAudioElement>(null);
-  const clip = useRef(initialClip);
-  const desired = useRef(restored !== undefined && inside(restored, initialClip) ? restored : initialClip.startSec);
-  const latestSave = useRef(save);
-  latestSave.current = save;
-  const frame = useRef(0);
-  const lastDraw = useRef(0);
-  const lastSave = useRef(desired.current);
-  const looping = useRef(false);
-  const repeatLimit = useRef<number | null>(null);
-  const repeatsRemaining = useRef<number | null>(null);
-  const loopIntervalSec = useRef(0);
-  const repeatTimer = useRef<number | undefined>(undefined);
-  const [position, setPosition] = useState(desired.current);
-  const [playing, setPlaying] = useState(false);
-  const [loopActive, setLoopActive] = useState(false);
+  const clipper = useRef(localStudyClipper());
+  const runtime = useRef({
+    track: undefined as Track | undefined,
+    settings: { repeats: 0, intervalSec: 0, speed: 1, continuous: false } as StudyPlayback,
+    phase: 'idle' as Phase,
+    wait: undefined as RepeatWait | undefined,
+    timer: 0,
+    position: 0,
+    saved: 0,
+    completed: 0,
+    lastDraw: 0,
+    frame: 0,
+    attempt: 0,
+    loaded: false,
+    preparing: false,
+    blobUrl: '',
+  }).current;
+  const [view, setView] = useState({ phase: runtime.phase, position: 0, waitSeconds: 0 });
   const [error, setError] = useState('');
 
-  function currentEnd(audio: HTMLAudioElement) {
-    return Math.min(clip.current.endSec, Number.isFinite(audio.duration) ? audio.duration : Infinity);
+  function publish() {
+    const wait = runtime.wait;
+    const remaining = wait ? (wait.deadline === undefined ? wait.remainingMs : wait.deadline - performance.now()) : 0;
+    setView({ phase: runtime.phase, position: runtime.position, waitSeconds: Math.ceil(Math.max(0, remaining) / 1000) });
   }
 
-  function update(seconds: number, persist = false) {
-    desired.current = seconds;
-    setPosition(seconds);
-    if (persist && lastSave.current !== seconds) {
-      lastSave.current = seconds;
-      latestSave.current(seconds);
+  function phase(next: Phase) {
+    runtime.phase = next;
+    publish();
+  }
+
+  function save() {
+    if (runtime.track && runtime.saved !== runtime.position) {
+      runtime.saved = runtime.position;
+      runtime.track.save(runtime.position);
     }
   }
 
-  function seek(seconds: number) {
-    window.clearTimeout(repeatTimer.current);
-    repeatTimer.current = undefined;
+  function capture() {
     const audio = element.current;
-    const end = audio ? currentEnd(audio) : clip.current.endSec;
-    const bounded = Math.max(clip.current.startSec, Math.min(seconds, end));
-    if (audio && audio.readyState >= 1) audio.currentTime = bounded;
-    update(bounded, true);
+    const track = runtime.track;
+    if (!audio || !track || !runtime.loaded || audio.readyState < 1) return;
+    runtime.position = Math.min(track.clip.endSec, track.clip.startSec + audio.currentTime);
   }
 
-  function scheduleRepeat() {
-    window.clearTimeout(repeatTimer.current);
-    repeatTimer.current = window.setTimeout(() => {
-      repeatTimer.current = undefined;
-      if (!looping.current) return;
-      seek(clip.current.startSec);
-      play();
-    }, loopIntervalSec.current * 1000);
+  function seekTo(position: number) {
+    const audio = element.current;
+    const track = runtime.track;
+    if (!audio || !track) return;
+    runtime.position = Math.max(track.clip.startSec, Math.min(track.clip.endSec, position));
+    if (runtime.loaded) audio.currentTime = runtime.position - track.clip.startSec;
+    save();
+    publish();
   }
 
-  function finishCycle() {
+  function stopWait() {
+    window.clearTimeout(runtime.timer);
+    runtime.wait = undefined;
+  }
+
+  function fail(message: string) {
+    runtime.attempt++;
+    stopWait();
+    element.current?.pause();
+    phase('paused');
+    setError(message);
+  }
+
+  function startAudio() {
     const audio = element.current;
-    if (!audio || repeatTimer.current !== undefined) return;
-    if (!looping.current || repeatsRemaining.current === 0) {
-      looping.current = false;
-      setLoopActive(false);
-      audio.pause();
-      seek(currentEnd(audio));
-      return;
+    if (!audio || !runtime.track || !runtime.loaded) return;
+    const attempt = ++runtime.attempt;
+    void audio.play().catch((reason: unknown) => {
+      if (attempt !== runtime.attempt || runtime.phase !== 'starting') return;
+      if (reason instanceof DOMException && reason.name === 'AbortError') {
+        phase('paused');
+        return;
+      }
+      fail('音频暂时无法播放，请再次点播放。');
+    });
+  }
+
+  function tickWait() {
+    window.clearTimeout(runtime.timer);
+    const deadline = runtime.wait?.deadline;
+    if (runtime.phase !== 'waiting' || deadline === undefined) return;
+    const remaining = deadline - performance.now();
+    if (remaining <= 0) {
+      stopWait();
+      const start = runtime.track?.clip.startSec;
+      if (start !== undefined) seekTo(start);
+      phase('starting');
+      startAudio();
+    } else {
+      publish();
+      runtime.timer = window.setTimeout(tickWait, Math.min(1000, remaining));
     }
-
-    if (repeatsRemaining.current !== null) repeatsRemaining.current -= 1;
-    const end = currentEnd(audio);
-    audio.pause();
-    update(end, true);
-    scheduleRepeat();
-  }
-
-  function tick(now: number, animate: boolean) {
-    const audio = element.current;
-    if (!audio || audio.readyState < 1) return;
-    const end = currentEnd(audio);
-    if (!audio.paused && audio.currentTime >= end - .015) {
-      finishCycle();
-    } else if (now - lastDraw.current >= 80) {
-      lastDraw.current = now;
-      const seconds = Math.max(clip.current.startSec, Math.min(audio.currentTime, end));
-      update(seconds, Math.abs(lastSave.current - seconds) >= .85);
-    }
-    if (animate && !audio.paused) frame.current = requestAnimationFrame(time => tick(time, true));
   }
 
   function play() {
     const audio = element.current;
-    if (!audio) return;
-    window.clearTimeout(repeatTimer.current);
-    repeatTimer.current = undefined;
+    const track = runtime.track;
+    if (!audio || !track || runtime.phase === 'starting' || runtime.phase === 'playing' || runtime.phase === 'waiting') return;
+    if (runtime.wait) {
+      runtime.wait.deadline = performance.now() + runtime.wait.remainingMs;
+      phase('waiting');
+      tickWait();
+      return;
+    }
+    if (runtime.preparing) {
+      phase('starting');
+      return;
+    }
+    if (!runtime.loaded) {
+      load(track, runtime.settings, true, runtime.position);
+      return;
+    }
     if (audio.error) audio.load();
     setError('');
-    const start = clip.current.startSec;
-    if (desired.current < start || desired.current >= currentEnd(audio) - .08) seek(start);
-    else if (audio.readyState >= 1 && Math.abs(audio.currentTime - desired.current) > .08)
-      audio.currentTime = desired.current;
-    void audio.play().catch((reason: unknown) => {
-      if (reason instanceof DOMException && reason.name === 'AbortError') return;
-      setError('音频暂时无法播放，请重试。');
-    });
+    if (runtime.phase === 'idle' || runtime.position >= track.clip.endSec - .02) {
+      runtime.completed = 0;
+      if (runtime.position >= track.clip.endSec - .02) seekTo(track.clip.startSec);
+    }
+    phase('starting');
+    startAudio();
   }
 
   function pause() {
     const audio = element.current;
-    if (!audio) return;
-    window.clearTimeout(repeatTimer.current);
-    repeatTimer.current = undefined;
+    if (!audio || !runtime.track || runtime.phase === 'idle') return;
+    if (runtime.wait?.deadline !== undefined) {
+      runtime.wait.remainingMs = Math.max(0, runtime.wait.deadline - performance.now());
+      runtime.wait.deadline = undefined;
+      window.clearTimeout(runtime.timer);
+    } else if (runtime.phase === 'playing') {
+      capture();
+      save();
+    }
+    runtime.attempt++;
+    phase('paused');
     audio.pause();
-    // Persist even when a click unmounts the player before the native pause event.
-    if (audio.readyState >= 1) {
-      const time = Math.max(clip.current.startSec, Math.min(audio.currentTime, currentEnd(audio)));
-      update(time, true);
+  }
+
+  function finish() {
+    const track = runtime.track;
+    if (!track || runtime.phase !== 'playing') return;
+    runtime.position = track.clip.endSec;
+    save();
+    runtime.completed++;
+    if (runtime.settings.repeats !== null && runtime.completed > runtime.settings.repeats) {
+      phase('idle');
+      track.complete();
+      return;
+    }
+    const remainingMs = runtime.settings.intervalSec * 1000;
+    runtime.wait = { remainingMs, deadline: performance.now() + remainingMs };
+    phase('waiting');
+    tickWait();
+  }
+
+  function discardTrack(audio: HTMLAudioElement) {
+    runtime.attempt++;
+    stopWait();
+    cancelAnimationFrame(runtime.frame);
+    audio.pause();
+    audio.removeAttribute('src');
+    audio.load();
+    if (runtime.blobUrl) URL.revokeObjectURL(runtime.blobUrl);
+    runtime.blobUrl = '';
+    runtime.loaded = false;
+    runtime.preparing = false;
+    runtime.track = undefined;
+  }
+
+  function close() {
+    const audio = element.current;
+    if (!audio) return;
+    pause();
+    discardTrack(audio);
+    clipper.current.clear();
+    phase('idle');
+  }
+
+  function applySettings() {
+    const audio = element.current;
+    if (!audio) return;
+    const { repeats, intervalSec, speed } = runtime.settings;
+    audio.defaultPlaybackRate = speed;
+    audio.playbackRate = speed;
+    audio.loop = repeats === null && intervalSec === 0;
+  }
+
+  function configure(settings: StudyPlayback) {
+    const previous = runtime.settings;
+    runtime.settings = settings;
+    applySettings();
+    const wait = runtime.wait;
+    if (!wait) return;
+    if (settings.repeats !== null && runtime.completed > settings.repeats) {
+      const advance = runtime.phase === 'waiting';
+      stopWait();
+      phase('idle');
+      if (advance) runtime.track?.complete();
+    } else if (previous.intervalSec !== settings.intervalSec) {
+      const now = performance.now();
+      const remaining = wait.deadline === undefined ? wait.remainingMs : wait.deadline - now;
+      wait.remainingMs = Math.max(0, remaining + (settings.intervalSec - previous.intervalSec) * 1000);
+      if (wait.deadline !== undefined) wait.deadline = now + wait.remainingMs;
+      tickWait();
+      if (wait.deadline === undefined) publish();
     }
   }
 
-  function setClip(next: Clip, autoplay = false) {
+  function load(track: Track, settings: StudyPlayback, autoplay: boolean, restored = track.position) {
     const audio = element.current;
-    window.clearTimeout(repeatTimer.current);
-    repeatTimer.current = undefined;
-    if (audio) audio.pause();
-    clip.current = next;
-    repeatsRemaining.current = repeatLimit.current;
-    seek(next.startSec);
-    if (autoplay) play();
+    if (!audio) return;
+    pause();
+    discardTrack(audio);
+    const pendingTrack = { ...track };
+    runtime.track = pendingTrack;
+    runtime.settings = settings;
+    runtime.completed = 0;
+    runtime.lastDraw = 0;
+    runtime.position = restored !== undefined && restored >= track.clip.startSec && restored < track.clip.endSec
+      ? restored : track.clip.startSec;
+    runtime.saved = runtime.position;
+    setError('');
+    phase(autoplay ? 'starting' : 'idle');
+
+    const setSource = (url: string) => {
+      audio.src = url;
+      runtime.loaded = true;
+      runtime.preparing = false;
+      applySettings();
+      if (runtime.position > track.clip.startSec) audio.currentTime = runtime.position - track.clip.startSec;
+      if (runtime.phase === 'starting') startAudio();
+    };
+
+    if (typeof track.source === 'string') {
+      setSource(track.source);
+      return;
+    }
+    runtime.preparing = true;
+    void clipper.current.slice(track.source, track.clip).then(blob => {
+      if (runtime.track !== pendingTrack) return;
+      runtime.blobUrl = URL.createObjectURL(blob);
+      setSource(runtime.blobUrl);
+    }).catch(() => {
+      if (runtime.track !== pendingTrack) return;
+      runtime.preparing = false;
+      clipper.current.clear();
+      fail('无法准备导入的音频片段，请再次点播放。');
+    });
   }
 
-  function setLoop(enabled: boolean, repeats: number | null, intervalSec: number) {
-    const waitingForRepeat = repeatTimer.current !== undefined;
-    window.clearTimeout(repeatTimer.current);
-    repeatTimer.current = undefined;
-    repeatLimit.current = repeats;
-    repeatsRemaining.current = repeats;
-    loopIntervalSec.current = intervalSec;
-    looping.current = enabled;
-    setLoopActive(enabled);
-    if (enabled && waitingForRepeat) scheduleRepeat();
+  function seek(position: number) {
+    if (runtime.wait) {
+      pause();
+      stopWait();
+    }
+    seekTo(position);
+  }
+
+  function restart() {
+    const track = runtime.track;
+    if (!track) return;
+    stopWait();
+    runtime.completed = 0;
+    seekTo(track.clip.startSec);
+    if (runtime.phase === 'waiting') phase('paused');
+    play();
+  }
+
+  function draw(time: number) {
+    if (runtime.phase !== 'playing') return;
+    if (time - runtime.lastDraw >= 80) {
+      runtime.lastDraw = time;
+      capture();
+      if (Math.abs(runtime.position - runtime.saved) >= .85) save();
+      publish();
+    }
+  }
+
+  function animate(time: number) {
+    if (runtime.phase !== 'playing') return;
+    draw(time);
+    runtime.frame = requestAnimationFrame(animate);
   }
 
   useEffect(() => {
     const audio = element.current;
-    const pauseWhenHidden = () => { if (document.hidden) pause(); };
-    document.addEventListener('visibilitychange', pauseWhenHidden);
+    function visibility() {
+      if (document.hidden && runtime.phase === 'playing') {
+        capture();
+        save();
+      }
+      if (!document.hidden) tickWait();
+    }
     window.addEventListener('pagehide', pause);
+    document.addEventListener('visibilitychange', visibility);
     return () => {
       window.removeEventListener('pagehide', pause);
-      document.removeEventListener('visibilitychange', pauseWhenHidden);
-      cancelAnimationFrame(frame.current);
-      window.clearTimeout(repeatTimer.current);
+      document.removeEventListener('visibilitychange', visibility);
       if (audio) {
-        audio.pause();
-        if (audio.readyState >= 1) {
-          const seconds = Math.max(clip.current.startSec, Math.min(audio.currentTime, currentEnd(audio)));
-          if (lastSave.current !== seconds) latestSave.current(seconds);
+        if (runtime.phase === 'playing' && runtime.loaded && audio.readyState >= 1 && runtime.track) {
+          runtime.position = Math.min(runtime.track.clip.endSec, runtime.track.clip.startSec + audio.currentTime);
+          save();
         }
+        discardTrack(audio);
       }
+      clipper.current.clear();
     };
   }, []);
 
   return {
-    play, pause, seek, setClip, setLoop, position, playing, loopActive, error,
-    setSpeed: (rate: number) => {
-      if (!element.current) return;
-      element.current.defaultPlaybackRate = rate;
-      element.current.playbackRate = rate;
-    },
+    ...view, play, pause, seek, restart, close, load, configure, error,
+    active: view.phase === 'playing' || view.phase === 'starting' || view.phase === 'waiting',
+    isActive: () => runtime.phase === 'playing' || runtime.phase === 'starting' || runtime.phase === 'waiting',
     elementProps: {
       ref: element,
       onLoadedMetadata: () => {
         const audio = element.current;
-        if (audio) audio.currentTime = Math.min(desired.current, currentEnd(audio));
+        if (audio && runtime.track && runtime.loaded) {
+          const offset = runtime.position - runtime.track.clip.startSec;
+          if (Math.abs(audio.currentTime - offset) > .05) audio.currentTime = offset;
+        }
       },
       onPlay: () => {
-        setPlaying(true);
-        cancelAnimationFrame(frame.current);
-        frame.current = requestAnimationFrame(time => tick(time, true));
+        if (!runtime.track || element.current?.paused || runtime.phase !== 'starting') return;
+        phase('playing');
+        cancelAnimationFrame(runtime.frame);
+        runtime.frame = requestAnimationFrame(animate);
       },
-      onPause: () => { setPlaying(false); cancelAnimationFrame(frame.current); },
-      onTimeUpdate: () => { if (element.current && !element.current.paused) tick(performance.now(), false); },
-      onEnded: () => {
-        finishCycle();
+      onPause: () => {
+        const audio = element.current;
+        if (runtime.phase === 'playing' && audio?.paused && !audio.ended) pause();
       },
-      onError: () => setError('无法读取这份音频。检查网络后点播放重试。'),
+      onTimeUpdate: () => draw(performance.now()),
+      onEnded: () => { if (element.current?.ended) finish(); },
+      onError: () => {
+        if (runtime.track && element.current?.error) fail('无法读取音频，请检查连接后重试。');
+      },
     },
   };
 }

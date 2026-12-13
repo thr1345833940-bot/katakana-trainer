@@ -17,6 +17,7 @@ export interface Snapshot {
 const noDeletions: Deletions = { deletedLibraries: [], deletedWords: {} };
 const deletionKey = 'cloudDeletions';
 type StudyField = StudyProgress | StudySelection | ReviewCollection[];
+type StoredStudyBatch = Omit<LocalStudyBatch, 'audio'> & { audio: ArrayBuffer | Blob };
 
 function completed(transaction: IDBTransaction) {
   return new Promise<void>((resolve, reject) => {
@@ -79,7 +80,7 @@ export class Storage {
     const prefix = (name: string) => IDBKeyRange.bound(name, name + '\uffff');
     const [progress, batches, selection, collections] = await Promise.all([
       result<StudyProgress[]>(fields.getAll(prefix('shadowing:progress:'))),
-      result<LocalStudyBatch[]>(fields.getAll(prefix('shadowing:batch:'))),
+      result<StoredStudyBatch[]>(fields.getAll(prefix('shadowing:batch:'))),
       result<StudySelection | undefined>(fields.get('shadowing:selection')),
       result<ReviewCollection[] | undefined>(fields.get('shadowing:collections')),
     ]);
@@ -96,7 +97,13 @@ export class Storage {
       }
     }
     await Promise.allSettled(pending.map(([key, value]) => this.saveShadowingField(key, value)));
-    return { progress: [...entries.values()], batches, selection: lastSelection, collections: savedCollections };
+    return {
+      progress: [...entries.values()], selection: lastSelection, collections: savedCollections,
+      batches: batches.map(batch => ({
+        ...batch,
+        audio: batch.audio instanceof Blob ? batch.audio : new Blob([batch.audio], { type: 'audio/mpeg' }),
+      })),
+    };
   }
 
   saveShadowingProgress(progress: StudyProgress) {
@@ -111,10 +118,12 @@ export class Storage {
     return this.saveShadowingField('shadowing:collections', collections);
   }
 
-  saveShadowingBatches(batches: LocalStudyBatch[]) {
+  async saveShadowingBatches(batches: LocalStudyBatch[]) {
+    // Some WebKit storage sessions cannot persist a Blob directly.
+    const stored = await Promise.all(batches.map(async batch => ({ ...batch, audio: await batch.audio.arrayBuffer() })));
     const tx = this.db.transaction('fields', 'readwrite');
     const fields = tx.objectStore('fields');
-    for (const batch of batches) fields.put(batch, 'shadowing:batch:' + batch.manifest.batchId);
+    for (const batch of stored) fields.put(batch, 'shadowing:batch:' + batch.manifest.batchId);
     return completed(tx);
   }
 

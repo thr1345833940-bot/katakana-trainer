@@ -17,6 +17,7 @@ test('keeps the entry, playback position and draft across modes and hides dictat
   await button(page, '收藏').click();
   await page.getByLabel('熟练度').selectOption('familiar');
 
+  await button(page, '播放设置').click();
   await button(page, firstAnswer).click();
   await expect(page.getByRole('combobox', { name: '播放范围', exact: true })).toHaveValue('0');
   await expect.poll(() => page.locator('audio').evaluate(audio => (audio as HTMLAudioElement).currentTime)).toBeGreaterThan(.45);
@@ -105,25 +106,131 @@ test('imports an original batch locally and plays it offline without replacing i
   await expect(page.getByRole('heading', { name: '20 条材料' })).toBeVisible();
   await page.getByLabel('导入学习资源 ZIP').setInputFiles({ name: 'study.zip', mimeType: 'application/zip', buffer });
   await expect(page.getByText('已导入 10 条材料。')).toBeVisible();
+  await page.reload();
+  await expect(page.getByRole('heading', { name: '20 条材料' })).toBeVisible();
   await context.setOffline(true);
   await page.getByRole('button', { name: new RegExp(firstTitle) }).click();
+  await button(page, '播放设置').click();
   await expect(page.getByRole('combobox', { name: '播放范围', exact: true })).toContainText('第 1 句');
   await button(page, '播放').click();
   await expect.poll(() => page.locator('audio').evaluate(audio => (audio as HTMLAudioElement).currentTime)).toBeGreaterThan(.45);
 });
 
-test('bounds playback and looping to a noninitial paragraph in the second recording', async ({ page }) => {
+const finishCurrentClip = (page: Page) => page.locator('audio').evaluate(audio => {
+  const element = audio as HTMLAudioElement;
+  element.currentTime = element.duration - .12;
+});
+
+test('uses an independent clip for the last paragraph and loops only that clip', async ({ page }) => {
   await page.goto('./#shadowing');
   await page.getByRole('button', { name: /反対方向の電車/u }).click();
   const audio = page.locator('audio');
-  await button(page, '循环').click();
+  await button(page, '播放设置').click();
+  await page.getByLabel('列表连播').check();
+  await expect(button(page, '下一条材料')).toBeDisabled();
+  await page.getByLabel('循环次数').selectOption('unlimited');
   await button(page, '播放').click();
-  await expect.poll(() => audio.evaluate(element => (element as HTMLAudioElement).currentTime)).toBeGreaterThan(114.25);
-  const bounds = await audio.evaluate(element => (element as HTMLAudioElement).duration);
-  await audio.evaluate((element, time) => { (element as HTMLAudioElement).currentTime = time; }, bounds - .1);
-  await expect.poll(() => audio.evaluate(element => (element as HTMLAudioElement).currentTime)).toBeLessThan(116);
-  await button(page, '循环').click();
-  await audio.evaluate((element, time) => { (element as HTMLAudioElement).currentTime = time; }, bounds - .1);
+  await expect.poll(() => audio.evaluate(element => (element as HTMLAudioElement).currentTime)).toBeGreaterThan(.3);
+  await expect(audio).toHaveAttribute('src', /batch-002\/clips\/020\/all\.mp3/u);
+  const duration = await audio.evaluate(element => (element as HTMLAudioElement).duration);
+  expect(duration).toBeLessThan(30);
+  await finishCurrentClip(page);
+  await expect.poll(() => audio.evaluate(element => (element as HTMLAudioElement).currentTime)).toBeLessThan(2);
+  await page.getByLabel('循环次数').selectOption('0');
+  await finishCurrentClip(page);
   await expect(button(page, '播放')).toBeVisible();
-  await expect.poll(() => audio.evaluate(element => (element as HTMLAudioElement).currentTime)).toBeCloseTo(bounds, 1);
+  await expect.poll(() => audio.evaluate(element => (element as HTMLAudioElement).currentTime)).toBeCloseTo(duration, 1);
+});
+
+test('pauses the repeat interval and advances a finite loop through the filtered queue', async ({ page }) => {
+  await page.goto('./#shadowing');
+  await page.getByRole('combobox', { name: '批次' }).selectOption('batch-001');
+  await page.getByRole('button', { name: /鎖国と四つの口/u }).click();
+  const audio = page.locator('audio');
+  const repeat = page.getByLabel('循环次数');
+  await repeat.selectOption('1');
+  await button(page, '播放设置').click();
+  const interval = page.getByLabel('循环间隔');
+  await interval.selectOption('60');
+  await page.getByLabel('列表连播').check();
+
+  await button(page, '播放').click();
+  await expect.poll(() => audio.evaluate(element => (element as HTMLAudioElement).readyState)).toBeGreaterThan(1);
+  await finishCurrentClip(page);
+  await expect(page.getByText(/距离下一遍 .*秒/u)).toBeVisible();
+  await button(page, '暂停').click();
+  const paused = page.getByText(/等待已暂停/u);
+  const countdown = await paused.innerText();
+  await expect.poll(async () => {
+    const elapsed = await audio.evaluate(element => (element as HTMLAudioElement).currentTime);
+    const duration = await audio.evaluate(element => (element as HTMLAudioElement).duration);
+    return Math.abs(duration - elapsed);
+  }).toBeLessThan(.05);
+  await expect(paused).toHaveText(countdown);
+  await expect(page.getByLabel('训练集合位置')).toHaveText('1 / 10');
+
+  await interval.selectOption('0');
+  await button(page, '播放').click();
+  await expect.poll(() => audio.evaluate(element => (element as HTMLAudioElement).currentTime)).toBeLessThan(2);
+  await finishCurrentClip(page);
+  await expect(page.getByLabel('训练集合位置')).toHaveText('2 / 10');
+  await expect(audio).toHaveAttribute('src', /batch-001\/clips\/002\/all\.mp3/u);
+  await expect(button(page, '暂停')).toBeVisible();
+  await expect(repeat).toHaveValue('1');
+
+  // A selected sentence can repeat, but completing it must stay in this entry.
+  await repeat.selectOption('0');
+  await page.getByLabel('播放范围').selectOption('0');
+  await expect(audio).toHaveAttribute('src', /batch-001\/clips\/002\/s1\.mp3/u);
+  await expect.poll(() => audio.evaluate(element => (element as HTMLAudioElement).readyState)).toBeGreaterThan(1);
+  await finishCurrentClip(page);
+  await expect(button(page, '播放')).toBeVisible();
+  await expect(page.getByLabel('训练集合位置')).toHaveText('2 / 10');
+});
+
+test('keeps the dock in view and uses the same player for background and system actions', async ({ page }) => {
+  await page.addInitScript(() => {
+    if (!navigator.mediaSession) return;
+    const session = navigator.mediaSession;
+    const handlers = new Map<MediaSessionAction, MediaSessionActionHandler>();
+    const original = session.setActionHandler.bind(session);
+    session.setActionHandler = (action, handler) => {
+      if (handler) handlers.set(action, handler);
+      else handlers.delete(action);
+      original(action, handler);
+    };
+    document.addEventListener('study-test-media-action', event => {
+      const action = (event as CustomEvent<MediaSessionAction>).detail;
+      handlers.get(action)?.({ action });
+    });
+  });
+  await page.goto('./#shadowing');
+  await page.getByRole('button', { name: /鎖国と四つの口/u }).click();
+  await expect(page.getByRole('navigation', { name: '主导航' })).toBeHidden();
+  const dock = page.getByRole('region', { name: '音频播放' });
+  const initial = await dock.boundingBox();
+  await page.locator('.study-scroll').evaluate(panel => {
+    (panel as HTMLElement).style.scrollBehavior = 'auto';
+    panel.scrollTop = panel.scrollHeight;
+  });
+  expect((await dock.boundingBox())?.y).toBe(initial?.y);
+  await studyMode(page, '听写').click();
+  await button(page, '播放').click();
+  const audio = page.locator('audio');
+  const handle = await audio.elementHandle();
+  await expect.poll(() => audio.evaluate(element => (element as HTMLAudioElement).currentTime)).toBeGreaterThan(.3);
+  await page.evaluate(() => {
+    Object.defineProperty(document, 'hidden', { configurable: true, get: () => true });
+    document.dispatchEvent(new Event('visibilitychange'));
+  });
+  const hiddenPosition = await audio.evaluate(element => (element as HTMLAudioElement).currentTime);
+  await expect.poll(() => audio.evaluate(element => (element as HTMLAudioElement).currentTime)).toBeGreaterThan(hiddenPosition + .15);
+  await expect(button(page, '暂停')).toBeVisible();
+  await expect.poll(() => page.evaluate(() => navigator.mediaSession.metadata?.title)).toBe('听写材料 001');
+  await page.evaluate(() => document.dispatchEvent(new CustomEvent('study-test-media-action', { detail: 'nexttrack' })));
+  await expect(page.getByRole('heading', { name: '材料 002' })).toBeVisible();
+  expect(await audio.evaluate((current, original) => current === original, handle)).toBe(true);
+  await expect.poll(() => audio.evaluate(element => (element as HTMLAudioElement).paused)).toBe(false);
+  await page.evaluate(() => document.dispatchEvent(new CustomEvent('study-test-media-action', { detail: 'pause' })));
+  await expect(button(page, '播放')).toBeVisible();
 });

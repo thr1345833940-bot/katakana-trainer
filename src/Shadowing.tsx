@@ -2,9 +2,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { ArrowRight, BookOpen, ChevronRight, Headphones, Search, Star, Upload } from 'lucide-react';
 import { Button, Heading, Message } from './ui';
 import { StudyMaterial } from './StudyMaterial';
+import { useStudyAudio } from './shadowing-audio';
+import { useStudyMediaSession } from './shadowing-media-session';
 import {
-  loadBundledStudy, matchesStudy, studyItems,
-  type LocalStudyBatch, type ReviewCollection, type StudyItem, type StudyMode, type StudyProgress, type StudySelection,
+  loadBundledStudy, matchesStudy, studyItems, studyScope,
+  type LocalStudyBatch, type ReviewCollection, type StudyItem, type StudyMode, type StudyPlayback, type StudyProgress, type StudySelection,
 } from './shadowing-data';
 import type { Storage } from './storage';
 import './shadowing.css';
@@ -15,6 +17,10 @@ function errorText(error: unknown) {
   return error instanceof Error ? error.message : '请重试。';
 }
 
+function playbackSettings(selection: StudySelection | undefined, progress?: StudyProgress): StudyPlayback {
+  return selection?.playback ?? { repeats: 0, intervalSec: progress?.loopIntervalSec ?? 0, continuous: false, speed: 1 };
+}
+
 export default function Shadowing({ storage }: { storage: Storage }) {
   const [bundled, setBundled] = useState<StudyItem[]>([]);
   const [local, setLocal] = useState<LocalStudyBatch[]>([]);
@@ -23,6 +29,9 @@ export default function Shadowing({ storage }: { storage: Storage }) {
   const [collections, setCollections] = useState<ReviewCollection[]>([]);
   const [collectionId, setCollectionId] = useState('');
   const [selection, setSelection] = useState<StudySelection>();
+  const selectionRef = useRef<StudySelection | undefined>(undefined);
+  const player = useStudyAudio();
+  const onCompleted = useRef<(key: string) => void>(() => {});
   const [active, setActive] = useState(false);
   const [loading, setLoading] = useState(true);
   const [catalogError, setCatalogError] = useState('');
@@ -51,6 +60,7 @@ export default function Shadowing({ storage }: { storage: Storage }) {
         setProgress(map);
         setLocal(data.batches);
         setCollections(data.collections);
+        selectionRef.current = data.selection;
         setSelection(data.selection);
       } else setSaveError('无法读取本机学习记录。' + errorText(saved.reason));
       setLoading(false);
@@ -81,10 +91,12 @@ export default function Shadowing({ storage }: { storage: Storage }) {
   const queue = selection?.queue?.filter(key => lookup.has(key)) ?? items.map(item => item.key);
   const position = current ? queue.indexOf(current.key) : -1;
 
-  function select(next: StudySelection, jumpToTop = true) {
+  const settings = playbackSettings(selection, current && progress[current.key]);
+  const scope = current ? studyScope(current.segment, progress[current.key]?.sentence) : undefined;
+
+  function saveSelection(next: StudySelection) {
+    selectionRef.current = next;
     setSelection(next);
-    setActive(true);
-    if (jumpToTop) window.scrollTo(0, 0);
     void storage.saveShadowingSelection(next).catch(error => setSaveError('无法保存上次打开的材料。' + errorText(error)));
   }
 
@@ -95,14 +107,70 @@ export default function Shadowing({ storage }: { storage: Storage }) {
     void storage.saveShadowingProgress(next).catch(error => setSaveError('无法保存本机学习进度。' + errorText(error)));
   }
 
-  function open(item: StudyItem, mode: StudyMode = 'learn') {
-    select({ key: item.key, mode, queue: filtered.map(value => value.key) });
+  function loadTrack(item: StudyItem, index: number | null | undefined, settings: StudyPlayback, autoplay: boolean, restored?: number) {
+    const { clip, index: sentenceIndex } = studyScope(item.segment, index);
+    const source = typeof item.audio === 'string'
+      ? new URL('clips/' + item.segment.id + '/' + (sentenceIndex === null ? 'all' : 's' + (sentenceIndex + 1)) + '.mp3', item.audio).href
+      : item.audio;
+    player.load({
+      source, clip, position: restored,
+      save: seconds => update(item.key, { position: seconds }),
+      complete: () => { if (sentenceIndex === null) onCompleted.current(item.key); },
+    }, settings, autoplay);
   }
 
-  function travel(offset: number) {
-    const key = queue[position + offset];
-    if (selection && key) select({ ...selection, key });
+  function enter(next: StudySelection, autoplay = false) {
+    const item = lookup.get(next.key);
+    if (!item) return;
+    const saved = progressRef.current[item.key];
+    const playback = playbackSettings(next, saved);
+    const index = autoplay ? null : saved?.sentence;
+    loadTrack(item, index, playback, autoplay, autoplay ? undefined : saved?.position);
+    if (autoplay) update(item.key, { sentence: null, position: studyScope(item.segment, null).clip.startSec });
+    saveSelection({ ...next, playback });
+    setActive(true);
+    window.scrollTo(0, 0);
   }
+
+  function open(item: StudyItem, mode: StudyMode = 'learn') {
+    enter({ key: item.key, mode, queue: filtered.map(value => value.key) });
+  }
+
+  function travel(offset: number, autoplay = player.isActive()) {
+    const selected = selectionRef.current;
+    if (!selected) return;
+    const index = queue.indexOf(selected.key);
+    const key = queue[index + offset];
+    if (index >= 0 && key) enter({ ...selected, key }, autoplay);
+  }
+
+  onCompleted.current = key => {
+    const selected = selectionRef.current;
+    if (selected?.key === key && selected.playback?.continuous) travel(1, true);
+  };
+
+  function chooseSentence(index: number | null, autoplay = player.isActive()) {
+    if (!current) return;
+    const next = studyScope(current.segment, index);
+    loadTrack(current, next.index, settings, autoplay);
+    update(current.key, { sentence: next.index, position: next.clip.startSec });
+  }
+
+  function changePlayback(playback: StudyPlayback) {
+    if (!selectionRef.current) return;
+    saveSelection({ ...selectionRef.current, playback });
+    player.configure(playback);
+  }
+
+  const previous = position > 0 ? () => travel(-1) : undefined;
+  const next = position >= 0 && position + 1 < queue.length ? () => travel(1) : undefined;
+  useStudyMediaSession(active && current && selection && scope ? {
+    title: selection.mode === 'dictation' ? '听写材料 ' + current.segment.id : current.segment.title,
+    active: player.active, play: player.play, pause: player.pause,
+    previous, next, speed: settings.speed, elapsed: Math.max(0, player.position - scope.clip.startSec),
+    duration: scope.clip.endSec - scope.clip.startSec,
+    seek: seconds => player.seek(scope.clip.startSec + seconds),
+  } : undefined);
 
   function saveCollections(value: ReviewCollection[]) {
     setCollections(value);
@@ -151,18 +219,17 @@ export default function Shadowing({ storage }: { storage: Storage }) {
 
   if (loading) return <Message>正在读取学习材料…</Message>;
 
-  if (active && current && selection) return <>
-    {saveError && <Message error>{saveError}</Message>}
-    <StudyMaterial key={current.key} item={current} mode={selection.mode}
-      progress={progress[current.key] ?? { key: current.key }} update={patch => update(current.key, patch)}
-      onBack={() => { setActive(false); window.scrollTo(0, 0); }}
-      onMode={mode => select({ ...selection, mode }, false)}
-      previous={position > 0 ? () => travel(-1) : undefined}
-      next={position >= 0 && position + 1 < queue.length ? () => travel(1) : undefined}
+  const material = active && current && selection && scope ? { current, selection, scope } : undefined;
+  return <>
+    <audio {...player.elementProps} preload="metadata" hidden />
+    {material ? <StudyMaterial item={material.current} mode={material.selection.mode}
+      progress={progress[material.current.key] ?? { key: material.current.key }} update={patch => update(material.current.key, patch)}
+      scope={material.scope} chooseSentence={chooseSentence} player={player} settings={settings} changePlayback={changePlayback}
+      onBack={() => { player.close(); setActive(false); window.scrollTo(0, 0); }}
+      onMode={mode => { player.pause(); saveSelection({ ...material.selection, mode }); }}
+      previous={previous} next={next} saveError={saveError}
       queuePosition={Math.max(0, position)} queueSize={queue.length || 1} />
-  </>;
-
-  return <div className="study-library">
+    : <div className="study-library">
     <Heading title="跟读・听写" tools={<label className="button button-neutral file-control study-import">
       <Upload size={16} />{importing ? '正在导入' : '导入 ZIP'}
       <input type="file" accept=".zip,application/zip" aria-label="导入学习资源 ZIP" disabled={importing}
@@ -182,7 +249,7 @@ export default function Shadowing({ storage }: { storage: Storage }) {
       <div><span>上次学习</span><strong lang={selection.mode === 'dictation' ? undefined : 'ja'}>
         {selection.mode === 'dictation' ? '听写材料 ' + current.segment.id : current.segment.title}
       </strong></div>
-      <Button variant="quiet" onClick={() => select(selection)}>继续 <ArrowRight size={16} /></Button>
+      <Button variant="quiet" onClick={() => enter(selection)}>继续 <ArrowRight size={16} /></Button>
     </div>}
 
     <section className="study-filters" aria-label="筛选学习材料">
@@ -250,5 +317,6 @@ export default function Shadowing({ storage }: { storage: Storage }) {
         </button>
       </li>)}
     </ul> : <Message>没有符合筛选条件的材料。</Message>}
-  </div>;
+  </div>}
+  </>;
 }
