@@ -1,4 +1,4 @@
-# 当前版本 · v0.4.0
+# 当前版本 · v0.5.0
 
 已部署到 GitHub Pages。推送 main 自动构建和测试，定期任务刷新公共词库。
 
@@ -10,6 +10,12 @@
 | 正式站 | [开始训练](https://thr1345833940-bot.github.io/katakana-trainer/) |
 | 发布记录 | [GitHub Releases](https://github.com/thr1345833940-bot/katakana-trainer/releases) |
 | 验收 | [测试与验收](TESTING.md) |
+
+## v0.5.0 · 听读播放器
+
+- 材料页使用全屏阅读布局及底部播放栏。有限循环、可暂停的间隔、按当前列表连播和系统媒体动作共用一个播放器。
+- 内置 20 段和 38 句分别使用独立的 MP3。导入材料在当前设备裁切。后台锁屏的跨条和长间隔恢复需真机验收。
+- 当前接续入口为 [播放规则与资源维护](SHADOWING.md) 和 [测试与验收](TESTING.md)。
 
 ## v0.4.0 · 日语汉字注音
 

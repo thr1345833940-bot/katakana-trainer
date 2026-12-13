@@ -1,3 +1,10 @@
+export interface StudyPlayback {
+  repeats: number | null;
+  intervalSec: number;
+  speed: number;
+  continuous: boolean;
+}
+
 export type StudyMode = 'learn' | 'shadow' | 'recite' | 'dictation';
 export type Mastery = 'new' | 'practicing' | 'familiar' | 'mastered';
 
@@ -136,6 +143,7 @@ export interface StudySelection {
   key: string;
   mode: StudyMode;
   queue?: string[];
+  playback?: StudyPlayback;
 }
 
 export const emptyAttempt: DictationAttempt = { draft: '' };
@@ -278,6 +286,14 @@ export async function loadBundledStudy(): Promise<StudyItem[]> {
     return studyItems(batch, new URL(batch.audio, folder).href);
   }));
   return batches.flat();
+}
+
+export function studyScope(segment: StudySegment, index: number | null | undefined) {
+  if (typeof index === 'number') {
+    const sentence = segment.timeline?.sentences[index];
+    if (sentence) return { index, sentence, clip: { startSec: sentence.playStartSec, endSec: sentence.playEndSec } };
+  }
+  return { index: null, sentence: undefined, clip: segment.timeline ?? segment };
 }
 
 export function studyItems(batch: StudyBatch, audio: StudyItem['audio']): StudyItem[] {
