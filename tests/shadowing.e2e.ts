@@ -189,6 +189,7 @@ test('pauses the repeat interval and advances a finite loop through the filtered
 });
 
 test('keeps the dock in view and uses the same player for background and system actions', async ({ page }) => {
+  await page.setViewportSize({ width: 320, height: 480 });
   await page.addInitScript(() => {
     if (!navigator.mediaSession) return;
     const session = navigator.mediaSession;
@@ -208,6 +209,9 @@ test('keeps the dock in view and uses the same player for background and system 
   await page.getByRole('button', { name: /鎖国と四つの口/u }).click();
   await expect(page.getByRole('navigation', { name: '主导航' })).toBeHidden();
   const dock = page.getByRole('region', { name: '音频播放' });
+  await button(page, '播放设置').click();
+  await expect(button(page, '播放')).toBeInViewport();
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(320);
   const initial = await dock.boundingBox();
   await page.locator('.study-scroll').evaluate(panel => {
     (panel as HTMLElement).style.scrollBehavior = 'auto';
