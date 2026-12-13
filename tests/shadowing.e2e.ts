@@ -233,4 +233,10 @@ test('keeps the dock in view and uses the same player for background and system 
   await expect.poll(() => audio.evaluate(element => (element as HTMLAudioElement).paused)).toBe(false);
   await page.evaluate(() => document.dispatchEvent(new CustomEvent('study-test-media-action', { detail: 'pause' })));
   await expect(button(page, '播放')).toBeVisible();
+  await page.evaluate(() => document.dispatchEvent(new CustomEvent('study-test-media-action', { detail: 'play' })));
+  await expect(button(page, '暂停')).toBeVisible();
+  await button(page, '材料库').click();
+  await expect(page.getByRole('navigation', { name: '主导航' })).toBeVisible();
+  await expect.poll(() => audio.evaluate(element => (element as HTMLAudioElement).paused)).toBe(true);
+  await expect.poll(() => page.evaluate(() => navigator.mediaSession.metadata)).toBeNull();
 });

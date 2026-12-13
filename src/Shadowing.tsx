@@ -217,12 +217,10 @@ export default function Shadowing({ storage }: { storage: Storage }) {
     }
   }
 
-  if (loading) return <Message>正在读取学习材料…</Message>;
-
   const material = active && current && selection && scope ? { current, selection, scope } : undefined;
   return <>
     <audio {...player.elementProps} preload="metadata" hidden />
-    {material ? <StudyMaterial item={material.current} mode={material.selection.mode}
+    {loading ? <Message>正在读取学习材料…</Message> : material ? <StudyMaterial item={material.current} mode={material.selection.mode}
       progress={progress[material.current.key] ?? { key: material.current.key }} update={patch => update(material.current.key, patch)}
       scope={material.scope} chooseSentence={chooseSentence} player={player} settings={settings} changePlayback={changePlayback}
       onBack={() => { player.close(); setActive(false); window.scrollTo(0, 0); }}
