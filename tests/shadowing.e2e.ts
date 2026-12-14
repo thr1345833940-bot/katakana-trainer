@@ -24,6 +24,7 @@ test('keeps the entry, playback position and draft across modes and hides dictat
   await expect(button(page, firstAnswer)).toHaveAttribute('data-current', 'true');
 
   await studyMode(page, '跟读').click();
+  await expect(page.getByLabel('播放范围')).toHaveValue('single');
   await expect(page.getByText('虽说是锁国，但日本并没有完全断绝与海外的交流。', { exact: false })).toBeHidden();
   const position = Number(await page.getByLabel('播放位置').inputValue());
   expect(position).toBeGreaterThan(.2);
@@ -58,6 +59,38 @@ test('keeps the entry, playback position and draft across modes and hides dictat
   await button(page, '重新听写').click();
   await expect(page.getByRole('textbox', { name: /听写答案/u })).toBeEmpty();
   await expect(page.getByText(firstAnswer, { exact: true })).toHaveCount(0);
+});
+
+test('chooses shadowing sentences in the text with only two playback scopes', async ({ page }) => {
+  await page.goto('./#shadowing');
+  await page.getByRole('button', { name: new RegExp(firstTitle) }).click();
+  await studyMode(page, '跟读').click();
+  await button(page, '播放设置').click();
+
+  const range = page.getByLabel('播放范围');
+  const audio = page.locator('audio');
+  await expect(range.locator('option')).toHaveText(['整段', '单句']);
+  await expect(range).toHaveValue('all');
+  await button(page, '播放').click();
+  await expect.poll(() => audio.evaluate(element => (element as HTMLAudioElement).currentTime)).toBeGreaterThan(.1);
+
+  await range.selectOption('single');
+  await expect(page.getByRole('status')).toHaveText('点击正文中的句子播放');
+  await expect(button(page, '播放')).toBeDisabled();
+  await expect.poll(() => audio.evaluate(element => (element as HTMLAudioElement).paused)).toBe(true);
+  const second = button(page, '長崎、対馬、薩摩、松前という四つの窓口を通じて、対外交流は続けられていた。');
+  await second.click();
+  await expect(second).toHaveAttribute('aria-pressed', 'true');
+  await expect(audio).toHaveAttribute('src', /\/001\/s2\.mp3$/u);
+  await expect.poll(() => audio.evaluate(element => (element as HTMLAudioElement).currentTime)).toBeGreaterThan(.1);
+
+  await button(page, firstAnswer).click();
+  await expect(second).toHaveAttribute('aria-pressed', 'false');
+  await expect(audio).toHaveAttribute('src', /\/001\/s1\.mp3$/u);
+  await range.selectOption('all');
+  await expect(button(page, firstAnswer)).toHaveAttribute('aria-pressed', 'false');
+  await expect(audio).toHaveAttribute('src', /\/001\/all\.mp3$/u);
+  await expect.poll(() => audio.evaluate(element => (element as HTMLAudioElement).currentTime)).toBeGreaterThan(.1);
 });
 
 test('searches detailed expressions and source information, saves a review set, and filters favorites', async ({ page }) => {
