@@ -120,8 +120,9 @@ function StudyNotes({ item, expanded }: { item: StudyItem; expanded: boolean }) 
   </div>;
 }
 
-function JapaneseText({ item, sentences, position, jump, furiganaVisible }:
-  { item: StudyItem; sentences: SentenceTiming[]; position: number; jump: (index: number) => void; furiganaVisible: boolean }) {
+function JapaneseText({ item, sentences, position, selectedSentence, jump, furiganaVisible }:
+  { item: StudyItem; sentences: SentenceTiming[]; position: number; selectedSentence?: number | null;
+    jump: (index: number) => void; furiganaVisible: boolean }) {
   if (!sentences.length) return <div className="study-japanese" lang="ja">
     <JapaneseWithFurigana text={item.segment.ja} annotations={item.segment.furigana} visible={furiganaVisible} />
   </div>;
@@ -132,6 +133,7 @@ function JapaneseText({ item, sentences, position, jump, furiganaVisible }:
         annotations={item.segment.furigana} visible={furiganaVisible} offset={index ? sentences[index - 1].charEnd : 0} />
       <button type="button" className="study-sentence"
         aria-label={sentenceText(item.segment, sentence)}
+        aria-pressed={selectedSentence === undefined ? undefined : selectedSentence === index}
         data-current={position >= sentence.startSec && position < sentence.endSec ? 'true' : undefined}
         title={'播放第 ' + (index + 1) + ' 句'} onClick={() => jump(index)}>
         <JapaneseWithFurigana text={sentenceText(item.segment, sentence)} annotations={item.segment.furigana}
@@ -152,6 +154,8 @@ interface MaterialProps {
   settings: StudyPlayback;
   changePlayback: (settings: StudyPlayback) => void;
   chooseSentence: (index: number | null, autoplay?: boolean) => void;
+  pickingSentence: boolean;
+  changeShadowScope: (range: 'all' | 'single') => void;
   update: (patch: Partial<Omit<StudyProgress, 'key'>>) => void;
   onMode: (mode: StudyMode) => void;
   onBack: () => void;
@@ -164,7 +168,7 @@ interface MaterialProps {
 
 export function StudyMaterial({
   item, mode, progress, scope, player, settings, changePlayback, chooseSentence, update,
-  onMode, onBack, previous, next, queuePosition, queueSize, saveError,
+  pickingSentence, changeShadowScope, onMode, onBack, previous, next, queuePosition, queueSize, saveError,
 }: MaterialProps) {
   const { segment, batch } = item;
   const sentences = segment.timeline?.sentences ?? [];
@@ -231,7 +235,8 @@ export function StudyMaterial({
           <div className="study-reading-header"><h2>日语原文</h2>
             {hasFurigana && <FuriganaToggle visible={furiganaVisible} onChange={() => update({ furiganaVisible: !furiganaVisible })} />}
           </div>
-          <JapaneseText item={item} sentences={sentences} position={player.position} furiganaVisible={furiganaVisible}
+          <JapaneseText item={item} sentences={sentences} position={pickingSentence ? -1 : player.position}
+            selectedSentence={mode === 'shadow' ? sentenceIndex : undefined} furiganaVisible={furiganaVisible}
             jump={index => chooseSentence(index, true)} />
         </section>}
 
@@ -276,7 +281,12 @@ export function StudyMaterial({
           }}>
             {[.6, .75, .9, 1, 1.1, 1.25, 1.5].map(rate => <option key={rate} value={rate}>{rate}×</option>)}
           </select></label>
-          {!!sentences.length && <div className="study-scope-options" role="group" aria-label="段落和句子">
+          {!!sentences.length && (mode === 'shadow' ? <label>播放范围<select
+            value={pickingSentence || sentenceIndex !== null ? 'single' : 'all'}
+            onChange={event => changeShadowScope(event.currentTarget.value === 'single' ? 'single' : 'all')}>
+            <option value="all">整段</option>
+            <option value="single">单句</option>
+          </select></label> : <div className="study-scope-options" role="group" aria-label="段落和句子">
             <label>播放范围<select value={sentenceIndex ?? 'all'} onChange={event => {
               const value = event.currentTarget.value;
               chooseSentence(value === 'all' ? null : Number(value));
@@ -290,26 +300,27 @@ export function StudyMaterial({
               <Button aria-label="下一句" className="icon-button" disabled={sentenceIndex === sentences.length - 1}
                 onClick={() => chooseSentence(sentenceIndex + 1)}><ChevronRight size={17} /></Button>
             </>}
-          </div>}
+          </div>)}
           <div className="study-extra-controls">
             <label className="check-control"><input type="checkbox" checked={settings.continuous}
               onChange={event => changePlayback({ ...settings, continuous: event.currentTarget.checked })} />列表连播</label>
-            <Button variant="quiet" onClick={player.restart}><RotateCcw size={17} />从头重播</Button>
+            <Button variant="quiet" disabled={pickingSentence} onClick={player.restart}><RotateCcw size={17} />从头重播</Button>
           </div>
         </div>}
-        {(player.waitSeconds > 0 || player.phase === 'starting') && <p className="study-playback-status"
+        {pickingSentence ? <p className="study-playback-status" role="status">点击正文中的句子播放</p>
+          : (player.waitSeconds > 0 || player.phase === 'starting') && <p className="study-playback-status"
           aria-live="off">{player.phase === 'starting' ? '正在准备音频…'
             : (player.phase === 'paused' ? '等待已暂停 · ' : '距离下一遍 ') + player.waitSeconds + ' 秒'}</p>}
         <div className="study-scrub">
           <span>{clock(elapsed)}</span>
-          <input type="range" aria-label="播放位置" aria-valuetext={clock(elapsed)}
+          <input type="range" aria-label="播放位置" aria-valuetext={clock(elapsed)} disabled={pickingSentence}
             min={0} max={duration} step={.02} value={elapsed}
             onChange={event => player.seek(clip.startSec + Number(event.currentTarget.value))} />
           <span>{clock(duration)}</span>
         </div>
         <div className="study-playline">
           <Button aria-label="上一条材料" className="icon-button" disabled={!previous} onClick={previous}><ChevronLeft size={19} /></Button>
-          <Button variant="primary" onClick={player.active ? player.pause : player.play}>
+          <Button variant="primary" disabled={pickingSentence} onClick={player.active ? player.pause : player.play}>
             {player.active ? <Pause size={17} /> : <Play size={17} fill="currentColor" />}{player.active ? '暂停' : '播放'}
           </Button>
           <Button aria-label="下一条材料" className="icon-button" disabled={!next} onClick={next}><ChevronRight size={19} /></Button>

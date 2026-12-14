@@ -33,6 +33,7 @@ export default function Shadowing({ storage }: { storage: Storage }) {
   const player = useStudyAudio();
   const onCompleted = useRef<(key: string) => void>(() => {});
   const [active, setActive] = useState(false);
+  const [pickingSentence, setPickingSentence] = useState(false);
   const [loading, setLoading] = useState(true);
   const [catalogError, setCatalogError] = useState('');
   const [saveError, setSaveError] = useState('');
@@ -128,6 +129,7 @@ export default function Shadowing({ storage }: { storage: Storage }) {
     loadTrack(item, index, playback, autoplay, autoplay ? undefined : saved?.position);
     if (autoplay) update(item.key, { sentence: null, position: studyScope(item.segment, null).clip.startSec });
     saveSelection({ ...next, playback });
+    setPickingSentence(false);
     setActive(true);
     window.scrollTo(0, 0);
   }
@@ -152,8 +154,20 @@ export default function Shadowing({ storage }: { storage: Storage }) {
   function chooseSentence(index: number | null, autoplay = player.isActive()) {
     if (!current) return;
     const next = studyScope(current.segment, index);
+    setPickingSentence(false);
     loadTrack(current, next.index, settings, autoplay);
     update(current.key, { sentence: next.index, position: next.clip.startSec });
+  }
+
+  function changeShadowScope(range: 'all' | 'single') {
+    if (range === 'single') {
+      player.pause();
+      setPickingSentence(true);
+    } else if (pickingSentence) {
+      setPickingSentence(false);
+    } else {
+      chooseSentence(null);
+    }
   }
 
   function changePlayback(playback: StudyPlayback) {
@@ -166,10 +180,10 @@ export default function Shadowing({ storage }: { storage: Storage }) {
   const next = position >= 0 && position + 1 < queue.length ? () => travel(1) : undefined;
   useStudyMediaSession(active && current && selection && scope ? {
     title: selection.mode === 'dictation' ? '听写材料 ' + current.segment.id : current.segment.title,
-    active: player.active, play: player.play, pause: player.pause,
+    active: player.active, play: () => { if (!pickingSentence) player.play(); }, pause: player.pause,
     previous, next, speed: settings.speed, elapsed: Math.max(0, player.position - scope.clip.startSec),
     duration: scope.clip.endSec - scope.clip.startSec,
-    seek: seconds => player.seek(scope.clip.startSec + seconds),
+    seek: seconds => { if (!pickingSentence) player.seek(scope.clip.startSec + seconds); },
   } : undefined);
 
   function saveCollections(value: ReviewCollection[]) {
@@ -222,9 +236,14 @@ export default function Shadowing({ storage }: { storage: Storage }) {
     <audio {...player.elementProps} preload="metadata" hidden />
     {loading ? <Message>正在读取学习材料…</Message> : material ? <StudyMaterial item={material.current} mode={material.selection.mode}
       progress={progress[material.current.key] ?? { key: material.current.key }} update={patch => update(material.current.key, patch)}
-      scope={material.scope} chooseSentence={chooseSentence} player={player} settings={settings} changePlayback={changePlayback}
+      scope={material.scope} chooseSentence={chooseSentence} pickingSentence={pickingSentence} changeShadowScope={changeShadowScope}
+      player={player} settings={settings} changePlayback={changePlayback}
       onBack={() => { player.close(); setActive(false); window.scrollTo(0, 0); }}
-      onMode={mode => { player.pause(); saveSelection({ ...material.selection, mode }); }}
+      onMode={mode => {
+        player.pause();
+        setPickingSentence(false);
+        saveSelection({ ...material.selection, mode });
+      }}
       previous={previous} next={next} saveError={saveError}
       queuePosition={Math.max(0, position)} queueSize={queue.length || 1} />
     : <div className="study-library">

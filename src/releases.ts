@@ -4,6 +4,10 @@ export const appVersion = 'v' + pkg.version;
 
 export const releases = [
   {
+    version: 'v0.5.1', date: '2026-12-15', title: '跟读播放范围',
+    changes: ['跟读播放范围可选整段和单句。直接点正文中的句子即可播放，并标出所选句。'],
+  },
+  {
     version: 'v0.5.0', date: '2026-12-14', title: '全屏听读与列表连播',
     changes: [
       '材料正文占满应用视口，播放栏固定在底部。',

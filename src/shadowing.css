@@ -128,6 +128,7 @@
   padding: 0; text-align: inherit; line-height: inherit; letter-spacing: inherit;
 }
 .study-sentence:hover { background: var(--surface); }
+.study-sentence[aria-pressed="true"] { text-decoration: underline; text-decoration-color: var(--green); text-underline-offset: .18em; }
 .study-sentence[data-current="true"] { background: var(--stable); box-shadow: 0 0 0 2px var(--stable); }
 .study-dictation > label { display: block; }
 .study-dictation textarea { display: block; width: 100%; resize: vertical; padding: 11px; font-size: 17px; line-height: 1.6; }
