@@ -1,0 +1,4125 @@
+{
+  "format": "katakana-shadowing-batch",
+  "version": 1,
+  "batchId": "batch-004",
+  "theme": "情報セキュリティ",
+  "title": "情報セキュリティ・IT略語と対策",
+  "audio": "audio.mp3",
+  "audioSource": "ユーザー提供音声",
+  "originalAudioFilename": "セキュリティ２.mp3",
+  "durationSec": 157.07425,
+  "audioSha256": "dbcf111f9fc89dd6da3342bb035921417bf750620f37e64e37233c6ba115e498",
+  "alignment": {
+    "status": "candidate_unverified",
+    "method": "ffmpeg silencedetect + selected paragraph breaks",
+    "noiseDb": -40,
+    "minSilenceSec": 0.65,
+    "gaps": [
+      {
+        "startSec": 17.013651,
+        "endSec": 18.593515
+      },
+      {
+        "startSec": 32.620272,
+        "endSec": 34.105374
+      },
+      {
+        "startSec": 48.654921,
+        "endSec": 50.081859
+      },
+      {
+        "startSec": 65.257619,
+        "endSec": 66.650136
+      },
+      {
+        "startSec": 80.99229,
+        "endSec": 82.390975
+      },
+      {
+        "startSec": 95.673651,
+        "endSec": 97.035896
+      },
+      {
+        "startSec": 110.182653,
+        "endSec": 111.647823
+      },
+      {
+        "startSec": 124.09576,
+        "endSec": 125.43576
+      },
+      {
+        "startSec": 140.870363,
+        "endSec": 142.314014
+      }
+    ],
+    "review": {
+      "method": "qwen3-forced-aligner+ffmpeg",
+      "model": {
+        "id": "mlx-community/Qwen3-ForcedAligner-0.6B-8bit",
+        "revision": "0e1a68e91d815300c7c9754b2a7639378b23db15",
+        "timestamp_bin_s": 0.08
+      },
+      "warnings": {
+        "zero_duration": 5,
+        "timestamp_adjusted": 0,
+        "long_unit": 0,
+        "cross_sentence": 0
+      },
+      "silenceGapsRechecked": 9
+    }
+  },
+  "segments": [
+    {
+      "id": "031",
+      "title": "FIDO2と公開鍵認証",
+      "ja": "FIDO2は、公開鍵暗号技術を利用した認証の仕組みである。パスワードをサーバに送信する代わりに、秘密鍵を用いて署名を生成し、公開鍵で検証する。認証情報がサイトにひも付けられているため、フィッシング攻撃にも強い。",
+      "zh": "FIDO2 是一种利用公钥密码技术的认证机制。它不向服务器发送密码，而是用私钥生成签名、用公钥验证。由于凭据与网站绑定，因此也能有效抵御网络钓鱼。",
+      "category": "情報セキュリティ",
+      "isCore": true,
+      "anchors": [
+        "FIDO2",
+        "公開鍵",
+        "秘密鍵",
+        "フィッシング"
+      ],
+      "expressions": [
+        "〜する代わりに",
+        "〜にひも付けられている"
+      ],
+      "tags": [
+        "情報セキュリティ",
+        "SG",
+        "IT用語"
+      ],
+      "sourceType": "original",
+      "sourceNote": "用户提供的日文原稿与录音",
+      "startSec": 0,
+      "endSec": 17.013651,
+      "studyDetails": {
+        "knowledgeAnchorZh": "私钥留在认证器一侧；服务端用公钥验证签名。凭据绑定到所注册的站点，仿冒站点不能照搬这份凭据来登录真正的网站。",
+        "grammar": [
+          {
+            "text": "〜する代わりに",
+            "explanationZh": "不做前项，改做后项。",
+            "kind": "grammar"
+          },
+          {
+            "text": "〜にひも付けられている",
+            "explanationZh": "处于与某项绑定的状态。",
+            "kind": "grammar"
+          }
+        ],
+        "vocabulary": [
+          {
+            "text": "FIDO",
+            "explanationZh": "Fast IDentity Online；FIDO2 是 WebAuthn 与 CTAP 所构成的认证标准体系",
+            "kind": "vocabulary"
+          },
+          {
+            "text": "パスワード",
+            "explanationZh": "password：密码",
+            "kind": "vocabulary"
+          },
+          {
+            "text": "サーバ",
+            "explanationZh": "server：服务器",
+            "kind": "vocabulary"
+          },
+          {
+            "text": "サイト",
+            "explanationZh": "site：网站，此处指认证所属站点",
+            "kind": "vocabulary"
+          },
+          {
+            "text": "フィッシング",
+            "explanationZh": "phishing：网络钓鱼",
+            "kind": "vocabulary"
+          }
+        ],
+        "source": {
+          "type": "术语参考",
+          "author": "FIDO Alliance",
+          "work": "FIDO2",
+          "url": "https://fidoalliance.org/FIDO2/"
+        }
+      },
+      "timeline": {
+        "startSec": 0,
+        "endSec": 17.24,
+        "voiceStartSec": 0.08,
+        "voiceEndSec": 17.04,
+        "method": "qwen3+ffmpeg",
+        "sentences": [
+          {
+            "charStart": 0,
+            "charEnd": 29,
+            "startSec": 0.08,
+            "endSec": 4.48,
+            "playStartSec": 0.01,
+            "playEndSec": 4.56
+          },
+          {
+            "charStart": 29,
+            "charEnd": 71,
+            "startSec": 5.28,
+            "endSec": 11.84,
+            "playStartSec": 5.21,
+            "playEndSec": 11.92
+          },
+          {
+            "charStart": 71,
+            "charEnd": 105,
+            "startSec": 12.64,
+            "endSec": 17.04,
+            "playStartSec": 12.57,
+            "playEndSec": 17.12
+          }
+        ],
+        "units": [
+          {
+            "charStart": 0,
+            "charEnd": 4,
+            "startSec": 0.08,
+            "endSec": 0.4,
+            "flags": []
+          },
+          {
+            "charStart": 4,
+            "charEnd": 5,
+            "startSec": 0.4,
+            "endSec": 0.64,
+            "flags": []
+          },
+          {
+            "charStart": 5,
+            "charEnd": 6,
+            "startSec": 0.64,
+            "endSec": 0.96,
+            "flags": []
+          },
+          {
+            "charStart": 7,
+            "charEnd": 9,
+            "startSec": 1.2,
+            "endSec": 1.6,
+            "flags": []
+          },
+          {
+            "charStart": 9,
+            "charEnd": 10,
+            "startSec": 1.6,
+            "endSec": 1.84,
+            "flags": []
+          },
+          {
+            "charStart": 10,
+            "charEnd": 12,
+            "startSec": 1.84,
+            "endSec": 2.24,
+            "flags": []
+          },
+          {
+            "charStart": 12,
+            "charEnd": 14,
+            "startSec": 2.24,
+            "endSec": 2.56,
+            "flags": []
+          },
+          {
+            "charStart": 14,
+            "charEnd": 15,
+            "startSec": 2.56,
+            "endSec": 2.72,
+            "flags": []
+          },
+          {
+            "charStart": 15,
+            "charEnd": 17,
+            "startSec": 2.72,
+            "endSec": 3.04,
+            "flags": []
+          },
+          {
+            "charStart": 17,
+            "charEnd": 18,
+            "startSec": 3.04,
+            "endSec": 3.12,
+            "flags": []
+          },
+          {
+            "charStart": 18,
+            "charEnd": 19,
+            "startSec": 3.12,
+            "endSec": 3.2,
+            "flags": []
+          },
+          {
+            "charStart": 19,
+            "charEnd": 21,
+            "startSec": 3.2,
+            "endSec": 3.68,
+            "flags": []
+          },
+          {
+            "charStart": 21,
+            "charEnd": 22,
+            "startSec": 3.68,
+            "endSec": 3.76,
+            "flags": []
+          },
+          {
+            "charStart": 22,
+            "charEnd": 25,
+            "startSec": 3.76,
+            "endSec": 4.08,
+            "flags": []
+          },
+          {
+            "charStart": 25,
+            "charEnd": 26,
+            "startSec": 4.08,
+            "endSec": 4.24,
+            "flags": []
+          },
+          {
+            "charStart": 26,
+            "charEnd": 28,
+            "startSec": 4.24,
+            "endSec": 4.48,
+            "flags": []
+          },
+          {
+            "charStart": 29,
+            "charEnd": 34,
+            "startSec": 5.28,
+            "endSec": 5.76,
+            "flags": []
+          },
+          {
+            "charStart": 34,
+            "charEnd": 35,
+            "startSec": 5.76,
+            "endSec": 5.84,
+            "flags": []
+          },
+          {
+            "charStart": 35,
+            "charEnd": 38,
+            "startSec": 5.84,
+            "endSec": 6.24,
+            "flags": []
+          },
+          {
+            "charStart": 38,
+            "charEnd": 39,
+            "startSec": 6.24,
+            "endSec": 6.32,
+            "flags": []
+          },
+          {
+            "charStart": 39,
+            "charEnd": 41,
+            "startSec": 6.32,
+            "endSec": 6.72,
+            "flags": []
+          },
+          {
+            "charStart": 41,
+            "charEnd": 43,
+            "startSec": 6.72,
+            "endSec": 6.96,
+            "flags": []
+          },
+          {
+            "charStart": 43,
+            "charEnd": 46,
+            "startSec": 6.96,
+            "endSec": 7.28,
+            "flags": []
+          },
+          {
+            "charStart": 46,
+            "charEnd": 47,
+            "startSec": 7.28,
+            "endSec": 7.52,
+            "flags": []
+          },
+          {
+            "charStart": 48,
+            "charEnd": 50,
+            "startSec": 7.84,
+            "endSec": 8.16,
+            "flags": []
+          },
+          {
+            "charStart": 50,
+            "charEnd": 51,
+            "startSec": 8.16,
+            "endSec": 8.4,
+            "flags": []
+          },
+          {
+            "charStart": 51,
+            "charEnd": 52,
+            "startSec": 8.4,
+            "endSec": 8.48,
+            "flags": []
+          },
+          {
+            "charStart": 52,
+            "charEnd": 54,
+            "startSec": 8.48,
+            "endSec": 8.88,
+            "flags": []
+          },
+          {
+            "charStart": 54,
+            "charEnd": 55,
+            "startSec": 8.88,
+            "endSec": 8.96,
+            "flags": []
+          },
+          {
+            "charStart": 55,
+            "charEnd": 57,
+            "startSec": 8.96,
+            "endSec": 9.36,
+            "flags": []
+          },
+          {
+            "charStart": 57,
+            "charEnd": 58,
+            "startSec": 9.36,
+            "endSec": 9.44,
+            "flags": []
+          },
+          {
+            "charStart": 58,
+            "charEnd": 60,
+            "startSec": 9.44,
+            "endSec": 9.92,
+            "flags": []
+          },
+          {
+            "charStart": 60,
+            "charEnd": 61,
+            "startSec": 9.92,
+            "endSec": 10.24,
+            "flags": []
+          },
+          {
+            "charStart": 62,
+            "charEnd": 64,
+            "startSec": 10.4,
+            "endSec": 10.8,
+            "flags": []
+          },
+          {
+            "charStart": 64,
+            "charEnd": 65,
+            "startSec": 10.8,
+            "endSec": 11.04,
+            "flags": []
+          },
+          {
+            "charStart": 65,
+            "charEnd": 66,
+            "startSec": 11.04,
+            "endSec": 11.12,
+            "flags": []
+          },
+          {
+            "charStart": 66,
+            "charEnd": 68,
+            "startSec": 11.12,
+            "endSec": 11.52,
+            "flags": []
+          },
+          {
+            "charStart": 68,
+            "charEnd": 70,
+            "startSec": 11.52,
+            "endSec": 11.84,
+            "flags": []
+          },
+          {
+            "charStart": 71,
+            "charEnd": 73,
+            "startSec": 12.64,
+            "endSec": 13.04,
+            "flags": []
+          },
+          {
+            "charStart": 73,
+            "charEnd": 75,
+            "startSec": 13.04,
+            "endSec": 13.44,
+            "flags": []
+          },
+          {
+            "charStart": 75,
+            "charEnd": 76,
+            "startSec": 13.44,
+            "endSec": 13.52,
+            "flags": []
+          },
+          {
+            "charStart": 76,
+            "charEnd": 79,
+            "startSec": 13.52,
+            "endSec": 13.92,
+            "flags": []
+          },
+          {
+            "charStart": 79,
+            "charEnd": 80,
+            "startSec": 13.92,
+            "endSec": 14.0,
+            "flags": []
+          },
+          {
+            "charStart": 80,
+            "charEnd": 84,
+            "startSec": 14.0,
+            "endSec": 14.4,
+            "flags": []
+          },
+          {
+            "charStart": 84,
+            "charEnd": 86,
+            "startSec": 14.4,
+            "endSec": 14.64,
+            "flags": []
+          },
+          {
+            "charStart": 86,
+            "charEnd": 87,
+            "startSec": 14.64,
+            "endSec": 14.72,
+            "flags": []
+          },
+          {
+            "charStart": 87,
+            "charEnd": 89,
+            "startSec": 14.72,
+            "endSec": 14.88,
+            "flags": []
+          },
+          {
+            "charStart": 89,
+            "charEnd": 91,
+            "startSec": 14.88,
+            "endSec": 15.28,
+            "flags": []
+          },
+          {
+            "charStart": 92,
+            "charEnd": 98,
+            "startSec": 15.52,
+            "endSec": 16.08,
+            "flags": []
+          },
+          {
+            "charStart": 98,
+            "charEnd": 100,
+            "startSec": 16.08,
+            "endSec": 16.48,
+            "flags": []
+          },
+          {
+            "charStart": 100,
+            "charEnd": 101,
+            "startSec": 16.48,
+            "endSec": 16.48,
+            "flags": [
+              "zero_duration"
+            ]
+          },
+          {
+            "charStart": 101,
+            "charEnd": 102,
+            "startSec": 16.48,
+            "endSec": 16.64,
+            "flags": []
+          },
+          {
+            "charStart": 102,
+            "charEnd": 104,
+            "startSec": 16.64,
+            "endSec": 17.04,
+            "flags": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "032",
+      "title": "WAFとファイアウォール",
+      "ja": "一般的なファイアウォールが通信元や通信先、ポート番号などに基づいて通信を制御するのに対し、WAFは、Webアプリケーションへのリクエストの内容を検査し、悪意のある通信を遮断する。",
+      "zh": "一般的防火墙按通信来源、目的地或端口号等信息控制通信；相比之下，WAF 检查发往 Web 应用的请求内容，阻断恶意请求。",
+      "category": "情報セキュリティ",
+      "isCore": true,
+      "anchors": [
+        "WAF",
+        "通信元",
+        "ポート番号",
+        "リクエスト"
+      ],
+      "expressions": [
+        "〜に基づいて",
+        "〜のに対し"
+      ],
+      "tags": [
+        "情報セキュリティ",
+        "SG",
+        "IT用語"
+      ],
+      "sourceType": "original",
+      "sourceNote": "用户提供的日文原稿与录音",
+      "startSec": 18.593515,
+      "endSec": 32.620272,
+      "studyDetails": {
+        "knowledgeAnchorZh": "考试里的区分点是检查对象：典型网络防火墙看地址、端口等网络信息；WAF 主要看发往 Web 应用的 HTTP 请求。",
+        "grammar": [
+          {
+            "text": "〜に基づいて",
+            "explanationZh": "依据……来判断或处理。",
+            "kind": "grammar"
+          },
+          {
+            "text": "〜のに対し",
+            "explanationZh": "把两种对象的行为并列对照。",
+            "kind": "grammar"
+          }
+        ],
+        "vocabulary": [
+          {
+            "text": "WAF",
+            "explanationZh": "Web Application Firewall：Web 应用防火墙",
+            "kind": "vocabulary"
+          },
+          {
+            "text": "ファイアウォール",
+            "explanationZh": "firewall：防火墙",
+            "kind": "vocabulary"
+          },
+          {
+            "text": "ポート",
+            "explanationZh": "port：端口",
+            "kind": "vocabulary"
+          },
+          {
+            "text": "Webアプリケーション",
+            "explanationZh": "web application：Web 应用",
+            "kind": "vocabulary"
+          },
+          {
+            "text": "リクエスト",
+            "explanationZh": "request：请求",
+            "kind": "vocabulary"
+          }
+        ]
+      },
+      "timeline": {
+        "startSec": 18.384,
+        "endSec": 32.844,
+        "voiceStartSec": 18.564,
+        "voiceEndSec": 32.644,
+        "method": "qwen3+ffmpeg",
+        "sentences": [
+          {
+            "charStart": 0,
+            "charEnd": 89,
+            "startSec": 18.564,
+            "endSec": 32.644,
+            "playStartSec": 18.494,
+            "playEndSec": 32.724
+          }
+        ],
+        "units": [
+          {
+            "charStart": 0,
+            "charEnd": 2,
+            "startSec": 18.564,
+            "endSec": 18.964,
+            "flags": []
+          },
+          {
+            "charStart": 2,
+            "charEnd": 3,
+            "startSec": 18.964,
+            "endSec": 19.204,
+            "flags": []
+          },
+          {
+            "charStart": 3,
+            "charEnd": 4,
+            "startSec": 19.204,
+            "endSec": 19.284,
+            "flags": []
+          },
+          {
+            "charStart": 4,
+            "charEnd": 12,
+            "startSec": 19.284,
+            "endSec": 20.004,
+            "flags": []
+          },
+          {
+            "charStart": 12,
+            "charEnd": 13,
+            "startSec": 20.004,
+            "endSec": 20.324,
+            "flags": []
+          },
+          {
+            "charStart": 13,
+            "charEnd": 15,
+            "startSec": 20.324,
+            "endSec": 20.884,
+            "flags": []
+          },
+          {
+            "charStart": 15,
+            "charEnd": 16,
+            "startSec": 20.884,
+            "endSec": 21.044,
+            "flags": []
+          },
+          {
+            "charStart": 16,
+            "charEnd": 17,
+            "startSec": 21.044,
+            "endSec": 21.204,
+            "flags": []
+          },
+          {
+            "charStart": 17,
+            "charEnd": 19,
+            "startSec": 21.204,
+            "endSec": 21.684,
+            "flags": []
+          },
+          {
+            "charStart": 19,
+            "charEnd": 20,
+            "startSec": 21.684,
+            "endSec": 22.084,
+            "flags": []
+          },
+          {
+            "charStart": 21,
+            "charEnd": 24,
+            "startSec": 22.404,
+            "endSec": 22.724,
+            "flags": []
+          },
+          {
+            "charStart": 24,
+            "charEnd": 26,
+            "startSec": 22.724,
+            "endSec": 23.044,
+            "flags": []
+          },
+          {
+            "charStart": 26,
+            "charEnd": 28,
+            "startSec": 23.044,
+            "endSec": 23.284,
+            "flags": []
+          },
+          {
+            "charStart": 28,
+            "charEnd": 29,
+            "startSec": 23.284,
+            "endSec": 23.364,
+            "flags": []
+          },
+          {
+            "charStart": 29,
+            "charEnd": 32,
+            "startSec": 23.364,
+            "endSec": 23.844,
+            "flags": []
+          },
+          {
+            "charStart": 32,
+            "charEnd": 33,
+            "startSec": 23.844,
+            "endSec": 24.004,
+            "flags": []
+          },
+          {
+            "charStart": 33,
+            "charEnd": 35,
+            "startSec": 24.004,
+            "endSec": 24.484,
+            "flags": []
+          },
+          {
+            "charStart": 35,
+            "charEnd": 36,
+            "startSec": 24.484,
+            "endSec": 24.564,
+            "flags": []
+          },
+          {
+            "charStart": 36,
+            "charEnd": 38,
+            "startSec": 24.564,
+            "endSec": 24.884,
+            "flags": []
+          },
+          {
+            "charStart": 38,
+            "charEnd": 40,
+            "startSec": 24.884,
+            "endSec": 25.124,
+            "flags": []
+          },
+          {
+            "charStart": 40,
+            "charEnd": 41,
+            "startSec": 25.124,
+            "endSec": 25.204,
+            "flags": []
+          },
+          {
+            "charStart": 41,
+            "charEnd": 42,
+            "startSec": 25.204,
+            "endSec": 25.284,
+            "flags": []
+          },
+          {
+            "charStart": 42,
+            "charEnd": 44,
+            "startSec": 25.284,
+            "endSec": 25.844,
+            "flags": []
+          },
+          {
+            "charStart": 45,
+            "charEnd": 48,
+            "startSec": 26.244,
+            "endSec": 27.044,
+            "flags": []
+          },
+          {
+            "charStart": 48,
+            "charEnd": 49,
+            "startSec": 27.044,
+            "endSec": 27.284,
+            "flags": []
+          },
+          {
+            "charStart": 50,
+            "charEnd": 53,
+            "startSec": 27.604,
+            "endSec": 28.004,
+            "flags": []
+          },
+          {
+            "charStart": 53,
+            "charEnd": 61,
+            "startSec": 28.004,
+            "endSec": 28.564,
+            "flags": []
+          },
+          {
+            "charStart": 61,
+            "charEnd": 62,
+            "startSec": 28.564,
+            "endSec": 28.644,
+            "flags": []
+          },
+          {
+            "charStart": 62,
+            "charEnd": 63,
+            "startSec": 28.644,
+            "endSec": 28.724,
+            "flags": []
+          },
+          {
+            "charStart": 63,
+            "charEnd": 68,
+            "startSec": 28.724,
+            "endSec": 29.284,
+            "flags": []
+          },
+          {
+            "charStart": 68,
+            "charEnd": 69,
+            "startSec": 29.284,
+            "endSec": 29.364,
+            "flags": []
+          },
+          {
+            "charStart": 69,
+            "charEnd": 71,
+            "startSec": 29.364,
+            "endSec": 29.764,
+            "flags": []
+          },
+          {
+            "charStart": 71,
+            "charEnd": 72,
+            "startSec": 29.764,
+            "endSec": 29.844,
+            "flags": []
+          },
+          {
+            "charStart": 72,
+            "charEnd": 74,
+            "startSec": 29.844,
+            "endSec": 30.164,
+            "flags": []
+          },
+          {
+            "charStart": 74,
+            "charEnd": 75,
+            "startSec": 30.164,
+            "endSec": 30.484,
+            "flags": []
+          },
+          {
+            "charStart": 76,
+            "charEnd": 78,
+            "startSec": 30.804,
+            "endSec": 31.124,
+            "flags": []
+          },
+          {
+            "charStart": 78,
+            "charEnd": 79,
+            "startSec": 31.124,
+            "endSec": 31.284,
+            "flags": []
+          },
+          {
+            "charStart": 79,
+            "charEnd": 81,
+            "startSec": 31.284,
+            "endSec": 31.444,
+            "flags": []
+          },
+          {
+            "charStart": 81,
+            "charEnd": 83,
+            "startSec": 31.444,
+            "endSec": 31.924,
+            "flags": []
+          },
+          {
+            "charStart": 83,
+            "charEnd": 84,
+            "startSec": 31.924,
+            "endSec": 32.004,
+            "flags": []
+          },
+          {
+            "charStart": 84,
+            "charEnd": 86,
+            "startSec": 32.004,
+            "endSec": 32.324,
+            "flags": []
+          },
+          {
+            "charStart": 86,
+            "charEnd": 88,
+            "startSec": 32.324,
+            "endSec": 32.644,
+            "flags": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "033",
+      "title": "IDSとIPS",
+      "ja": "IDSは侵入検知システム、IPSは侵入防止システムである。IDSが不正な通信を検知して管理者に通知するのに対し、IPSは、その通信を自動的に遮断することもできる。",
+      "zh": "IDS 是入侵检测系统，IPS 是入侵防御系统。IDS 检测异常通信并通知管理员，而 IPS 还可以自动阻断这类通信。",
+      "category": "情報セキュリティ",
+      "isCore": true,
+      "anchors": [
+        "IDS",
+        "IPS",
+        "侵入検知",
+        "自動遮断"
+      ],
+      "expressions": [
+        "〜のに対し",
+        "〜こともできる"
+      ],
+      "tags": [
+        "情報セキュリティ",
+        "SG",
+        "IT用語"
+      ],
+      "sourceType": "original",
+      "sourceNote": "用户提供的日文原稿与录音",
+      "startSec": 34.105374,
+      "endSec": 48.654921,
+      "studyDetails": {
+        "knowledgeAnchorZh": "判断题里要看是否只是检测并报警，还是可以主动阻断。典型 IDS 以检测为主，IPS 还能拦截。",
+        "grammar": [
+          {
+            "text": "〜のに対し",
+            "explanationZh": "用两个主体作对比。",
+            "kind": "grammar"
+          },
+          {
+            "text": "〜こともできる",
+            "explanationZh": "表示除了前面所述行为外，还具备另一种能力。",
+            "kind": "grammar"
+          }
+        ],
+        "vocabulary": [
+          {
+            "text": "IDS",
+            "explanationZh": "Intrusion Detection System：入侵检测系统",
+            "kind": "vocabulary"
+          },
+          {
+            "text": "IPS",
+            "explanationZh": "Intrusion Prevention System：入侵防御系统",
+            "kind": "vocabulary"
+          },
+          {
+            "text": "システム",
+            "explanationZh": "system：系统",
+            "kind": "vocabulary"
+          }
+        ]
+      },
+      "timeline": {
+        "startSec": 33.895,
+        "endSec": 48.915,
+        "voiceStartSec": 34.075,
+        "voiceEndSec": 48.715,
+        "method": "qwen3+ffmpeg",
+        "sentences": [
+          {
+            "charStart": 0,
+            "charEnd": 29,
+            "startSec": 34.075,
+            "endSec": 39.515,
+            "playStartSec": 34.005,
+            "playEndSec": 39.595
+          },
+          {
+            "charStart": 29,
+            "charEnd": 81,
+            "startSec": 40.475,
+            "endSec": 48.715,
+            "playStartSec": 40.405,
+            "playEndSec": 48.795
+          }
+        ],
+        "units": [
+          {
+            "charStart": 0,
+            "charEnd": 3,
+            "startSec": 34.075,
+            "endSec": 34.715,
+            "flags": []
+          },
+          {
+            "charStart": 3,
+            "charEnd": 4,
+            "startSec": 34.715,
+            "endSec": 34.875,
+            "flags": []
+          },
+          {
+            "charStart": 4,
+            "charEnd": 6,
+            "startSec": 34.875,
+            "endSec": 35.435,
+            "flags": []
+          },
+          {
+            "charStart": 6,
+            "charEnd": 8,
+            "startSec": 35.435,
+            "endSec": 35.675,
+            "flags": []
+          },
+          {
+            "charStart": 8,
+            "charEnd": 12,
+            "startSec": 35.675,
+            "endSec": 36.235,
+            "flags": []
+          },
+          {
+            "charStart": 13,
+            "charEnd": 16,
+            "startSec": 37.035,
+            "endSec": 37.595,
+            "flags": []
+          },
+          {
+            "charStart": 16,
+            "charEnd": 17,
+            "startSec": 37.595,
+            "endSec": 37.835,
+            "flags": []
+          },
+          {
+            "charStart": 17,
+            "charEnd": 19,
+            "startSec": 37.915,
+            "endSec": 38.395,
+            "flags": []
+          },
+          {
+            "charStart": 19,
+            "charEnd": 21,
+            "startSec": 38.395,
+            "endSec": 38.795,
+            "flags": []
+          },
+          {
+            "charStart": 21,
+            "charEnd": 25,
+            "startSec": 38.795,
+            "endSec": 39.195,
+            "flags": []
+          },
+          {
+            "charStart": 25,
+            "charEnd": 26,
+            "startSec": 39.195,
+            "endSec": 39.275,
+            "flags": []
+          },
+          {
+            "charStart": 26,
+            "charEnd": 28,
+            "startSec": 39.275,
+            "endSec": 39.515,
+            "flags": []
+          },
+          {
+            "charStart": 29,
+            "charEnd": 32,
+            "startSec": 40.475,
+            "endSec": 41.035,
+            "flags": []
+          },
+          {
+            "charStart": 32,
+            "charEnd": 33,
+            "startSec": 41.035,
+            "endSec": 41.115,
+            "flags": []
+          },
+          {
+            "charStart": 33,
+            "charEnd": 35,
+            "startSec": 41.115,
+            "endSec": 41.435,
+            "flags": []
+          },
+          {
+            "charStart": 35,
+            "charEnd": 36,
+            "startSec": 41.435,
+            "endSec": 41.595,
+            "flags": []
+          },
+          {
+            "charStart": 36,
+            "charEnd": 38,
+            "startSec": 41.595,
+            "endSec": 42.075,
+            "flags": []
+          },
+          {
+            "charStart": 38,
+            "charEnd": 39,
+            "startSec": 42.075,
+            "endSec": 42.155,
+            "flags": []
+          },
+          {
+            "charStart": 39,
+            "charEnd": 41,
+            "startSec": 42.155,
+            "endSec": 42.475,
+            "flags": []
+          },
+          {
+            "charStart": 41,
+            "charEnd": 42,
+            "startSec": 42.475,
+            "endSec": 42.555,
+            "flags": []
+          },
+          {
+            "charStart": 42,
+            "charEnd": 43,
+            "startSec": 42.555,
+            "endSec": 42.715,
+            "flags": []
+          },
+          {
+            "charStart": 43,
+            "charEnd": 45,
+            "startSec": 42.715,
+            "endSec": 43.035,
+            "flags": []
+          },
+          {
+            "charStart": 45,
+            "charEnd": 46,
+            "startSec": 43.035,
+            "endSec": 43.195,
+            "flags": []
+          },
+          {
+            "charStart": 46,
+            "charEnd": 47,
+            "startSec": 43.195,
+            "endSec": 43.275,
+            "flags": []
+          },
+          {
+            "charStart": 47,
+            "charEnd": 49,
+            "startSec": 43.275,
+            "endSec": 43.595,
+            "flags": []
+          },
+          {
+            "charStart": 49,
+            "charEnd": 51,
+            "startSec": 43.595,
+            "endSec": 43.835,
+            "flags": []
+          },
+          {
+            "charStart": 51,
+            "charEnd": 52,
+            "startSec": 43.835,
+            "endSec": 43.915,
+            "flags": []
+          },
+          {
+            "charStart": 52,
+            "charEnd": 53,
+            "startSec": 43.915,
+            "endSec": 44.075,
+            "flags": []
+          },
+          {
+            "charStart": 53,
+            "charEnd": 55,
+            "startSec": 44.075,
+            "endSec": 44.555,
+            "flags": []
+          },
+          {
+            "charStart": 56,
+            "charEnd": 59,
+            "startSec": 45.035,
+            "endSec": 45.595,
+            "flags": []
+          },
+          {
+            "charStart": 59,
+            "charEnd": 60,
+            "startSec": 45.595,
+            "endSec": 45.835,
+            "flags": []
+          },
+          {
+            "charStart": 61,
+            "charEnd": 63,
+            "startSec": 45.995,
+            "endSec": 46.315,
+            "flags": []
+          },
+          {
+            "charStart": 63,
+            "charEnd": 65,
+            "startSec": 46.315,
+            "endSec": 46.795,
+            "flags": []
+          },
+          {
+            "charStart": 65,
+            "charEnd": 66,
+            "startSec": 46.795,
+            "endSec": 46.875,
+            "flags": []
+          },
+          {
+            "charStart": 66,
+            "charEnd": 68,
+            "startSec": 46.875,
+            "endSec": 47.195,
+            "flags": []
+          },
+          {
+            "charStart": 68,
+            "charEnd": 69,
+            "startSec": 47.195,
+            "endSec": 47.355,
+            "flags": []
+          },
+          {
+            "charStart": 69,
+            "charEnd": 70,
+            "startSec": 47.355,
+            "endSec": 47.515,
+            "flags": []
+          },
+          {
+            "charStart": 70,
+            "charEnd": 72,
+            "startSec": 47.515,
+            "endSec": 47.835,
+            "flags": []
+          },
+          {
+            "charStart": 72,
+            "charEnd": 74,
+            "startSec": 47.835,
+            "endSec": 47.995,
+            "flags": []
+          },
+          {
+            "charStart": 74,
+            "charEnd": 76,
+            "startSec": 47.995,
+            "endSec": 48.235,
+            "flags": []
+          },
+          {
+            "charStart": 76,
+            "charEnd": 77,
+            "startSec": 48.235,
+            "endSec": 48.315,
+            "flags": []
+          },
+          {
+            "charStart": 77,
+            "charEnd": 80,
+            "startSec": 48.315,
+            "endSec": 48.715,
+            "flags": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "034",
+      "title": "MTBFとMTTR",
+      "ja": "MTBFは平均故障間隔、MTTRは平均修復時間を表す。つまり、故障するまでの稼働時間が長く、故障してから復旧するまでの時間が短いほど、システムの稼働率は高くなる。",
+      "zh": "MTBF 表示平均故障间隔，MTTR 表示平均修复时间。也就是说，无故障运行时间越长、发生故障后恢复所需的时间越短，系统的可用率就越高。",
+      "category": "情報セキュリティ",
+      "isCore": true,
+      "anchors": [
+        "MTBF",
+        "MTTR",
+        "稼働率"
+      ],
+      "expressions": [
+        "〜てから〜するまで",
+        "〜ほど、〜"
+      ],
+      "tags": [
+        "情報セキュリティ",
+        "SG",
+        "IT用語"
+      ],
+      "sourceType": "original",
+      "sourceNote": "用户提供的日文原稿与录音",
+      "startSec": 50.081859,
+      "endSec": 65.257619,
+      "studyDetails": {
+        "knowledgeAnchorZh": "用简化的运行—修复模型理解：可用率约为 MTBF ÷（MTBF＋MTTR）。本段的 MTTR 指修复时间，别和其他资料里同缩写的恢复指标混用。",
+        "grammar": [
+          {
+            "text": "〜てから〜するまで",
+            "explanationZh": "划出从某个动作起到另一动作发生前的时间。",
+            "kind": "grammar"
+          },
+          {
+            "text": "〜ほど、〜",
+            "explanationZh": "表示程度变化：越……，就越……。",
+            "kind": "grammar"
+          }
+        ],
+        "vocabulary": [
+          {
+            "text": "MTBF",
+            "explanationZh": "Mean Time Between Failures：平均故障间隔",
+            "kind": "vocabulary"
+          },
+          {
+            "text": "MTTR",
+            "explanationZh": "Mean Time to Repair：平均修复时间（此处含义）",
+            "kind": "vocabulary"
+          },
+          {
+            "text": "システム",
+            "explanationZh": "system：系统",
+            "kind": "vocabulary"
+          }
+        ],
+        "source": {
+          "type": "术语参考",
+          "work": "UFC 3-520-02, Appendix C",
+          "url": "https://www.wbdg.org/FFC/DOD/UFC/ufc_3-520-02_2023_c1.pdf#page=237"
+        }
+      },
+      "timeline": {
+        "startSec": 49.872,
+        "endSec": 65.532,
+        "voiceStartSec": 50.052,
+        "voiceEndSec": 65.332,
+        "method": "qwen3+ffmpeg",
+        "sentences": [
+          {
+            "charStart": 0,
+            "charEnd": 27,
+            "startSec": 50.052,
+            "endSec": 56.532,
+            "playStartSec": 49.982,
+            "playEndSec": 56.612
+          },
+          {
+            "charStart": 27,
+            "charEnd": 81,
+            "startSec": 57.252,
+            "endSec": 65.332,
+            "playStartSec": 57.182,
+            "playEndSec": 65.412
+          }
+        ],
+        "units": [
+          {
+            "charStart": 0,
+            "charEnd": 3,
+            "startSec": 50.052,
+            "endSec": 50.772,
+            "flags": []
+          },
+          {
+            "charStart": 3,
+            "charEnd": 4,
+            "startSec": 50.772,
+            "endSec": 51.012,
+            "flags": []
+          },
+          {
+            "charStart": 4,
+            "charEnd": 5,
+            "startSec": 51.012,
+            "endSec": 51.172,
+            "flags": []
+          },
+          {
+            "charStart": 5,
+            "charEnd": 7,
+            "startSec": 51.172,
+            "endSec": 51.732,
+            "flags": []
+          },
+          {
+            "charStart": 7,
+            "charEnd": 9,
+            "startSec": 51.732,
+            "endSec": 52.052,
+            "flags": []
+          },
+          {
+            "charStart": 9,
+            "charEnd": 11,
+            "startSec": 52.052,
+            "endSec": 52.612,
+            "flags": []
+          },
+          {
+            "charStart": 12,
+            "charEnd": 16,
+            "startSec": 53.412,
+            "endSec": 54.292,
+            "flags": []
+          },
+          {
+            "charStart": 16,
+            "charEnd": 17,
+            "startSec": 54.292,
+            "endSec": 54.532,
+            "flags": []
+          },
+          {
+            "charStart": 17,
+            "charEnd": 19,
+            "startSec": 54.612,
+            "endSec": 55.092,
+            "flags": []
+          },
+          {
+            "charStart": 19,
+            "charEnd": 21,
+            "startSec": 55.092,
+            "endSec": 55.572,
+            "flags": []
+          },
+          {
+            "charStart": 21,
+            "charEnd": 23,
+            "startSec": 55.572,
+            "endSec": 55.972,
+            "flags": []
+          },
+          {
+            "charStart": 23,
+            "charEnd": 24,
+            "startSec": 55.972,
+            "endSec": 56.052,
+            "flags": []
+          },
+          {
+            "charStart": 24,
+            "charEnd": 26,
+            "startSec": 56.052,
+            "endSec": 56.532,
+            "flags": []
+          },
+          {
+            "charStart": 27,
+            "charEnd": 30,
+            "startSec": 57.252,
+            "endSec": 57.732,
+            "flags": []
+          },
+          {
+            "charStart": 31,
+            "charEnd": 33,
+            "startSec": 57.972,
+            "endSec": 58.372,
+            "flags": []
+          },
+          {
+            "charStart": 33,
+            "charEnd": 35,
+            "startSec": 58.372,
+            "endSec": 58.612,
+            "flags": []
+          },
+          {
+            "charStart": 35,
+            "charEnd": 37,
+            "startSec": 58.612,
+            "endSec": 58.772,
+            "flags": []
+          },
+          {
+            "charStart": 37,
+            "charEnd": 38,
+            "startSec": 58.772,
+            "endSec": 58.932,
+            "flags": []
+          },
+          {
+            "charStart": 38,
+            "charEnd": 40,
+            "startSec": 58.932,
+            "endSec": 59.252,
+            "flags": []
+          },
+          {
+            "charStart": 40,
+            "charEnd": 42,
+            "startSec": 59.252,
+            "endSec": 59.572,
+            "flags": []
+          },
+          {
+            "charStart": 42,
+            "charEnd": 43,
+            "startSec": 59.572,
+            "endSec": 59.652,
+            "flags": []
+          },
+          {
+            "charStart": 43,
+            "charEnd": 45,
+            "startSec": 59.652,
+            "endSec": 60.132,
+            "flags": []
+          },
+          {
+            "charStart": 46,
+            "charEnd": 48,
+            "startSec": 60.452,
+            "endSec": 60.772,
+            "flags": []
+          },
+          {
+            "charStart": 48,
+            "charEnd": 49,
+            "startSec": 60.772,
+            "endSec": 60.852,
+            "flags": []
+          },
+          {
+            "charStart": 49,
+            "charEnd": 50,
+            "startSec": 60.852,
+            "endSec": 61.012,
+            "flags": []
+          },
+          {
+            "charStart": 50,
+            "charEnd": 52,
+            "startSec": 61.012,
+            "endSec": 61.252,
+            "flags": []
+          },
+          {
+            "charStart": 52,
+            "charEnd": 54,
+            "startSec": 61.252,
+            "endSec": 61.572,
+            "flags": []
+          },
+          {
+            "charStart": 54,
+            "charEnd": 56,
+            "startSec": 61.572,
+            "endSec": 61.812,
+            "flags": []
+          },
+          {
+            "charStart": 56,
+            "charEnd": 58,
+            "startSec": 61.812,
+            "endSec": 62.052,
+            "flags": []
+          },
+          {
+            "charStart": 58,
+            "charEnd": 59,
+            "startSec": 62.052,
+            "endSec": 62.132,
+            "flags": []
+          },
+          {
+            "charStart": 59,
+            "charEnd": 61,
+            "startSec": 62.132,
+            "endSec": 62.452,
+            "flags": []
+          },
+          {
+            "charStart": 61,
+            "charEnd": 62,
+            "startSec": 62.452,
+            "endSec": 62.532,
+            "flags": []
+          },
+          {
+            "charStart": 62,
+            "charEnd": 64,
+            "startSec": 62.532,
+            "endSec": 63.012,
+            "flags": []
+          },
+          {
+            "charStart": 64,
+            "charEnd": 66,
+            "startSec": 63.012,
+            "endSec": 63.332,
+            "flags": []
+          },
+          {
+            "charStart": 67,
+            "charEnd": 71,
+            "startSec": 63.572,
+            "endSec": 63.972,
+            "flags": []
+          },
+          {
+            "charStart": 71,
+            "charEnd": 72,
+            "startSec": 63.972,
+            "endSec": 64.132,
+            "flags": []
+          },
+          {
+            "charStart": 72,
+            "charEnd": 74,
+            "startSec": 64.132,
+            "endSec": 64.452,
+            "flags": []
+          },
+          {
+            "charStart": 74,
+            "charEnd": 75,
+            "startSec": 64.452,
+            "endSec": 64.612,
+            "flags": []
+          },
+          {
+            "charStart": 75,
+            "charEnd": 76,
+            "startSec": 64.612,
+            "endSec": 64.772,
+            "flags": []
+          },
+          {
+            "charStart": 76,
+            "charEnd": 78,
+            "startSec": 64.772,
+            "endSec": 65.092,
+            "flags": []
+          },
+          {
+            "charStart": 78,
+            "charEnd": 80,
+            "startSec": 65.092,
+            "endSec": 65.332,
+            "flags": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "035",
+      "title": "EDRと端末対応",
+      "ja": "EDRは、パソコンやサーバなどのエンドポイントにおける不審な挙動を継続的に監視する仕組みである。脅威を検知するだけでなく、感染した端末の隔離や原因調査など、インシデントへの対応も支援する。",
+      "zh": "EDR 持续监视个人电脑、服务器等端点上的可疑行为。不仅能检测威胁，还能协助处置安全事件，例如隔离感染的终端和调查原因。",
+      "category": "情報セキュリティ",
+      "isCore": true,
+      "anchors": [
+        "EDR",
+        "エンドポイント",
+        "端末の隔離"
+      ],
+      "expressions": [
+        "〜における",
+        "〜だけでなく、〜も"
+      ],
+      "tags": [
+        "情報セキュリティ",
+        "SG",
+        "IT用語"
+      ],
+      "sourceType": "original",
+      "sourceNote": "用户提供的日文原稿与录音",
+      "startSec": 66.650136,
+      "endSec": 80.99229,
+      "studyDetails": {
+        "knowledgeAnchorZh": "EDR 的观察点是端点本身。典型流程是从可疑行为追查进程或文件，再视情况隔离受影响终端。",
+        "grammar": [
+          {
+            "text": "〜における",
+            "explanationZh": "正式表达，说明事件或活动发生的场所、环境。",
+            "kind": "grammar"
+          },
+          {
+            "text": "〜だけでなく、〜も",
+            "explanationZh": "不只……，还……。",
+            "kind": "grammar"
+          }
+        ],
+        "vocabulary": [
+          {
+            "text": "EDR",
+            "explanationZh": "Endpoint Detection and Response：端点检测与响应",
+            "kind": "vocabulary"
+          },
+          {
+            "text": "パソコン",
+            "explanationZh": "personal computer（PC）：个人电脑",
+            "kind": "vocabulary"
+          },
+          {
+            "text": "サーバ",
+            "explanationZh": "server：服务器",
+            "kind": "vocabulary"
+          },
+          {
+            "text": "エンドポイント",
+            "explanationZh": "endpoint：端点",
+            "kind": "vocabulary"
+          },
+          {
+            "text": "インシデント",
+            "explanationZh": "incident：这里指安全事件",
+            "kind": "vocabulary"
+          }
+        ]
+      },
+      "timeline": {
+        "startSec": 66.44,
+        "endSec": 81.22,
+        "voiceStartSec": 66.62,
+        "voiceEndSec": 81.02,
+        "method": "qwen3+ffmpeg",
+        "sentences": [
+          {
+            "charStart": 0,
+            "charEnd": 48,
+            "startSec": 66.62,
+            "endSec": 73.1,
+            "playStartSec": 66.55,
+            "playEndSec": 73.18
+          },
+          {
+            "charStart": 48,
+            "charEnd": 94,
+            "startSec": 73.98,
+            "endSec": 81.02,
+            "playStartSec": 73.91,
+            "playEndSec": 81.1
+          }
+        ],
+        "units": [
+          {
+            "charStart": 0,
+            "charEnd": 3,
+            "startSec": 66.62,
+            "endSec": 67.1,
+            "flags": []
+          },
+          {
+            "charStart": 3,
+            "charEnd": 4,
+            "startSec": 67.34,
+            "endSec": 67.58,
+            "flags": []
+          },
+          {
+            "charStart": 5,
+            "charEnd": 9,
+            "startSec": 67.82,
+            "endSec": 68.3,
+            "flags": []
+          },
+          {
+            "charStart": 9,
+            "charEnd": 10,
+            "startSec": 68.3,
+            "endSec": 68.38,
+            "flags": []
+          },
+          {
+            "charStart": 10,
+            "charEnd": 13,
+            "startSec": 68.38,
+            "endSec": 68.78,
+            "flags": []
+          },
+          {
+            "charStart": 13,
+            "charEnd": 15,
+            "startSec": 68.78,
+            "endSec": 68.94,
+            "flags": []
+          },
+          {
+            "charStart": 15,
+            "charEnd": 16,
+            "startSec": 68.94,
+            "endSec": 69.1,
+            "flags": []
+          },
+          {
+            "charStart": 16,
+            "charEnd": 19,
+            "startSec": 69.1,
+            "endSec": 69.34,
+            "flags": []
+          },
+          {
+            "charStart": 19,
+            "charEnd": 23,
+            "startSec": 69.34,
+            "endSec": 69.74,
+            "flags": []
+          },
+          {
+            "charStart": 23,
+            "charEnd": 24,
+            "startSec": 69.74,
+            "endSec": 69.9,
+            "flags": []
+          },
+          {
+            "charStart": 24,
+            "charEnd": 26,
+            "startSec": 69.9,
+            "endSec": 70.06,
+            "flags": []
+          },
+          {
+            "charStart": 26,
+            "charEnd": 27,
+            "startSec": 70.06,
+            "endSec": 70.22,
+            "flags": []
+          },
+          {
+            "charStart": 27,
+            "charEnd": 29,
+            "startSec": 70.22,
+            "endSec": 70.54,
+            "flags": []
+          },
+          {
+            "charStart": 29,
+            "charEnd": 30,
+            "startSec": 70.54,
+            "endSec": 70.62,
+            "flags": []
+          },
+          {
+            "charStart": 30,
+            "charEnd": 32,
+            "startSec": 70.62,
+            "endSec": 71.02,
+            "flags": []
+          },
+          {
+            "charStart": 32,
+            "charEnd": 33,
+            "startSec": 71.02,
+            "endSec": 71.1,
+            "flags": []
+          },
+          {
+            "charStart": 33,
+            "charEnd": 35,
+            "startSec": 71.1,
+            "endSec": 71.58,
+            "flags": []
+          },
+          {
+            "charStart": 35,
+            "charEnd": 36,
+            "startSec": 71.58,
+            "endSec": 71.74,
+            "flags": []
+          },
+          {
+            "charStart": 36,
+            "charEnd": 37,
+            "startSec": 71.74,
+            "endSec": 71.9,
+            "flags": []
+          },
+          {
+            "charStart": 37,
+            "charEnd": 39,
+            "startSec": 71.9,
+            "endSec": 72.22,
+            "flags": []
+          },
+          {
+            "charStart": 39,
+            "charEnd": 41,
+            "startSec": 72.22,
+            "endSec": 72.38,
+            "flags": []
+          },
+          {
+            "charStart": 41,
+            "charEnd": 44,
+            "startSec": 72.38,
+            "endSec": 72.7,
+            "flags": []
+          },
+          {
+            "charStart": 44,
+            "charEnd": 45,
+            "startSec": 72.7,
+            "endSec": 72.86,
+            "flags": []
+          },
+          {
+            "charStart": 45,
+            "charEnd": 47,
+            "startSec": 72.86,
+            "endSec": 73.1,
+            "flags": []
+          },
+          {
+            "charStart": 48,
+            "charEnd": 50,
+            "startSec": 73.98,
+            "endSec": 74.3,
+            "flags": []
+          },
+          {
+            "charStart": 50,
+            "charEnd": 51,
+            "startSec": 74.3,
+            "endSec": 74.38,
+            "flags": []
+          },
+          {
+            "charStart": 51,
+            "charEnd": 53,
+            "startSec": 74.38,
+            "endSec": 74.7,
+            "flags": []
+          },
+          {
+            "charStart": 53,
+            "charEnd": 55,
+            "startSec": 74.7,
+            "endSec": 74.94,
+            "flags": []
+          },
+          {
+            "charStart": 55,
+            "charEnd": 57,
+            "startSec": 74.94,
+            "endSec": 75.18,
+            "flags": []
+          },
+          {
+            "charStart": 57,
+            "charEnd": 58,
+            "startSec": 75.18,
+            "endSec": 75.26,
+            "flags": []
+          },
+          {
+            "charStart": 58,
+            "charEnd": 60,
+            "startSec": 75.26,
+            "endSec": 75.66,
+            "flags": []
+          },
+          {
+            "charStart": 61,
+            "charEnd": 63,
+            "startSec": 75.98,
+            "endSec": 76.46,
+            "flags": []
+          },
+          {
+            "charStart": 63,
+            "charEnd": 64,
+            "startSec": 76.46,
+            "endSec": 76.54,
+            "flags": []
+          },
+          {
+            "charStart": 64,
+            "charEnd": 65,
+            "startSec": 76.54,
+            "endSec": 76.62,
+            "flags": []
+          },
+          {
+            "charStart": 65,
+            "charEnd": 67,
+            "startSec": 76.62,
+            "endSec": 77.02,
+            "flags": []
+          },
+          {
+            "charStart": 67,
+            "charEnd": 68,
+            "startSec": 77.02,
+            "endSec": 77.18,
+            "flags": []
+          },
+          {
+            "charStart": 68,
+            "charEnd": 70,
+            "startSec": 77.18,
+            "endSec": 77.5,
+            "flags": []
+          },
+          {
+            "charStart": 70,
+            "charEnd": 71,
+            "startSec": 77.5,
+            "endSec": 77.66,
+            "flags": []
+          },
+          {
+            "charStart": 71,
+            "charEnd": 73,
+            "startSec": 77.74,
+            "endSec": 78.14,
+            "flags": []
+          },
+          {
+            "charStart": 73,
+            "charEnd": 75,
+            "startSec": 78.14,
+            "endSec": 78.46,
+            "flags": []
+          },
+          {
+            "charStart": 75,
+            "charEnd": 77,
+            "startSec": 78.46,
+            "endSec": 78.78,
+            "flags": []
+          },
+          {
+            "charStart": 78,
+            "charEnd": 84,
+            "startSec": 79.1,
+            "endSec": 79.66,
+            "flags": []
+          },
+          {
+            "charStart": 84,
+            "charEnd": 85,
+            "startSec": 79.66,
+            "endSec": 79.74,
+            "flags": []
+          },
+          {
+            "charStart": 85,
+            "charEnd": 86,
+            "startSec": 79.74,
+            "endSec": 79.9,
+            "flags": []
+          },
+          {
+            "charStart": 86,
+            "charEnd": 88,
+            "startSec": 79.9,
+            "endSec": 80.3,
+            "flags": []
+          },
+          {
+            "charStart": 88,
+            "charEnd": 89,
+            "startSec": 80.3,
+            "endSec": 80.38,
+            "flags": []
+          },
+          {
+            "charStart": 89,
+            "charEnd": 91,
+            "startSec": 80.38,
+            "endSec": 80.78,
+            "flags": []
+          },
+          {
+            "charStart": 91,
+            "charEnd": 93,
+            "startSec": 80.78,
+            "endSec": 81.02,
+            "flags": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "036",
+      "title": "SIEMとログの相関分析",
+      "ja": "SIEMは、複数のサーバやネットワーク機器からログを収集し、それらを関連付けて分析する仕組みである。個々のログを確認するだけでは気付きにくい異常や攻撃の兆候を検知することができる。",
+      "zh": "SIEM 从多台服务器或网络设备收集日志，并将它们关联起来分析，从而发现单独查看各份日志时不易察觉的异常或攻击迹象。",
+      "category": "情報セキュリティ",
+      "isCore": true,
+      "anchors": [
+        "SIEM",
+        "ログ収集",
+        "相関分析"
+      ],
+      "expressions": [
+        "それらを関連付けて",
+        "〜するだけでは〜にくい"
+      ],
+      "tags": [
+        "情報セキュリティ",
+        "SG",
+        "IT用語"
+      ],
+      "sourceType": "original",
+      "sourceNote": "用户提供的日文原稿与录音",
+      "startSec": 82.390975,
+      "endSec": 95.673651,
+      "studyDetails": {
+        "knowledgeAnchorZh": "SIEM 的重点不只是集中存日志，而是利用多个来源中相互关联的事件发现线索。",
+        "grammar": [
+          {
+            "text": "それらを関連付けて",
+            "explanationZh": "「それら」回指前面收集的日志；把它们关联后再分析。",
+            "kind": "grammar"
+          },
+          {
+            "text": "〜するだけでは〜にくい",
+            "explanationZh": "仅靠前项，很难做到后项。",
+            "kind": "grammar"
+          }
+        ],
+        "vocabulary": [
+          {
+            "text": "SIEM",
+            "explanationZh": "Security Information and Event Management：安全信息和事件管理",
+            "kind": "vocabulary"
+          },
+          {
+            "text": "サーバ",
+            "explanationZh": "server：服务器",
+            "kind": "vocabulary"
+          },
+          {
+            "text": "ネットワーク",
+            "explanationZh": "network：网络",
+            "kind": "vocabulary"
+          },
+          {
+            "text": "ログ",
+            "explanationZh": "log：日志",
+            "kind": "vocabulary"
+          }
+        ]
+      },
+      "timeline": {
+        "startSec": 82.181,
+        "endSec": 95.921,
+        "voiceStartSec": 82.361,
+        "voiceEndSec": 95.721,
+        "method": "qwen3+ffmpeg",
+        "sentences": [
+          {
+            "charStart": 0,
+            "charEnd": 50,
+            "startSec": 82.361,
+            "endSec": 89.561,
+            "playStartSec": 82.291,
+            "playEndSec": 89.641
+          },
+          {
+            "charStart": 50,
+            "charEnd": 90,
+            "startSec": 90.441,
+            "endSec": 95.721,
+            "playStartSec": 90.371,
+            "playEndSec": 95.801
+          }
+        ],
+        "units": [
+          {
+            "charStart": 0,
+            "charEnd": 4,
+            "startSec": 82.361,
+            "endSec": 83.081,
+            "flags": []
+          },
+          {
+            "charStart": 4,
+            "charEnd": 5,
+            "startSec": 83.081,
+            "endSec": 83.321,
+            "flags": []
+          },
+          {
+            "charStart": 6,
+            "charEnd": 8,
+            "startSec": 83.481,
+            "endSec": 84.041,
+            "flags": []
+          },
+          {
+            "charStart": 8,
+            "charEnd": 9,
+            "startSec": 84.041,
+            "endSec": 84.121,
+            "flags": []
+          },
+          {
+            "charStart": 9,
+            "charEnd": 12,
+            "startSec": 84.121,
+            "endSec": 84.521,
+            "flags": []
+          },
+          {
+            "charStart": 12,
+            "charEnd": 13,
+            "startSec": 84.521,
+            "endSec": 84.601,
+            "flags": []
+          },
+          {
+            "charStart": 13,
+            "charEnd": 19,
+            "startSec": 84.601,
+            "endSec": 85.241,
+            "flags": []
+          },
+          {
+            "charStart": 19,
+            "charEnd": 21,
+            "startSec": 85.241,
+            "endSec": 85.481,
+            "flags": []
+          },
+          {
+            "charStart": 21,
+            "charEnd": 23,
+            "startSec": 85.481,
+            "endSec": 85.721,
+            "flags": []
+          },
+          {
+            "charStart": 23,
+            "charEnd": 25,
+            "startSec": 85.721,
+            "endSec": 85.961,
+            "flags": []
+          },
+          {
+            "charStart": 25,
+            "charEnd": 26,
+            "startSec": 85.961,
+            "endSec": 86.041,
+            "flags": []
+          },
+          {
+            "charStart": 26,
+            "charEnd": 28,
+            "startSec": 86.041,
+            "endSec": 86.521,
+            "flags": []
+          },
+          {
+            "charStart": 28,
+            "charEnd": 29,
+            "startSec": 86.521,
+            "endSec": 86.841,
+            "flags": []
+          },
+          {
+            "charStart": 30,
+            "charEnd": 32,
+            "startSec": 87.081,
+            "endSec": 87.321,
+            "flags": []
+          },
+          {
+            "charStart": 32,
+            "charEnd": 33,
+            "startSec": 87.321,
+            "endSec": 87.481,
+            "flags": []
+          },
+          {
+            "charStart": 33,
+            "charEnd": 34,
+            "startSec": 87.481,
+            "endSec": 87.561,
+            "flags": []
+          },
+          {
+            "charStart": 34,
+            "charEnd": 36,
+            "startSec": 87.561,
+            "endSec": 87.961,
+            "flags": []
+          },
+          {
+            "charStart": 36,
+            "charEnd": 38,
+            "startSec": 87.961,
+            "endSec": 88.201,
+            "flags": []
+          },
+          {
+            "charStart": 38,
+            "charEnd": 39,
+            "startSec": 88.201,
+            "endSec": 88.281,
+            "flags": []
+          },
+          {
+            "charStart": 39,
+            "charEnd": 41,
+            "startSec": 88.281,
+            "endSec": 88.681,
+            "flags": []
+          },
+          {
+            "charStart": 41,
+            "charEnd": 43,
+            "startSec": 88.681,
+            "endSec": 88.921,
+            "flags": []
+          },
+          {
+            "charStart": 43,
+            "charEnd": 46,
+            "startSec": 88.921,
+            "endSec": 89.241,
+            "flags": []
+          },
+          {
+            "charStart": 46,
+            "charEnd": 47,
+            "startSec": 89.241,
+            "endSec": 89.321,
+            "flags": []
+          },
+          {
+            "charStart": 47,
+            "charEnd": 49,
+            "startSec": 89.321,
+            "endSec": 89.561,
+            "flags": []
+          },
+          {
+            "charStart": 50,
+            "charEnd": 52,
+            "startSec": 90.441,
+            "endSec": 90.681,
+            "flags": []
+          },
+          {
+            "charStart": 52,
+            "charEnd": 53,
+            "startSec": 90.681,
+            "endSec": 90.841,
+            "flags": []
+          },
+          {
+            "charStart": 53,
+            "charEnd": 55,
+            "startSec": 90.841,
+            "endSec": 91.081,
+            "flags": []
+          },
+          {
+            "charStart": 55,
+            "charEnd": 56,
+            "startSec": 91.081,
+            "endSec": 91.161,
+            "flags": []
+          },
+          {
+            "charStart": 56,
+            "charEnd": 58,
+            "startSec": 91.161,
+            "endSec": 91.561,
+            "flags": []
+          },
+          {
+            "charStart": 58,
+            "charEnd": 60,
+            "startSec": 91.561,
+            "endSec": 91.801,
+            "flags": []
+          },
+          {
+            "charStart": 60,
+            "charEnd": 62,
+            "startSec": 91.801,
+            "endSec": 91.961,
+            "flags": []
+          },
+          {
+            "charStart": 62,
+            "charEnd": 63,
+            "startSec": 91.961,
+            "endSec": 92.041,
+            "flags": []
+          },
+          {
+            "charStart": 63,
+            "charEnd": 64,
+            "startSec": 92.041,
+            "endSec": 92.201,
+            "flags": []
+          },
+          {
+            "charStart": 64,
+            "charEnd": 67,
+            "startSec": 92.201,
+            "endSec": 92.601,
+            "flags": []
+          },
+          {
+            "charStart": 67,
+            "charEnd": 70,
+            "startSec": 92.601,
+            "endSec": 93.001,
+            "flags": []
+          },
+          {
+            "charStart": 70,
+            "charEnd": 72,
+            "startSec": 93.001,
+            "endSec": 93.241,
+            "flags": []
+          },
+          {
+            "charStart": 72,
+            "charEnd": 73,
+            "startSec": 93.241,
+            "endSec": 93.481,
+            "flags": []
+          },
+          {
+            "charStart": 73,
+            "charEnd": 75,
+            "startSec": 93.561,
+            "endSec": 93.961,
+            "flags": []
+          },
+          {
+            "charStart": 75,
+            "charEnd": 76,
+            "startSec": 93.961,
+            "endSec": 94.041,
+            "flags": []
+          },
+          {
+            "charStart": 76,
+            "charEnd": 78,
+            "startSec": 94.041,
+            "endSec": 94.521,
+            "flags": []
+          },
+          {
+            "charStart": 78,
+            "charEnd": 79,
+            "startSec": 94.521,
+            "endSec": 94.521,
+            "flags": [
+              "zero_duration"
+            ]
+          },
+          {
+            "charStart": 79,
+            "charEnd": 81,
+            "startSec": 94.521,
+            "endSec": 94.841,
+            "flags": []
+          },
+          {
+            "charStart": 81,
+            "charEnd": 83,
+            "startSec": 94.841,
+            "endSec": 95.081,
+            "flags": []
+          },
+          {
+            "charStart": 83,
+            "charEnd": 85,
+            "startSec": 95.081,
+            "endSec": 95.241,
+            "flags": []
+          },
+          {
+            "charStart": 85,
+            "charEnd": 86,
+            "startSec": 95.241,
+            "endSec": 95.401,
+            "flags": []
+          },
+          {
+            "charStart": 86,
+            "charEnd": 89,
+            "startSec": 95.401,
+            "endSec": 95.721,
+            "flags": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "037",
+      "title": "DLPと情報流出防止",
+      "ja": "DLPは、組織の機密情報が外部に流出するのを防ぐための仕組みである。例えば、顧客情報を含むファイルが外部に送信されようとした際に、その通信を検知したり遮断したりする。",
+      "zh": "DLP 用于防止组织机密信息外泄。例如，含有客户信息的文件即将被发送到外部时，系统可以检测到该传输，或直接阻断它。",
+      "category": "情報セキュリティ",
+      "isCore": true,
+      "anchors": [
+        "DLP",
+        "機密情報",
+        "外部流出"
+      ],
+      "expressions": [
+        "〜するのを防ぐ",
+        "〜されようとした際",
+        "〜たり〜たりする"
+      ],
+      "tags": [
+        "情報セキュリティ",
+        "SG",
+        "IT用語"
+      ],
+      "sourceType": "original",
+      "sourceNote": "用户提供的日文原稿与录音",
+      "startSec": 97.035896,
+      "endSec": 110.182653,
+      "studyDetails": {
+        "knowledgeAnchorZh": "DLP 关注敏感数据是否通过不允许的路径外传，典型动作是告警或拦截。它不等同于备份或灾难恢复。",
+        "grammar": [
+          {
+            "text": "〜するのを防ぐ",
+            "explanationZh": "用「の」把要防止的事情名词化。",
+            "kind": "grammar"
+          },
+          {
+            "text": "〜されようとした際",
+            "explanationZh": "在某物快要被……的时候；这里强调发送即将发生。",
+            "kind": "grammar"
+          },
+          {
+            "text": "〜たり〜たりする",
+            "explanationZh": "举出若干典型动作，不表示清单穷尽。",
+            "kind": "grammar"
+          }
+        ],
+        "vocabulary": [
+          {
+            "text": "DLP",
+            "explanationZh": "Data Loss Prevention：数据防泄漏",
+            "kind": "vocabulary"
+          },
+          {
+            "text": "ファイル",
+            "explanationZh": "file：文件",
+            "kind": "vocabulary"
+          }
+        ]
+      },
+      "timeline": {
+        "startSec": 96.826,
+        "endSec": 110.406,
+        "voiceStartSec": 97.006,
+        "voiceEndSec": 110.206,
+        "method": "qwen3+ffmpeg",
+        "sentences": [
+          {
+            "charStart": 0,
+            "charEnd": 34,
+            "startSec": 97.006,
+            "endSec": 102.286,
+            "playStartSec": 96.936,
+            "playEndSec": 102.366
+          },
+          {
+            "charStart": 34,
+            "charEnd": 83,
+            "startSec": 103.086,
+            "endSec": 110.206,
+            "playStartSec": 103.016,
+            "playEndSec": 110.286
+          }
+        ],
+        "units": [
+          {
+            "charStart": 0,
+            "charEnd": 3,
+            "startSec": 97.006,
+            "endSec": 97.646,
+            "flags": []
+          },
+          {
+            "charStart": 3,
+            "charEnd": 4,
+            "startSec": 97.646,
+            "endSec": 97.966,
+            "flags": []
+          },
+          {
+            "charStart": 5,
+            "charEnd": 7,
+            "startSec": 98.206,
+            "endSec": 98.606,
+            "flags": []
+          },
+          {
+            "charStart": 7,
+            "charEnd": 8,
+            "startSec": 98.606,
+            "endSec": 98.686,
+            "flags": []
+          },
+          {
+            "charStart": 8,
+            "charEnd": 10,
+            "startSec": 98.686,
+            "endSec": 99.086,
+            "flags": []
+          },
+          {
+            "charStart": 10,
+            "charEnd": 12,
+            "startSec": 99.086,
+            "endSec": 99.486,
+            "flags": []
+          },
+          {
+            "charStart": 12,
+            "charEnd": 13,
+            "startSec": 99.486,
+            "endSec": 99.646,
+            "flags": []
+          },
+          {
+            "charStart": 13,
+            "charEnd": 15,
+            "startSec": 99.646,
+            "endSec": 99.966,
+            "flags": []
+          },
+          {
+            "charStart": 15,
+            "charEnd": 16,
+            "startSec": 99.966,
+            "endSec": 100.126,
+            "flags": []
+          },
+          {
+            "charStart": 16,
+            "charEnd": 18,
+            "startSec": 100.126,
+            "endSec": 100.446,
+            "flags": []
+          },
+          {
+            "charStart": 18,
+            "charEnd": 20,
+            "startSec": 100.446,
+            "endSec": 100.766,
+            "flags": []
+          },
+          {
+            "charStart": 20,
+            "charEnd": 21,
+            "startSec": 100.766,
+            "endSec": 100.846,
+            "flags": []
+          },
+          {
+            "charStart": 21,
+            "charEnd": 22,
+            "startSec": 100.846,
+            "endSec": 100.926,
+            "flags": []
+          },
+          {
+            "charStart": 22,
+            "charEnd": 24,
+            "startSec": 100.926,
+            "endSec": 101.246,
+            "flags": []
+          },
+          {
+            "charStart": 24,
+            "charEnd": 26,
+            "startSec": 101.246,
+            "endSec": 101.486,
+            "flags": []
+          },
+          {
+            "charStart": 26,
+            "charEnd": 27,
+            "startSec": 101.486,
+            "endSec": 101.566,
+            "flags": []
+          },
+          {
+            "charStart": 27,
+            "charEnd": 30,
+            "startSec": 101.566,
+            "endSec": 101.886,
+            "flags": []
+          },
+          {
+            "charStart": 30,
+            "charEnd": 31,
+            "startSec": 101.886,
+            "endSec": 102.046,
+            "flags": []
+          },
+          {
+            "charStart": 31,
+            "charEnd": 33,
+            "startSec": 102.046,
+            "endSec": 102.286,
+            "flags": []
+          },
+          {
+            "charStart": 34,
+            "charEnd": 37,
+            "startSec": 103.086,
+            "endSec": 103.646,
+            "flags": []
+          },
+          {
+            "charStart": 38,
+            "charEnd": 40,
+            "startSec": 103.806,
+            "endSec": 104.206,
+            "flags": []
+          },
+          {
+            "charStart": 40,
+            "charEnd": 42,
+            "startSec": 104.206,
+            "endSec": 104.606,
+            "flags": []
+          },
+          {
+            "charStart": 42,
+            "charEnd": 43,
+            "startSec": 104.606,
+            "endSec": 104.686,
+            "flags": []
+          },
+          {
+            "charStart": 43,
+            "charEnd": 45,
+            "startSec": 104.686,
+            "endSec": 105.006,
+            "flags": []
+          },
+          {
+            "charStart": 45,
+            "charEnd": 49,
+            "startSec": 105.006,
+            "endSec": 105.326,
+            "flags": []
+          },
+          {
+            "charStart": 49,
+            "charEnd": 50,
+            "startSec": 105.326,
+            "endSec": 105.486,
+            "flags": []
+          },
+          {
+            "charStart": 50,
+            "charEnd": 52,
+            "startSec": 105.486,
+            "endSec": 105.806,
+            "flags": []
+          },
+          {
+            "charStart": 52,
+            "charEnd": 53,
+            "startSec": 105.806,
+            "endSec": 105.886,
+            "flags": []
+          },
+          {
+            "charStart": 53,
+            "charEnd": 55,
+            "startSec": 105.886,
+            "endSec": 106.286,
+            "flags": []
+          },
+          {
+            "charStart": 55,
+            "charEnd": 56,
+            "startSec": 106.286,
+            "endSec": 106.446,
+            "flags": []
+          },
+          {
+            "charStart": 56,
+            "charEnd": 59,
+            "startSec": 106.446,
+            "endSec": 106.686,
+            "flags": []
+          },
+          {
+            "charStart": 59,
+            "charEnd": 60,
+            "startSec": 106.686,
+            "endSec": 106.846,
+            "flags": []
+          },
+          {
+            "charStart": 60,
+            "charEnd": 61,
+            "startSec": 106.846,
+            "endSec": 106.846,
+            "flags": [
+              "zero_duration"
+            ]
+          },
+          {
+            "charStart": 61,
+            "charEnd": 62,
+            "startSec": 106.846,
+            "endSec": 107.006,
+            "flags": []
+          },
+          {
+            "charStart": 62,
+            "charEnd": 63,
+            "startSec": 107.006,
+            "endSec": 107.246,
+            "flags": []
+          },
+          {
+            "charStart": 63,
+            "charEnd": 64,
+            "startSec": 107.246,
+            "endSec": 107.406,
+            "flags": []
+          },
+          {
+            "charStart": 65,
+            "charEnd": 67,
+            "startSec": 107.726,
+            "endSec": 107.966,
+            "flags": []
+          },
+          {
+            "charStart": 67,
+            "charEnd": 69,
+            "startSec": 107.966,
+            "endSec": 108.446,
+            "flags": []
+          },
+          {
+            "charStart": 69,
+            "charEnd": 70,
+            "startSec": 108.446,
+            "endSec": 108.526,
+            "flags": []
+          },
+          {
+            "charStart": 70,
+            "charEnd": 72,
+            "startSec": 108.526,
+            "endSec": 108.926,
+            "flags": []
+          },
+          {
+            "charStart": 72,
+            "charEnd": 73,
+            "startSec": 108.926,
+            "endSec": 109.006,
+            "flags": []
+          },
+          {
+            "charStart": 73,
+            "charEnd": 75,
+            "startSec": 109.006,
+            "endSec": 109.246,
+            "flags": []
+          },
+          {
+            "charStart": 75,
+            "charEnd": 77,
+            "startSec": 109.246,
+            "endSec": 109.646,
+            "flags": []
+          },
+          {
+            "charStart": 77,
+            "charEnd": 78,
+            "startSec": 109.646,
+            "endSec": 109.806,
+            "flags": []
+          },
+          {
+            "charStart": 78,
+            "charEnd": 80,
+            "startSec": 109.806,
+            "endSec": 109.966,
+            "flags": []
+          },
+          {
+            "charStart": 80,
+            "charEnd": 82,
+            "startSec": 109.966,
+            "endSec": 110.206,
+            "flags": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "038",
+      "title": "UTMと機能統合",
+      "ja": "ファイアウォールや侵入防止、マルウェア対策など、複数のセキュリティ機能を一つの製品などに統合したものをUTMという。日本語では、統合脅威管理と呼ばれている。",
+      "zh": "把防火墙、入侵防御、恶意软件防护等多种安全功能整合到同一个产品等载体中，称为 UTM。日语称作「統合脅威管理」，即统一威胁管理。",
+      "category": "情報セキュリティ",
+      "isCore": true,
+      "anchors": [
+        "UTM",
+        "統合脅威管理",
+        "マルウェア対策"
+      ],
+      "expressions": [
+        "〜を〜という",
+        "〜と呼ばれている"
+      ],
+      "tags": [
+        "情報セキュリティ",
+        "SG",
+        "IT用語"
+      ],
+      "sourceType": "original",
+      "sourceNote": "用户提供的日文原稿与录音",
+      "startSec": 111.647823,
+      "endSec": 124.09576,
+      "studyDetails": {
+        "knowledgeAnchorZh": "看到 UTM，抓住「多个安全功能整合在一个产品或平台」；它不是某一种检测技术的名字。",
+        "grammar": [
+          {
+            "text": "〜を〜という",
+            "explanationZh": "给前面描述的事物下定义。",
+            "kind": "grammar"
+          },
+          {
+            "text": "〜と呼ばれている",
+            "explanationZh": "用被动表达通行名称。",
+            "kind": "grammar"
+          }
+        ],
+        "vocabulary": [
+          {
+            "text": "UTM",
+            "explanationZh": "Unified Threat Management：统一威胁管理",
+            "kind": "vocabulary"
+          },
+          {
+            "text": "ファイアウォール",
+            "explanationZh": "firewall：防火墙",
+            "kind": "vocabulary"
+          },
+          {
+            "text": "マルウェア",
+            "explanationZh": "malware：恶意软件",
+            "kind": "vocabulary"
+          },
+          {
+            "text": "セキュリティ",
+            "explanationZh": "security：安全",
+            "kind": "vocabulary"
+          }
+        ]
+      },
+      "timeline": {
+        "startSec": 111.468,
+        "endSec": 124.298,
+        "voiceStartSec": 111.858,
+        "voiceEndSec": 124.098,
+        "method": "qwen3+ffmpeg",
+        "sentences": [
+          {
+            "charStart": 0,
+            "charEnd": 58,
+            "startSec": 111.858,
+            "endSec": 120.258,
+            "playStartSec": 111.788,
+            "playEndSec": 120.338
+          },
+          {
+            "charStart": 58,
+            "charEnd": 78,
+            "startSec": 121.058,
+            "endSec": 124.098,
+            "playStartSec": 120.988,
+            "playEndSec": 124.178
+          }
+        ],
+        "units": [
+          {
+            "charStart": 0,
+            "charEnd": 8,
+            "startSec": 111.858,
+            "endSec": 112.338,
+            "flags": []
+          },
+          {
+            "charStart": 8,
+            "charEnd": 9,
+            "startSec": 112.338,
+            "endSec": 112.498,
+            "flags": []
+          },
+          {
+            "charStart": 9,
+            "charEnd": 11,
+            "startSec": 112.498,
+            "endSec": 112.978,
+            "flags": []
+          },
+          {
+            "charStart": 11,
+            "charEnd": 13,
+            "startSec": 112.978,
+            "endSec": 113.458,
+            "flags": []
+          },
+          {
+            "charStart": 14,
+            "charEnd": 19,
+            "startSec": 113.858,
+            "endSec": 114.258,
+            "flags": []
+          },
+          {
+            "charStart": 19,
+            "charEnd": 21,
+            "startSec": 114.258,
+            "endSec": 114.658,
+            "flags": []
+          },
+          {
+            "charStart": 21,
+            "charEnd": 23,
+            "startSec": 114.658,
+            "endSec": 114.978,
+            "flags": []
+          },
+          {
+            "charStart": 24,
+            "charEnd": 26,
+            "startSec": 115.298,
+            "endSec": 115.778,
+            "flags": []
+          },
+          {
+            "charStart": 26,
+            "charEnd": 27,
+            "startSec": 115.778,
+            "endSec": 115.858,
+            "flags": []
+          },
+          {
+            "charStart": 27,
+            "charEnd": 33,
+            "startSec": 115.858,
+            "endSec": 116.338,
+            "flags": []
+          },
+          {
+            "charStart": 33,
+            "charEnd": 35,
+            "startSec": 116.418,
+            "endSec": 116.818,
+            "flags": []
+          },
+          {
+            "charStart": 35,
+            "charEnd": 36,
+            "startSec": 116.818,
+            "endSec": 116.898,
+            "flags": []
+          },
+          {
+            "charStart": 36,
+            "charEnd": 37,
+            "startSec": 116.898,
+            "endSec": 117.058,
+            "flags": []
+          },
+          {
+            "charStart": 37,
+            "charEnd": 38,
+            "startSec": 117.058,
+            "endSec": 117.218,
+            "flags": []
+          },
+          {
+            "charStart": 38,
+            "charEnd": 39,
+            "startSec": 117.218,
+            "endSec": 117.298,
+            "flags": []
+          },
+          {
+            "charStart": 39,
+            "charEnd": 41,
+            "startSec": 117.298,
+            "endSec": 117.778,
+            "flags": []
+          },
+          {
+            "charStart": 41,
+            "charEnd": 43,
+            "startSec": 117.778,
+            "endSec": 117.938,
+            "flags": []
+          },
+          {
+            "charStart": 43,
+            "charEnd": 44,
+            "startSec": 117.938,
+            "endSec": 118.098,
+            "flags": []
+          },
+          {
+            "charStart": 44,
+            "charEnd": 46,
+            "startSec": 118.098,
+            "endSec": 118.498,
+            "flags": []
+          },
+          {
+            "charStart": 46,
+            "charEnd": 47,
+            "startSec": 118.498,
+            "endSec": 118.578,
+            "flags": []
+          },
+          {
+            "charStart": 47,
+            "charEnd": 48,
+            "startSec": 118.578,
+            "endSec": 118.658,
+            "flags": []
+          },
+          {
+            "charStart": 48,
+            "charEnd": 50,
+            "startSec": 118.658,
+            "endSec": 118.978,
+            "flags": []
+          },
+          {
+            "charStart": 50,
+            "charEnd": 51,
+            "startSec": 118.978,
+            "endSec": 119.058,
+            "flags": []
+          },
+          {
+            "charStart": 51,
+            "charEnd": 54,
+            "startSec": 119.218,
+            "endSec": 119.858,
+            "flags": []
+          },
+          {
+            "charStart": 54,
+            "charEnd": 55,
+            "startSec": 119.858,
+            "endSec": 120.018,
+            "flags": []
+          },
+          {
+            "charStart": 55,
+            "charEnd": 57,
+            "startSec": 120.018,
+            "endSec": 120.258,
+            "flags": []
+          },
+          {
+            "charStart": 58,
+            "charEnd": 60,
+            "startSec": 121.058,
+            "endSec": 121.378,
+            "flags": []
+          },
+          {
+            "charStart": 60,
+            "charEnd": 61,
+            "startSec": 121.378,
+            "endSec": 121.458,
+            "flags": []
+          },
+          {
+            "charStart": 61,
+            "charEnd": 62,
+            "startSec": 121.458,
+            "endSec": 121.538,
+            "flags": []
+          },
+          {
+            "charStart": 62,
+            "charEnd": 63,
+            "startSec": 121.538,
+            "endSec": 121.778,
+            "flags": []
+          },
+          {
+            "charStart": 64,
+            "charEnd": 66,
+            "startSec": 122.098,
+            "endSec": 122.498,
+            "flags": []
+          },
+          {
+            "charStart": 66,
+            "charEnd": 68,
+            "startSec": 122.498,
+            "endSec": 122.898,
+            "flags": []
+          },
+          {
+            "charStart": 68,
+            "charEnd": 70,
+            "startSec": 122.898,
+            "endSec": 123.298,
+            "flags": []
+          },
+          {
+            "charStart": 70,
+            "charEnd": 71,
+            "startSec": 123.378,
+            "endSec": 123.458,
+            "flags": []
+          },
+          {
+            "charStart": 71,
+            "charEnd": 73,
+            "startSec": 123.458,
+            "endSec": 123.698,
+            "flags": []
+          },
+          {
+            "charStart": 73,
+            "charEnd": 74,
+            "startSec": 123.698,
+            "endSec": 123.778,
+            "flags": []
+          },
+          {
+            "charStart": 74,
+            "charEnd": 75,
+            "startSec": 123.778,
+            "endSec": 123.938,
+            "flags": []
+          },
+          {
+            "charStart": 75,
+            "charEnd": 77,
+            "startSec": 123.938,
+            "endSec": 124.098,
+            "flags": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "039",
+      "title": "DMZと公開サーバ",
+      "ja": "外部に公開するWebサーバを社内ネットワークに直接配置すると、不正アクセスの影響が内部にまで及ぶおそれがある。そこで、外部ネットワークと内部ネットワークの間に、DMZと呼ばれる独立したネットワーク領域を設ける。",
+      "zh": "如果把对外开放的 Web 服务器直接放在公司内网中，未授权访问的影响可能会波及内部。因此，在外网和内网之间设置一个名为 DMZ 的独立网络区域。",
+      "category": "情報セキュリティ",
+      "isCore": true,
+      "anchors": [
+        "DMZ",
+        "公開サーバ",
+        "ネットワーク分離"
+      ],
+      "expressions": [
+        "〜にまで及ぶ",
+        "〜おそれがある",
+        "〜と呼ばれる"
+      ],
+      "tags": [
+        "情報セキュリティ",
+        "SG",
+        "IT用語"
+      ],
+      "sourceType": "original",
+      "sourceNote": "用户提供的日文原稿与录音",
+      "startSec": 125.43576,
+      "endSec": 140.870363,
+      "studyDetails": {
+        "knowledgeAnchorZh": "DMZ 把面向外部的服务放在独立区域，并由访问控制限制它与内网的通信。区分「网络空间分隔」和「单个应用请求过滤」。",
+        "grammar": [
+          {
+            "text": "〜にまで及ぶ",
+            "explanationZh": "甚至波及到……；「まで」突出范围扩展。",
+            "kind": "grammar"
+          },
+          {
+            "text": "〜おそれがある",
+            "explanationZh": "正式场合用来表达不利风险。",
+            "kind": "grammar"
+          },
+          {
+            "text": "〜と呼ばれる",
+            "explanationZh": "作为修饰语说明某个事物的称呼。",
+            "kind": "grammar"
+          }
+        ],
+        "vocabulary": [
+          {
+            "text": "DMZ",
+            "explanationZh": "Demilitarized Zone：隔离区，字面义为非军事区",
+            "kind": "vocabulary"
+          },
+          {
+            "text": "Webサーバ",
+            "explanationZh": "web server：Web 服务器",
+            "kind": "vocabulary"
+          },
+          {
+            "text": "ネットワーク",
+            "explanationZh": "network：网络",
+            "kind": "vocabulary"
+          },
+          {
+            "text": "アクセス",
+            "explanationZh": "access：访问",
+            "kind": "vocabulary"
+          }
+        ]
+      },
+      "timeline": {
+        "startSec": 125.226,
+        "endSec": 141.126,
+        "voiceStartSec": 125.406,
+        "voiceEndSec": 140.926,
+        "method": "qwen3+ffmpeg",
+        "sentences": [
+          {
+            "charStart": 0,
+            "charEnd": 55,
+            "startSec": 125.406,
+            "endSec": 132.846,
+            "playStartSec": 125.336,
+            "playEndSec": 132.926
+          },
+          {
+            "charStart": 55,
+            "charEnd": 105,
+            "startSec": 133.726,
+            "endSec": 140.926,
+            "playStartSec": 133.656,
+            "playEndSec": 141.006
+          }
+        ],
+        "units": [
+          {
+            "charStart": 0,
+            "charEnd": 2,
+            "startSec": 125.406,
+            "endSec": 125.806,
+            "flags": []
+          },
+          {
+            "charStart": 2,
+            "charEnd": 3,
+            "startSec": 125.806,
+            "endSec": 125.886,
+            "flags": []
+          },
+          {
+            "charStart": 3,
+            "charEnd": 5,
+            "startSec": 125.886,
+            "endSec": 126.366,
+            "flags": []
+          },
+          {
+            "charStart": 5,
+            "charEnd": 7,
+            "startSec": 126.366,
+            "endSec": 126.526,
+            "flags": []
+          },
+          {
+            "charStart": 7,
+            "charEnd": 10,
+            "startSec": 126.606,
+            "endSec": 126.766,
+            "flags": []
+          },
+          {
+            "charStart": 10,
+            "charEnd": 13,
+            "startSec": 126.766,
+            "endSec": 127.246,
+            "flags": []
+          },
+          {
+            "charStart": 13,
+            "charEnd": 14,
+            "startSec": 127.246,
+            "endSec": 127.326,
+            "flags": []
+          },
+          {
+            "charStart": 14,
+            "charEnd": 16,
+            "startSec": 127.326,
+            "endSec": 127.646,
+            "flags": []
+          },
+          {
+            "charStart": 16,
+            "charEnd": 22,
+            "startSec": 127.646,
+            "endSec": 128.206,
+            "flags": []
+          },
+          {
+            "charStart": 22,
+            "charEnd": 23,
+            "startSec": 128.206,
+            "endSec": 128.366,
+            "flags": []
+          },
+          {
+            "charStart": 23,
+            "charEnd": 25,
+            "startSec": 128.366,
+            "endSec": 128.766,
+            "flags": []
+          },
+          {
+            "charStart": 25,
+            "charEnd": 27,
+            "startSec": 128.766,
+            "endSec": 129.086,
+            "flags": []
+          },
+          {
+            "charStart": 27,
+            "charEnd": 29,
+            "startSec": 129.086,
+            "endSec": 129.326,
+            "flags": []
+          },
+          {
+            "charStart": 29,
+            "charEnd": 30,
+            "startSec": 129.326,
+            "endSec": 129.566,
+            "flags": []
+          },
+          {
+            "charStart": 31,
+            "charEnd": 33,
+            "startSec": 129.886,
+            "endSec": 130.206,
+            "flags": []
+          },
+          {
+            "charStart": 33,
+            "charEnd": 37,
+            "startSec": 130.206,
+            "endSec": 130.606,
+            "flags": []
+          },
+          {
+            "charStart": 37,
+            "charEnd": 38,
+            "startSec": 130.606,
+            "endSec": 130.766,
+            "flags": []
+          },
+          {
+            "charStart": 38,
+            "charEnd": 40,
+            "startSec": 130.766,
+            "endSec": 131.166,
+            "flags": []
+          },
+          {
+            "charStart": 40,
+            "charEnd": 41,
+            "startSec": 131.166,
+            "endSec": 131.246,
+            "flags": []
+          },
+          {
+            "charStart": 41,
+            "charEnd": 43,
+            "startSec": 131.246,
+            "endSec": 131.566,
+            "flags": []
+          },
+          {
+            "charStart": 43,
+            "charEnd": 44,
+            "startSec": 131.566,
+            "endSec": 131.646,
+            "flags": []
+          },
+          {
+            "charStart": 44,
+            "charEnd": 46,
+            "startSec": 131.646,
+            "endSec": 131.886,
+            "flags": []
+          },
+          {
+            "charStart": 46,
+            "charEnd": 48,
+            "startSec": 131.886,
+            "endSec": 132.206,
+            "flags": []
+          },
+          {
+            "charStart": 48,
+            "charEnd": 51,
+            "startSec": 132.206,
+            "endSec": 132.526,
+            "flags": []
+          },
+          {
+            "charStart": 51,
+            "charEnd": 52,
+            "startSec": 132.526,
+            "endSec": 132.686,
+            "flags": []
+          },
+          {
+            "charStart": 52,
+            "charEnd": 54,
+            "startSec": 132.686,
+            "endSec": 132.846,
+            "flags": []
+          },
+          {
+            "charStart": 55,
+            "charEnd": 57,
+            "startSec": 133.726,
+            "endSec": 133.966,
+            "flags": []
+          },
+          {
+            "charStart": 57,
+            "charEnd": 58,
+            "startSec": 133.966,
+            "endSec": 134.206,
+            "flags": []
+          },
+          {
+            "charStart": 59,
+            "charEnd": 61,
+            "startSec": 134.446,
+            "endSec": 134.766,
+            "flags": []
+          },
+          {
+            "charStart": 61,
+            "charEnd": 67,
+            "startSec": 134.766,
+            "endSec": 135.326,
+            "flags": []
+          },
+          {
+            "charStart": 67,
+            "charEnd": 68,
+            "startSec": 135.326,
+            "endSec": 135.486,
+            "flags": []
+          },
+          {
+            "charStart": 68,
+            "charEnd": 70,
+            "startSec": 135.486,
+            "endSec": 135.806,
+            "flags": []
+          },
+          {
+            "charStart": 70,
+            "charEnd": 76,
+            "startSec": 135.806,
+            "endSec": 136.366,
+            "flags": []
+          },
+          {
+            "charStart": 76,
+            "charEnd": 77,
+            "startSec": 136.366,
+            "endSec": 136.446,
+            "flags": []
+          },
+          {
+            "charStart": 77,
+            "charEnd": 78,
+            "startSec": 136.446,
+            "endSec": 136.766,
+            "flags": []
+          },
+          {
+            "charStart": 78,
+            "charEnd": 79,
+            "startSec": 136.766,
+            "endSec": 136.926,
+            "flags": []
+          },
+          {
+            "charStart": 80,
+            "charEnd": 83,
+            "startSec": 137.326,
+            "endSec": 138.206,
+            "flags": []
+          },
+          {
+            "charStart": 83,
+            "charEnd": 84,
+            "startSec": 138.206,
+            "endSec": 138.286,
+            "flags": []
+          },
+          {
+            "charStart": 84,
+            "charEnd": 86,
+            "startSec": 138.286,
+            "endSec": 138.526,
+            "flags": []
+          },
+          {
+            "charStart": 86,
+            "charEnd": 88,
+            "startSec": 138.526,
+            "endSec": 138.766,
+            "flags": []
+          },
+          {
+            "charStart": 88,
+            "charEnd": 90,
+            "startSec": 138.766,
+            "endSec": 139.246,
+            "flags": []
+          },
+          {
+            "charStart": 90,
+            "charEnd": 91,
+            "startSec": 139.246,
+            "endSec": 139.326,
+            "flags": []
+          },
+          {
+            "charStart": 91,
+            "charEnd": 92,
+            "startSec": 139.326,
+            "endSec": 139.406,
+            "flags": []
+          },
+          {
+            "charStart": 92,
+            "charEnd": 98,
+            "startSec": 139.406,
+            "endSec": 139.966,
+            "flags": []
+          },
+          {
+            "charStart": 98,
+            "charEnd": 100,
+            "startSec": 139.966,
+            "endSec": 140.366,
+            "flags": []
+          },
+          {
+            "charStart": 100,
+            "charEnd": 101,
+            "startSec": 140.366,
+            "endSec": 140.446,
+            "flags": []
+          },
+          {
+            "charStart": 101,
+            "charEnd": 104,
+            "startSec": 140.446,
+            "endSec": 140.926,
+            "flags": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "040",
+      "title": "SOCとCSIRT",
+      "ja": "SOCは、情報システムを監視し、セキュリティ上の脅威を検知する組織である。一方、CSIRTは、セキュリティインシデントが発生した際の調査や対応、関係部署との調整などを担う組織である。",
+      "zh": "SOC 是负责监视信息系统、检测安全威胁的组织。CSIRT 则在发生安全事件时，承担调查、应对以及与有关部门协调等工作。",
+      "category": "情報セキュリティ",
+      "isCore": true,
+      "anchors": [
+        "SOC",
+        "CSIRT",
+        "監視と対応"
+      ],
+      "expressions": [
+        "〜上の",
+        "〜した際の",
+        "〜を担う"
+      ],
+      "tags": [
+        "情報セキュリティ",
+        "SG",
+        "IT用語"
+      ],
+      "sourceType": "original",
+      "sourceNote": "用户提供的日文原稿与录音",
+      "startSec": 142.314014,
+      "endSec": 157.07425,
+      "studyDetails": {
+        "knowledgeAnchorZh": "区分职责时，SOC 偏监控、检测与初步研判，CSIRT 偏事件处置及跨部门协调。现实中两者职责可能有交集。",
+        "grammar": [
+          {
+            "text": "〜上の",
+            "explanationZh": "表示从某一方面来看；「セキュリティ上の」即安全方面的。",
+            "kind": "grammar"
+          },
+          {
+            "text": "〜した際の",
+            "explanationZh": "修饰发生某事时要做的工作。",
+            "kind": "grammar"
+          },
+          {
+            "text": "〜を担う",
+            "explanationZh": "承担职责，常用于描述组织或岗位。",
+            "kind": "grammar"
+          }
+        ],
+        "vocabulary": [
+          {
+            "text": "SOC",
+            "explanationZh": "Security Operations Center：安全运营中心",
+            "kind": "vocabulary"
+          },
+          {
+            "text": "CSIRT",
+            "explanationZh": "Computer Security Incident Response Team：计算机安全事件响应团队",
+            "kind": "vocabulary"
+          },
+          {
+            "text": "システム",
+            "explanationZh": "system：系统",
+            "kind": "vocabulary"
+          },
+          {
+            "text": "セキュリティインシデント",
+            "explanationZh": "security incident：安全事件",
+            "kind": "vocabulary"
+          }
+        ]
+      },
+      "timeline": {
+        "startSec": 142.104,
+        "endSec": 157.074,
+        "voiceStartSec": 142.284,
+        "voiceEndSec": 156.684,
+        "method": "qwen3+ffmpeg",
+        "sentences": [
+          {
+            "charStart": 0,
+            "charEnd": 37,
+            "startSec": 142.284,
+            "endSec": 147.804,
+            "playStartSec": 142.214,
+            "playEndSec": 147.884
+          },
+          {
+            "charStart": 37,
+            "charEnd": 91,
+            "startSec": 148.684,
+            "endSec": 156.684,
+            "playStartSec": 148.614,
+            "playEndSec": 156.764
+          }
+        ],
+        "units": [
+          {
+            "charStart": 0,
+            "charEnd": 3,
+            "startSec": 142.284,
+            "endSec": 143.004,
+            "flags": []
+          },
+          {
+            "charStart": 3,
+            "charEnd": 4,
+            "startSec": 143.004,
+            "endSec": 143.244,
+            "flags": []
+          },
+          {
+            "charStart": 5,
+            "charEnd": 7,
+            "startSec": 143.404,
+            "endSec": 143.804,
+            "flags": []
+          },
+          {
+            "charStart": 7,
+            "charEnd": 11,
+            "startSec": 143.884,
+            "endSec": 144.364,
+            "flags": []
+          },
+          {
+            "charStart": 11,
+            "charEnd": 12,
+            "startSec": 144.364,
+            "endSec": 144.364,
+            "flags": [
+              "zero_duration"
+            ]
+          },
+          {
+            "charStart": 12,
+            "charEnd": 14,
+            "startSec": 144.364,
+            "endSec": 144.764,
+            "flags": []
+          },
+          {
+            "charStart": 14,
+            "charEnd": 15,
+            "startSec": 144.764,
+            "endSec": 145.084,
+            "flags": []
+          },
+          {
+            "charStart": 16,
+            "charEnd": 22,
+            "startSec": 145.324,
+            "endSec": 145.884,
+            "flags": []
+          },
+          {
+            "charStart": 22,
+            "charEnd": 23,
+            "startSec": 145.884,
+            "endSec": 146.044,
+            "flags": []
+          },
+          {
+            "charStart": 23,
+            "charEnd": 24,
+            "startSec": 146.044,
+            "endSec": 146.204,
+            "flags": []
+          },
+          {
+            "charStart": 24,
+            "charEnd": 26,
+            "startSec": 146.204,
+            "endSec": 146.524,
+            "flags": []
+          },
+          {
+            "charStart": 26,
+            "charEnd": 27,
+            "startSec": 146.524,
+            "endSec": 146.604,
+            "flags": []
+          },
+          {
+            "charStart": 27,
+            "charEnd": 29,
+            "startSec": 146.604,
+            "endSec": 146.924,
+            "flags": []
+          },
+          {
+            "charStart": 29,
+            "charEnd": 31,
+            "startSec": 146.924,
+            "endSec": 147.164,
+            "flags": []
+          },
+          {
+            "charStart": 31,
+            "charEnd": 33,
+            "startSec": 147.164,
+            "endSec": 147.484,
+            "flags": []
+          },
+          {
+            "charStart": 33,
+            "charEnd": 34,
+            "startSec": 147.484,
+            "endSec": 147.564,
+            "flags": []
+          },
+          {
+            "charStart": 34,
+            "charEnd": 36,
+            "startSec": 147.564,
+            "endSec": 147.804,
+            "flags": []
+          },
+          {
+            "charStart": 37,
+            "charEnd": 39,
+            "startSec": 148.684,
+            "endSec": 149.164,
+            "flags": []
+          },
+          {
+            "charStart": 40,
+            "charEnd": 45,
+            "startSec": 149.324,
+            "endSec": 149.964,
+            "flags": []
+          },
+          {
+            "charStart": 45,
+            "charEnd": 46,
+            "startSec": 149.964,
+            "endSec": 150.204,
+            "flags": []
+          },
+          {
+            "charStart": 47,
+            "charEnd": 53,
+            "startSec": 150.444,
+            "endSec": 151.084,
+            "flags": []
+          },
+          {
+            "charStart": 53,
+            "charEnd": 59,
+            "startSec": 151.084,
+            "endSec": 151.564,
+            "flags": []
+          },
+          {
+            "charStart": 59,
+            "charEnd": 60,
+            "startSec": 151.564,
+            "endSec": 151.644,
+            "flags": []
+          },
+          {
+            "charStart": 60,
+            "charEnd": 62,
+            "startSec": 151.644,
+            "endSec": 152.124,
+            "flags": []
+          },
+          {
+            "charStart": 62,
+            "charEnd": 63,
+            "startSec": 152.124,
+            "endSec": 152.124,
+            "flags": [
+              "zero_duration"
+            ]
+          },
+          {
+            "charStart": 63,
+            "charEnd": 64,
+            "startSec": 152.124,
+            "endSec": 152.284,
+            "flags": []
+          },
+          {
+            "charStart": 64,
+            "charEnd": 65,
+            "startSec": 152.284,
+            "endSec": 152.524,
+            "flags": []
+          },
+          {
+            "charStart": 65,
+            "charEnd": 66,
+            "startSec": 152.524,
+            "endSec": 152.604,
+            "flags": []
+          },
+          {
+            "charStart": 66,
+            "charEnd": 68,
+            "startSec": 152.604,
+            "endSec": 153.004,
+            "flags": []
+          },
+          {
+            "charStart": 68,
+            "charEnd": 69,
+            "startSec": 153.004,
+            "endSec": 153.164,
+            "flags": []
+          },
+          {
+            "charStart": 69,
+            "charEnd": 71,
+            "startSec": 153.164,
+            "endSec": 153.724,
+            "flags": []
+          },
+          {
+            "charStart": 72,
+            "charEnd": 74,
+            "startSec": 154.124,
+            "endSec": 154.444,
+            "flags": []
+          },
+          {
+            "charStart": 74,
+            "charEnd": 76,
+            "startSec": 154.444,
+            "endSec": 154.684,
+            "flags": []
+          },
+          {
+            "charStart": 76,
+            "charEnd": 77,
+            "startSec": 154.684,
+            "endSec": 154.764,
+            "flags": []
+          },
+          {
+            "charStart": 77,
+            "charEnd": 78,
+            "startSec": 154.764,
+            "endSec": 154.924,
+            "flags": []
+          },
+          {
+            "charStart": 78,
+            "charEnd": 80,
+            "startSec": 154.924,
+            "endSec": 155.324,
+            "flags": []
+          },
+          {
+            "charStart": 80,
+            "charEnd": 82,
+            "startSec": 155.324,
+            "endSec": 155.564,
+            "flags": []
+          },
+          {
+            "charStart": 82,
+            "charEnd": 83,
+            "startSec": 155.564,
+            "endSec": 155.644,
+            "flags": []
+          },
+          {
+            "charStart": 83,
+            "charEnd": 85,
+            "startSec": 155.644,
+            "endSec": 155.964,
+            "flags": []
+          },
+          {
+            "charStart": 85,
+            "charEnd": 87,
+            "startSec": 155.964,
+            "endSec": 156.364,
+            "flags": []
+          },
+          {
+            "charStart": 87,
+            "charEnd": 88,
+            "startSec": 156.364,
+            "endSec": 156.444,
+            "flags": []
+          },
+          {
+            "charStart": 88,
+            "charEnd": 90,
+            "startSec": 156.444,
+            "endSec": 156.684,
+            "flags": []
+          }
+        ]
+      }
+    }
+  ]
+}
