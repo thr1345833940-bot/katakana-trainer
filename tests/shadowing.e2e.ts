@@ -294,3 +294,23 @@ test('finds both information security batches and plays a FIDO2 sentence', async
   await expect(page.getByRole('heading', { name: '材料 031' })).toBeVisible();
   await expect(page.getByText(sentence, { exact: true })).toHaveCount(0);
 });
+
+for (const [title, reading] of [['情報セキュリティの三要素', 'きみつせい'], ['EDRと端末対応', 'きょうい']]) {
+  test('toggles security corpus furigana and hides it until dictation reveal: ' + title, async ({ page }) => {
+    await page.goto('./#shadowing');
+    await page.getByRole('searchbox', { name: '搜索学习材料' }).fill(title);
+    await page.getByRole('button', { name: new RegExp(title) }).click();
+    const toggle = button(page, '汉字注音');
+    await expect(toggle).toHaveAttribute('aria-pressed', 'true');
+    await expect(page.locator('rt').filter({ hasText: reading }).first()).toBeVisible();
+    await toggle.click();
+    await expect(page.locator('rt')).toHaveCount(0);
+    await toggle.click();
+    await studyMode(page, '听写').click();
+    await expect(toggle).toHaveCount(0);
+    await expect(page.locator('rt')).toHaveCount(0);
+    await button(page, '查看答案').click();
+    await expect(toggle).toBeVisible();
+    await expect(page.locator('rt').first()).toBeVisible();
+  });
+}
