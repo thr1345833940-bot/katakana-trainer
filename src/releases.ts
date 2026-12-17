@@ -4,6 +4,13 @@ export const appVersion = 'v' + pkg.version;
 
 export const releases = [
   {
+    version: 'v0.6.0', date: '2026-12-17', title: '从正文直接播放',
+    changes: [
+      '打开材料默认进入跟读，点「日语全文」播放整段，点正文播放对应单句。',
+      '播放次数可选择「循环」或「1次」到「10次」，数字表示播放总次数。',
+    ],
+  },
+  {
     version: 'v0.5.1', date: '2026-12-15', title: '跟读播放范围',
     changes: ['跟读播放范围可选整段和单句。直接点正文中的句子即可播放，并标出所选句。'],
   },

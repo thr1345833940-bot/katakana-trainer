@@ -10,7 +10,6 @@ import {
 } from './shadowing-data';
 
 const modes = [
-  { value: 'learn', label: '学习' },
   { value: 'shadow', label: '跟读' },
   { value: 'recite', label: '背诵' },
   { value: 'dictation', label: '听写' },
@@ -57,8 +56,8 @@ function FuriganaToggle({ visible, onChange }: { visible: boolean; onChange: () 
     onClick={onChange}><Languages size={16} />注音 {visible ? '开' : '关'}</Button>;
 }
 
-function Details({ title, open, children }: { title: string; open: boolean; children: React.ReactNode }) {
-  return <details className="study-details" open={open}><summary>{title}</summary><div>{children}</div></details>;
+function Details({ title, children }: { title: string; children: React.ReactNode }) {
+  return <details className="study-details"><summary>{title}</summary><div>{children}</div></details>;
 }
 
 function TermList({ terms }: { terms: StudyExpression[] }) {
@@ -82,7 +81,7 @@ function sourceUrl(value: string | undefined) {
   } catch { return undefined; }
 }
 
-function StudyNotes({ item, expanded }: { item: StudyItem; expanded: boolean }) {
+function StudyNotes({ item }: { item: StudyItem }) {
   const { segment, batch } = item;
   const details = segment.studyDetails;
   const { grammar, fixed } = expressionGroups(segment);
@@ -90,20 +89,20 @@ function StudyNotes({ item, expanded }: { item: StudyItem; expanded: boolean }) 
   const type = source?.type ?? segment.sourceType;
   const link = sourceUrl(source?.url);
   return <div className="study-notes">
-    {segment.zh && <Details title="中文译文" open={expanded}><MarkdownText text={segment.zh} /></Details>}
-    {(details?.knowledgeAnchorZh || !!segment.anchors?.length) && <Details title="知识锚点" open={expanded}>
+    {segment.zh && <Details title="中文译文"><MarkdownText text={segment.zh} /></Details>}
+    {(details?.knowledgeAnchorZh || !!segment.anchors?.length) && <Details title="知识锚点">
       {details?.knowledgeAnchorZh && <MarkdownText text={details.knowledgeAnchorZh} />}
       {!!segment.anchors?.length && <ul className="study-tags" aria-label="知识索引">
         {segment.anchors.map(anchor => <li key={anchor} lang="ja">{anchor}</li>)}
       </ul>}
     </Details>}
-    {(!!grammar.length || details?.grammarNotesZh || details?.explanationZh) && <Details title="重点语法与表达" open={expanded}>
+    {(!!grammar.length || details?.grammarNotesZh || details?.explanationZh) && <Details title="重点语法与表达">
       {!!grammar.length && <TermList terms={grammar} />}
       {details?.grammarNotesZh && <MarkdownText text={details.grammarNotesZh} />}
       {details?.explanationZh && <MarkdownText text={details.explanationZh} />}
     </Details>}
-    {!!fixed.length && <Details title="词汇及固定搭配" open={expanded}><TermList terms={fixed} /></Details>}
-    <Details title="补充说明与出处" open={false}>
+    {!!fixed.length && <Details title="词汇及固定搭配"><TermList terms={fixed} /></Details>}
+    <Details title="补充说明与出处">
       {details?.notesZh && <MarkdownText text={details.notesZh} />}
       {segment.sourceNote && <MarkdownText text={segment.sourceNote} />}
       <dl className="study-provenance">
@@ -154,8 +153,6 @@ interface MaterialProps {
   settings: StudyPlayback;
   changePlayback: (settings: StudyPlayback) => void;
   chooseSentence: (index: number | null, autoplay?: boolean) => void;
-  pickingSentence: boolean;
-  changeShadowScope: (range: 'all' | 'single') => void;
   update: (patch: Partial<Omit<StudyProgress, 'key'>>) => void;
   onMode: (mode: StudyMode) => void;
   onBack: () => void;
@@ -168,7 +165,7 @@ interface MaterialProps {
 
 export function StudyMaterial({
   item, mode, progress, scope, player, settings, changePlayback, chooseSentence, update,
-  pickingSentence, changeShadowScope, onMode, onBack, previous, next, queuePosition, queueSize, saveError,
+  onMode, onBack, previous, next, queuePosition, queueSize, saveError,
 }: MaterialProps) {
   const { segment, batch } = item;
   const sentences = segment.timeline?.sentences ?? [];
@@ -184,7 +181,7 @@ export function StudyMaterial({
   const hasFurigana = !!(segment.titleFurigana?.length || segment.furigana?.length);
   const furiganaVisible = progress.furiganaVisible ?? true;
   const showTitle = !dictating || answerVisible;
-  const showOriginal = mode === 'learn' || mode === 'shadow' || (mode === 'recite' && reciteVisible);
+  const showOriginal = mode === 'shadow' || (mode === 'recite' && reciteVisible);
   const duration = clip.endSec - clip.startSec;
   const elapsed = Math.min(duration, Math.max(0, player.position - clip.startSec));
   const answer = sentence ? sentenceText(segment, sentence) : segment.ja;
@@ -231,16 +228,27 @@ export function StudyMaterial({
             {reciteVisible ? '隐藏原文' : '检查原文'}
           </Button>
         </div>}
-        {showOriginal && <section className="study-reading" aria-label="日语原文">
-          <div className="study-reading-header"><h2>日语原文</h2>
+        {showOriginal && <section className="study-reading" aria-label="日语全文">
+          <div className="study-reading-header">
+            <h2><Button variant="neutral" onClick={() => sentenceIndex === null ? player.restart() : chooseSentence(null, true)}>
+              <Play size={16} />日语全文
+            </Button></h2>
             {hasFurigana && <FuriganaToggle visible={furiganaVisible} onChange={() => update({ furiganaVisible: !furiganaVisible })} />}
           </div>
-          <JapaneseText item={item} sentences={sentences} position={pickingSentence ? -1 : player.position}
-            selectedSentence={mode === 'shadow' ? sentenceIndex : undefined} furiganaVisible={furiganaVisible}
+          <JapaneseText item={item} sentences={sentences} position={player.position}
+            selectedSentence={sentenceIndex} furiganaVisible={furiganaVisible}
             jump={index => chooseSentence(index, true)} />
         </section>}
 
         {dictating && <section className="study-reading study-dictation" aria-label="听写作答">
+          {!!sentences.length && <label className="study-dictation-scope">听写题目<select
+            value={sentenceIndex ?? 'all'} onChange={event => {
+              const value = event.currentTarget.value;
+              chooseSentence(value === 'all' ? null : Number(value));
+            }}>
+            <option value="all">整段</option>
+            {sentences.map((value, index) => <option value={index} key={value.charStart}>第 {index + 1} 句</option>)}
+          </select></label>}
           <label htmlFor="study-draft">听写答案 {sentenceIndex === null ? '· 整段' : '· 第 ' + (sentenceIndex + 1) + ' 句'}</label>
           <textarea id="study-draft" lang="ja" autoComplete="off" autoCorrect="off" autoCapitalize="off" spellCheck={false}
             rows={sentence ? 3 : 5} maxLength={12000} value={attempt.draft} onChange={event => {
@@ -262,7 +270,7 @@ export function StudyMaterial({
               visible={furiganaVisible} offset={sentence?.charStart ?? 0} /></div>
           </div>}
         </section>}
-        {(!dictating || answerVisible) && <StudyNotes key={mode} item={item} expanded={mode === 'learn'} />}
+        {(!dictating || answerVisible) && <StudyNotes key={mode} item={item} />}
       </div>
     </div>
 
@@ -281,58 +289,37 @@ export function StudyMaterial({
           }}>
             {[.6, .75, .9, 1, 1.1, 1.25, 1.5].map(rate => <option key={rate} value={rate}>{rate}×</option>)}
           </select></label>
-          {!!sentences.length && (mode === 'shadow' ? <label>播放范围<select
-            value={pickingSentence || sentenceIndex !== null ? 'single' : 'all'}
-            onChange={event => changeShadowScope(event.currentTarget.value === 'single' ? 'single' : 'all')}>
-            <option value="all">整段</option>
-            <option value="single">单句</option>
-          </select></label> : <div className="study-scope-options" role="group" aria-label="段落和句子">
-            <label>播放范围<select value={sentenceIndex ?? 'all'} onChange={event => {
-              const value = event.currentTarget.value;
-              chooseSentence(value === 'all' ? null : Number(value));
-            }}>
-              <option value="all">整段</option>
-              {sentences.map((value, index) => <option value={index} key={value.charStart}>第 {index + 1} 句</option>)}
-            </select></label>
-            {sentenceIndex !== null && <>
-              <Button aria-label="上一句" className="icon-button" disabled={sentenceIndex === 0}
-                onClick={() => chooseSentence(sentenceIndex - 1)}><ChevronLeft size={17} /></Button>
-              <Button aria-label="下一句" className="icon-button" disabled={sentenceIndex === sentences.length - 1}
-                onClick={() => chooseSentence(sentenceIndex + 1)}><ChevronRight size={17} /></Button>
-            </>}
-          </div>)}
           <div className="study-extra-controls">
             <label className="check-control"><input type="checkbox" checked={settings.continuous}
               onChange={event => changePlayback({ ...settings, continuous: event.currentTarget.checked })} />列表连播</label>
-            <Button variant="quiet" disabled={pickingSentence} onClick={player.restart}><RotateCcw size={17} />从头重播</Button>
+            <Button variant="quiet" onClick={player.restart}><RotateCcw size={17} />从头重播</Button>
           </div>
         </div>}
-        {pickingSentence ? <p className="study-playback-status" role="status">点击正文中的句子播放</p>
-          : (player.waitSeconds > 0 || player.phase === 'starting') && <p className="study-playback-status"
+        {(player.waitSeconds > 0 || player.phase === 'starting') && <p className="study-playback-status"
           aria-live="off">{player.phase === 'starting' ? '正在准备音频…'
             : (player.phase === 'paused' ? '等待已暂停 · ' : '距离下一遍 ') + player.waitSeconds + ' 秒'}</p>}
         <div className="study-scrub">
           <span>{clock(elapsed)}</span>
-          <input type="range" aria-label="播放位置" aria-valuetext={clock(elapsed)} disabled={pickingSentence}
+          <input type="range" aria-label="播放位置" aria-valuetext={clock(elapsed)}
             min={0} max={duration} step={.02} value={elapsed}
             onChange={event => player.seek(clip.startSec + Number(event.currentTarget.value))} />
           <span>{clock(duration)}</span>
         </div>
         <div className="study-playline">
           <Button aria-label="上一条材料" className="icon-button" disabled={!previous} onClick={previous}><ChevronLeft size={19} /></Button>
-          <Button variant="primary" disabled={pickingSentence} onClick={player.active ? player.pause : player.play}>
+          <Button variant="primary" onClick={player.active ? player.pause : player.play}>
             {player.active ? <Pause size={17} /> : <Play size={17} fill="currentColor" />}{player.active ? '暂停' : '播放'}
           </Button>
           <Button aria-label="下一条材料" className="icon-button" disabled={!next} onClick={next}><ChevronRight size={19} /></Button>
           <select className="study-repeat" aria-label="循环次数" title="循环次数"
-            value={settings.repeats === null ? 'unlimited' : settings.repeats}
+            value={settings.totalPlays === null ? 'unlimited' : settings.totalPlays}
             onChange={event => {
               const value = event.currentTarget.value;
-              changePlayback({ ...settings, repeats: value === 'unlimited' ? null : Number(value) });
+              changePlayback({ ...settings, totalPlays: value === 'unlimited' ? null : Number(value) });
             }}>
-            <option value={0}>不循环</option>
-            <option value="unlimited">不限循环</option>
-            {[1, 2, 3, 5, 10].map(count => <option key={count} value={count}>额外 {count} 次</option>)}
+            <option value="unlimited">循环</option>
+            {Array.from({ length: 10 }, (_, index) => index + 1).map(count =>
+              <option key={count} value={count}>{count}次</option>)}
           </select>
           <Button aria-label="播放设置" title="播放设置" className="icon-button" aria-expanded={controlsOpen}
             aria-controls={controlsOpen ? 'study-playback-options' : undefined}

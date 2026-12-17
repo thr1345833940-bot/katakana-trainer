@@ -21,7 +21,7 @@ export function useStudyAudio() {
   const clipper = useRef(localStudyClipper());
   const runtime = useRef({
     track: undefined as Track | undefined,
-    settings: { repeats: 0, intervalSec: 0, speed: 1, continuous: false } as StudyPlayback,
+    settings: { totalPlays: 1, intervalSec: 0, speed: 1, continuous: false } as StudyPlayback,
     phase: 'idle' as Phase,
     wait: undefined as RepeatWait | undefined,
     timer: 0,
@@ -167,7 +167,7 @@ export function useStudyAudio() {
     runtime.position = track.clip.endSec;
     save();
     runtime.completed++;
-    if (runtime.settings.repeats !== null && runtime.completed > runtime.settings.repeats) {
+    if (runtime.settings.totalPlays !== null && runtime.completed >= runtime.settings.totalPlays) {
       phase('idle');
       track.complete();
       return;
@@ -204,10 +204,10 @@ export function useStudyAudio() {
   function applySettings() {
     const audio = element.current;
     if (!audio) return;
-    const { repeats, intervalSec, speed } = runtime.settings;
+    const { totalPlays, intervalSec, speed } = runtime.settings;
     audio.defaultPlaybackRate = speed;
     audio.playbackRate = speed;
-    audio.loop = repeats === null && intervalSec === 0;
+    audio.loop = totalPlays === null && intervalSec === 0;
   }
 
   function configure(settings: StudyPlayback) {
@@ -216,7 +216,7 @@ export function useStudyAudio() {
     applySettings();
     const wait = runtime.wait;
     if (!wait) return;
-    if (settings.repeats !== null && runtime.completed > settings.repeats) {
+    if (settings.totalPlays !== null && runtime.completed >= settings.totalPlays) {
       const advance = runtime.phase === 'waiting';
       stopWait();
       phase('idle');

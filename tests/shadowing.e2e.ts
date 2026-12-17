@@ -4,6 +4,7 @@ import { zipSync } from 'fflate';
 
 const firstTitle = '鎖国と四つの口';
 const firstAnswer = '鎖国といっても、日本が海外との交流を完全に断っていたわけではない。';
+const secondAnswer = '長崎、対馬、薩摩、松前という四つの窓口を通じて、対外交流は続けられていた。';
 const button = (page: Page, name: string) => page.getByRole('button', { name, exact: true });
 const studyMode = (page: Page, name: string) => page.getByRole('group', { name: '材料模式' }).getByRole('button', { name, exact: true });
 
@@ -12,6 +13,9 @@ test('keeps the entry, playback position and draft across modes and hides dictat
   await expect(page.getByRole('heading', { name: '20 条材料' })).toBeVisible();
   await page.getByRole('button', { name: new RegExp(firstTitle) }).click();
   await expect(page.getByRole('heading', { name: firstTitle })).toBeVisible();
+  await page.getByText('知识锚点', { exact: true }).click();
+  await page.getByText('重点语法与表达', { exact: true }).click();
+  await page.getByText('词汇及固定搭配', { exact: true }).click();
   await expect(page.getByText('四つの口（锁国时期的四个对外交流窗口）。', { exact: true })).toBeVisible();
   await expect(page.getByText('断绝交流', { exact: true })).toBeVisible();
   await button(page, '收藏').click();
@@ -19,13 +23,12 @@ test('keeps the entry, playback position and draft across modes and hides dictat
 
   await button(page, '播放设置').click();
   await button(page, firstAnswer).click();
-  await expect(page.getByRole('combobox', { name: '播放范围', exact: true })).toHaveValue('0');
+  await expect(button(page, firstAnswer)).toHaveAttribute('aria-pressed', 'true');
   await expect.poll(() => page.locator('audio').evaluate(audio => (audio as HTMLAudioElement).currentTime)).toBeGreaterThan(.45);
   await expect(button(page, firstAnswer)).toHaveAttribute('data-current', 'true');
 
-  await studyMode(page, '跟读').click();
-  await expect(page.getByLabel('播放范围')).toHaveValue('single');
   await expect(page.getByText('虽说是锁国，但日本并没有完全断绝与海外的交流。', { exact: false })).toBeHidden();
+  await button(page, '暂停').click();
   const position = Number(await page.getByLabel('播放位置').inputValue());
   expect(position).toBeGreaterThan(.2);
   await studyMode(page, '背诵').click();
@@ -38,11 +41,11 @@ test('keeps the entry, playback position and draft across modes and hides dictat
   await expect(page.getByText(firstAnswer, { exact: true })).toHaveCount(0);
   await expect(page.getByText('重点语法与表达', { exact: true })).toHaveCount(0);
   await expect(page.getByText('中文译文', { exact: true })).toHaveCount(0);
-  await expect(page.getByRole('combobox', { name: '播放范围', exact: true })).toHaveValue('0');
+  await expect(page.getByRole('combobox', { name: '听写题目', exact: true })).toHaveValue('0');
   expect(Number(await page.getByLabel('播放位置').inputValue())).toBeCloseTo(position, 1);
   await page.getByRole('textbox', { name: /听写答案/u }).fill(firstAnswer);
 
-  await studyMode(page, '学习').click();
+  await studyMode(page, '跟读').click();
   await studyMode(page, '听写').click();
   await expect(page.getByRole('textbox', { name: /听写答案/u })).toHaveValue(firstAnswer);
   await button(page, '查看答案').click();
@@ -61,33 +64,27 @@ test('keeps the entry, playback position and draft across modes and hides dictat
   await expect(page.getByText(firstAnswer, { exact: true })).toHaveCount(0);
 });
 
-test('chooses shadowing sentences in the text with only two playback scopes', async ({ page }) => {
+test('plays the full text and individual sentences from the reading area', async ({ page }) => {
   await page.goto('./#shadowing');
   await page.getByRole('button', { name: new RegExp(firstTitle) }).click();
-  await studyMode(page, '跟读').click();
+  await expect(studyMode(page, '跟读')).toHaveAttribute('aria-pressed', 'true');
+  await expect(studyMode(page, '学习')).toHaveCount(0);
   await button(page, '播放设置').click();
+  await expect(page.getByLabel('播放范围')).toHaveCount(0);
+  await expect(button(page, '上一句')).toHaveCount(0);
+  await expect(button(page, '下一句')).toHaveCount(0);
+  const repeat = page.getByLabel('循环次数');
+  await expect(repeat.locator('option')).toHaveText(['循环', ...Array.from({ length: 10 }, (_, i) => (i + 1) + '次')]);
+  await expect(repeat).toHaveValue('1');
 
-  const range = page.getByLabel('播放范围');
   const audio = page.locator('audio');
-  await expect(range.locator('option')).toHaveText(['整段', '单句']);
-  await expect(range).toHaveValue('all');
-  await button(page, '播放').click();
-  await expect.poll(() => audio.evaluate(element => (element as HTMLAudioElement).currentTime)).toBeGreaterThan(.1);
-
-  await range.selectOption('single');
-  await expect(page.getByRole('status')).toHaveText('点击正文中的句子播放');
-  await expect(button(page, '播放')).toBeDisabled();
-  await expect.poll(() => audio.evaluate(element => (element as HTMLAudioElement).paused)).toBe(true);
-  const second = button(page, '長崎、対馬、薩摩、松前という四つの窓口を通じて、対外交流は続けられていた。');
-  await second.click();
-  await expect(second).toHaveAttribute('aria-pressed', 'true');
+  await button(page, secondAnswer).click();
+  await expect(button(page, secondAnswer)).toHaveAttribute('aria-pressed', 'true');
   await expect(audio).toHaveAttribute('src', /\/001\/s2\.mp3$/u);
   await expect.poll(() => audio.evaluate(element => (element as HTMLAudioElement).currentTime)).toBeGreaterThan(.1);
-
   await button(page, firstAnswer).click();
-  await expect(second).toHaveAttribute('aria-pressed', 'false');
   await expect(audio).toHaveAttribute('src', /\/001\/s1\.mp3$/u);
-  await range.selectOption('all');
+  await button(page, '日语全文').click();
   await expect(button(page, firstAnswer)).toHaveAttribute('aria-pressed', 'false');
   await expect(audio).toHaveAttribute('src', /\/001\/all\.mp3$/u);
   await expect.poll(() => audio.evaluate(element => (element as HTMLAudioElement).currentTime)).toBeGreaterThan(.1);
@@ -144,8 +141,7 @@ test('imports an original batch locally and plays it offline without replacing i
   await context.setOffline(true);
   await page.getByRole('button', { name: new RegExp(firstTitle) }).click();
   await button(page, '播放设置').click();
-  await expect(page.getByRole('combobox', { name: '播放范围', exact: true })).toContainText('第 1 句');
-  await button(page, '播放').click();
+  await button(page, firstAnswer).click();
   await expect.poll(() => page.locator('audio').evaluate(audio => (audio as HTMLAudioElement).currentTime)).toBeGreaterThan(.45);
 });
 
@@ -169,7 +165,7 @@ test('uses an independent clip for the last paragraph and loops only that clip',
   expect(duration).toBeLessThan(30);
   await finishCurrentClip(page);
   await expect.poll(() => audio.evaluate(element => (element as HTMLAudioElement).currentTime)).toBeLessThan(2);
-  await page.getByLabel('循环次数').selectOption('0');
+  await page.getByLabel('循环次数').selectOption('1');
   await finishCurrentClip(page);
   await expect(button(page, '播放')).toBeVisible();
   await expect.poll(() => audio.evaluate(element => (element as HTMLAudioElement).currentTime)).toBeCloseTo(duration, 1);
@@ -181,7 +177,7 @@ test('pauses the repeat interval and advances a finite loop through the filtered
   await page.getByRole('button', { name: /鎖国と四つの口/u }).click();
   const audio = page.locator('audio');
   const repeat = page.getByLabel('循环次数');
-  await repeat.selectOption('1');
+  await repeat.selectOption('2');
   await button(page, '播放设置').click();
   const interval = page.getByLabel('循环间隔');
   await interval.selectOption('60');
@@ -209,11 +205,11 @@ test('pauses the repeat interval and advances a finite loop through the filtered
   await expect(page.getByLabel('训练集合位置')).toHaveText('2 / 10');
   await expect(audio).toHaveAttribute('src', /batch-001\/clips\/002\/all\.mp3/u);
   await expect(button(page, '暂停')).toBeVisible();
-  await expect(repeat).toHaveValue('1');
+  await expect(repeat).toHaveValue('2');
 
   // A selected sentence can repeat, but completing it must stay in this entry.
-  await repeat.selectOption('0');
-  await page.getByLabel('播放范围').selectOption('0');
+  await repeat.selectOption('1');
+  await page.locator('.study-sentence').first().click();
   await expect(audio).toHaveAttribute('src', /batch-001\/clips\/002\/s1\.mp3/u);
   await expect.poll(() => audio.evaluate(element => (element as HTMLAudioElement).readyState)).toBeGreaterThan(1);
   await finishCurrentClip(page);

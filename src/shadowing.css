@@ -92,12 +92,12 @@
 .study-deck-inner {
   max-width: 824px; display: grid; grid-template-columns: minmax(0, 1fr); gap: 4px; margin-inline: auto;
 }
-.study-playline { display: flex; align-items: center; justify-content: center; gap: clamp(3px, 1.3vw, 10px); }
+.study-playline { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: clamp(3px, 1.3vw, 10px); }
 .study-playline .button { min-height: 44px; }
 .study-playline .icon-button { flex: 0 0 42px; width: 42px; padding: 0; }
 .study-playline .button-primary { min-width: 76px; }
 .study-playline .study-repeat {
-  min-height: 44px; width: max-content; max-width: 115px; font-size: 13px; text-overflow: ellipsis;
+  min-height: 44px; flex: 0 0 74px; width: 74px; font-size: 13px;
 }
 .study-playline [aria-expanded="true"] { background: var(--surface-strong); color: var(--green); }
 .study-playback-status { color: var(--green); font-size: 13px; text-align: center; font-variant-numeric: tabular-nums; }
@@ -112,12 +112,13 @@
 .study-options select { font-size: 13px; }
 .study-options .check-control { display: flex; align-items: center; flex-direction: row; min-height: 39px; gap: 6px; }
 .study-options input { accent-color: var(--green); }
-.study-scope-options, .study-extra-controls { display: flex; align-items: flex-end; gap: 5px; }
-.study-scope-options .button, .study-extra-controls .button { min-height: 39px; }
+.study-extra-controls { display: flex; align-items: flex-end; gap: 5px; }
+.study-extra-controls .button { min-height: 39px; }
 .study-reading, .study-recite { margin-top: 12px; }
 .study-reading h2, .study-answer-heading h2, .study-dictation > label { margin-bottom: 9px; font-size: 14px; color: var(--muted); font-weight: 650; }
 .study-reading-header, .study-answer-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .study-reading-header h2, .study-answer-heading h2 { margin-bottom: 9px; }
+.study-dictation-scope select { margin-inline-start: 8px; }
 .study-furigana-toggle { min-height: 35px; gap: 5px; padding-inline: 9px; color: var(--muted); font-size: 12px; }
 .study-furigana-toggle[aria-pressed="true"] { color: var(--green); background: var(--surface); }
 .study-japanese { font-size: clamp(18px, 2.5vw, 23px); line-height: 1.95; letter-spacing: .018em; white-space: pre-wrap; overflow-wrap: anywhere; }
