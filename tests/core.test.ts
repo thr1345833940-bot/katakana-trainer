@@ -1,3 +1,4 @@
+import { restoreStudySelection } from '../src/shadowing-data';
 import { describe, expect, it } from 'vitest';
 import { exportVocabulary, importWords, mergeVocabulary, mergeWords } from '../src/import-words';
 import { confusedPairs, hiragana, normalizeWord, novelWord, wordLength } from '../src/kana';
@@ -267,3 +268,13 @@ describe('statistics and backup', () => {
     expect(latestMark(marked, cancelled)).toBe(cancelled);
   });
 });
+
+it.each([[0, 1], [1, 1], [2, 2], [5, 5], [10, 10], [null, null]])(
+  'restores old study mode and repeat setting %s as total %s',
+  (repeats, totalPlays) => {
+    const settings = { speed: 1, intervalSec: 2, continuous: true };
+    const restored = restoreStudySelection({ key: 'entry', mode: 'learn', playback: { ...settings, repeats } });
+    expect(restored).toEqual({ key: 'entry', mode: 'shadow', playback: { ...settings, totalPlays } });
+    expect(restoreStudySelection(restored)).toEqual(restored);
+  },
+);

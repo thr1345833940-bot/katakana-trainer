@@ -1,4 +1,4 @@
-import type { LocalStudyBatch, ReviewCollection, StudyProgress, StudySelection } from './shadowing-data';
+import { restoreStudySelection, type LocalStudyBatch, type ReviewCollection, type StoredStudySelection, type StudyProgress, type StudySelection } from './shadowing-data';
 import { validVocabularyDetails } from './import-words';
 import { emptyPersonal, eventUnion, mergePersonal, unconfirmedDeletions, type CloudHead, type Deletions, type SyncCheckpoint } from './sync-model';
 import { DEFAULT_PREFERENCES, MODES, type Library, type Observation, type Preferences, type RunState } from './model';
@@ -16,7 +16,7 @@ export interface Snapshot {
 
 const noDeletions: Deletions = { deletedLibraries: [], deletedWords: {} };
 const deletionKey = 'cloudDeletions';
-type StudyField = StudyProgress | StudySelection | ReviewCollection[];
+type StudyField = StudyProgress | StoredStudySelection | ReviewCollection[];
 type StoredStudyBatch = Omit<LocalStudyBatch, 'audio'> & { audio: ArrayBuffer | Blob };
 
 function completed(transaction: IDBTransaction) {
@@ -81,7 +81,7 @@ export class Storage {
     const [progress, batches, selection, collections] = await Promise.all([
       result<StudyProgress[]>(fields.getAll(prefix('shadowing:progress:'))),
       result<StoredStudyBatch[]>(fields.getAll(prefix('shadowing:batch:'))),
-      result<StudySelection | undefined>(fields.get('shadowing:selection')),
+      result<StoredStudySelection | undefined>(fields.get('shadowing:selection')),
       result<ReviewCollection[] | undefined>(fields.get('shadowing:collections')),
     ]);
     const entries = new Map(progress.map(value => [value.key, value]));
@@ -89,7 +89,7 @@ export class Storage {
     let savedCollections = collections ?? [];
     const pending = this.shadowingPending();
     for (const [key, value] of pending) {
-      if (key === 'shadowing:selection') lastSelection = value as StudySelection;
+      if (key === 'shadowing:selection') lastSelection = value as StoredStudySelection;
       else if (key === 'shadowing:collections') savedCollections = value as ReviewCollection[];
       else if (key.startsWith('shadowing:progress:')) {
         const entry = value as StudyProgress;
@@ -98,7 +98,7 @@ export class Storage {
     }
     await Promise.allSettled(pending.map(([key, value]) => this.saveShadowingField(key, value)));
     return {
-      progress: [...entries.values()], selection: lastSelection, collections: savedCollections,
+      progress: [...entries.values()], selection: lastSelection ? restoreStudySelection(lastSelection) : undefined, collections: savedCollections,
       batches: batches.map(batch => ({
         ...batch,
         audio: batch.audio instanceof Blob ? batch.audio : new Blob([batch.audio], { type: 'audio/mpeg' }),

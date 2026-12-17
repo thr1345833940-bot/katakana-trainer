@@ -1,4 +1,4 @@
-# 当前版本 · v0.5.1
+# 当前版本 · v0.6.0
 
 已部署到 GitHub Pages。推送 main 自动构建和测试，定期任务刷新公共词库。
 
@@ -10,6 +10,11 @@
 | 正式站 | [开始训练](https://thr1345833940-bot.github.io/katakana-trainer/) |
 | 发布记录 | [GitHub Releases](https://github.com/thr1345833940-bot/katakana-trainer/releases) |
 | 验收 | [测试与验收](TESTING.md) |
+
+## v0.6.0 · 从正文直接播放
+
+- 跟读合并原学习页，全文和单句从正文区域播放，资料可按需展开。
+- 循环选项按总播放次数计算，旧记录在读取时转换。
 
 ## v0.5.1 · 跟读播放范围
 

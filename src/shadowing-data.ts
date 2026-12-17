@@ -1,11 +1,11 @@
 export interface StudyPlayback {
-  repeats: number | null;
+  totalPlays: number | null;
   intervalSec: number;
   speed: number;
   continuous: boolean;
 }
 
-export type StudyMode = 'learn' | 'shadow' | 'recite' | 'dictation';
+export type StudyMode = 'shadow' | 'recite' | 'dictation';
 export type Mastery = 'new' | 'practicing' | 'familiar' | 'mastered';
 
 export interface StudyExpression {
@@ -144,6 +144,23 @@ export interface StudySelection {
   mode: StudyMode;
   queue?: string[];
   playback?: StudyPlayback;
+}
+
+export type StoredStudySelection = Omit<StudySelection, 'mode' | 'playback'> & {
+  mode: StudyMode | 'learn';
+  playback?: StudyPlayback | (Omit<StudyPlayback, 'totalPlays'> & { repeats: number | null });
+};
+
+export function migrateRepeatCount(repeats?: number | null) {
+  return repeats === null ? null : Math.max(1, Math.min(10, repeats ?? 1));
+}
+
+export function restoreStudySelection({ mode, playback, ...selection }: StoredStudySelection): StudySelection {
+  if (playback && 'repeats' in playback) {
+    const { repeats, ...settings } = playback;
+    playback = { ...settings, totalPlays: migrateRepeatCount(repeats) };
+  }
+  return { ...selection, mode: mode === 'learn' ? 'shadow' : mode, playback };
 }
 
 export const emptyAttempt: DictationAttempt = { draft: '' };
