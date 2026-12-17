@@ -10,7 +10,7 @@ const studyMode = (page: Page, name: string) => page.getByRole('group', { name: 
 
 test('keeps the entry, playback position and draft across modes and hides dictation answers until requested', async ({ page }) => {
   await page.goto('./#shadowing');
-  await expect(page.getByRole('heading', { name: '20 条材料' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '40 条材料' })).toBeVisible();
   await page.getByRole('button', { name: new RegExp(firstTitle) }).click();
   await expect(page.getByRole('heading', { name: firstTitle })).toBeVisible();
   await page.getByText('知识锚点', { exact: true }).click();
@@ -92,7 +92,7 @@ test('plays the full text and individual sentences from the reading area', async
 
 test('searches detailed expressions and source information, saves a review set, and filters favorites', async ({ page }) => {
   await page.goto('./#shadowing');
-  await expect(page.getByRole('heading', { name: '20 条材料' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '40 条材料' })).toBeVisible();
   const search = page.getByRole('searchbox', { name: '搜索学习材料' });
   await page.getByRole('checkbox', { name: '只搜语法与表达' }).check();
   await search.fill('～わけでは');
@@ -133,11 +133,11 @@ test('imports an original batch locally and plays it offline without replacing i
     'batch-001/zh.txt': await readFile(folder + 'zh.txt'),
   }, { level: 0 }));
   await page.goto('./#shadowing');
-  await expect(page.getByRole('heading', { name: '20 条材料' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '40 条材料' })).toBeVisible();
   await page.getByLabel('导入学习资源 ZIP').setInputFiles({ name: 'study.zip', mimeType: 'application/zip', buffer });
   await expect(page.getByText('已导入 10 条材料。')).toBeVisible();
   await page.reload();
-  await expect(page.getByRole('heading', { name: '20 条材料' })).toBeVisible();
+  await expect(page.getByRole('heading', { name: '40 条材料' })).toBeVisible();
   await context.setOffline(true);
   await page.getByRole('button', { name: new RegExp(firstTitle) }).click();
   await button(page, '播放设置').click();
@@ -152,6 +152,7 @@ const finishCurrentClip = (page: Page) => page.locator('audio').evaluate(audio =
 
 test('uses an independent clip for the last paragraph and loops only that clip', async ({ page }) => {
   await page.goto('./#shadowing');
+  await page.getByRole('combobox', { name: '批次' }).selectOption('batch-002');
   await page.getByRole('button', { name: /反対方向の電車/u }).click();
   const audio = page.locator('audio');
   await button(page, '播放设置').click();
@@ -272,4 +273,24 @@ test('keeps the dock in view and uses the same player for background and system 
   await expect(page.getByRole('navigation', { name: '主导航' })).toBeVisible();
   await expect.poll(() => audio.evaluate(element => (element as HTMLAudioElement).paused)).toBe(true);
   await expect.poll(() => page.evaluate(() => navigator.mediaSession.metadata)).toBeNull();
+});
+
+
+test('finds both information security batches and plays a FIDO2 sentence', async ({ page }) => {
+  await page.goto('./#shadowing');
+  const search = page.getByRole('searchbox', { name: '搜索学习材料' });
+  await search.fill('Annualized Loss Expectancy');
+  await expect(page.getByRole('button', { name: /年間予想損失額/u })).toBeVisible();
+  await search.fill('FIDO2');
+  await page.getByRole('button', { name: /FIDO2と公開鍵認証/u }).click();
+  await page.getByText('词汇及固定搭配', { exact: true }).click();
+  await expect(page.getByText(/Fast IDentity Online/u)).toBeVisible();
+  const sentence = '認証情報がサイトにひも付けられているため、フィッシング攻撃にも強い。';
+  await button(page, sentence).click();
+  const audio = page.locator('audio');
+  await expect(audio).toHaveAttribute('src', /batch-004\/clips\/031\/s3\.mp3$/u);
+  await expect.poll(() => audio.evaluate(el => (el as HTMLAudioElement).currentTime)).toBeGreaterThan(.15);
+  await studyMode(page, '听写').click();
+  await expect(page.getByRole('heading', { name: '材料 031' })).toBeVisible();
+  await expect(page.getByText(sentence, { exact: true })).toHaveCount(0);
 });
