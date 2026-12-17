@@ -550,7 +550,101 @@
             "flags": []
           }
         ]
-      }
+      },
+      "titleFurigana": [
+        {
+          "start": 6,
+          "end": 11,
+          "reading": "こうかいかぎにんしょう"
+        }
+      ],
+      "furigana": [
+        {
+          "start": 7,
+          "end": 14,
+          "reading": "こうかいかぎあんごうぎじゅつ"
+        },
+        {
+          "start": 15,
+          "end": 17,
+          "reading": "りよう"
+        },
+        {
+          "start": 19,
+          "end": 21,
+          "reading": "にんしょう"
+        },
+        {
+          "start": 22,
+          "end": 23,
+          "reading": "し"
+        },
+        {
+          "start": 23,
+          "end": 24,
+          "reading": "く"
+        },
+        {
+          "start": 39,
+          "end": 41,
+          "reading": "そうしん"
+        },
+        {
+          "start": 43,
+          "end": 44,
+          "reading": "か"
+        },
+        {
+          "start": 48,
+          "end": 51,
+          "reading": "ひみつかぎ"
+        },
+        {
+          "start": 52,
+          "end": 53,
+          "reading": "もち"
+        },
+        {
+          "start": 55,
+          "end": 57,
+          "reading": "しょめい"
+        },
+        {
+          "start": 58,
+          "end": 60,
+          "reading": "せいせい"
+        },
+        {
+          "start": 62,
+          "end": 65,
+          "reading": "こうかいかぎ"
+        },
+        {
+          "start": 66,
+          "end": 68,
+          "reading": "けんしょう"
+        },
+        {
+          "start": 71,
+          "end": 75,
+          "reading": "にんしょうじょうほう"
+        },
+        {
+          "start": 82,
+          "end": 83,
+          "reading": "つ"
+        },
+        {
+          "start": 98,
+          "end": 100,
+          "reading": "こうげき"
+        },
+        {
+          "start": 102,
+          "end": 103,
+          "reading": "つよ"
+        }
+      ]
     },
     {
       "id": "032",
@@ -932,7 +1026,74 @@
             "flags": []
           }
         ]
-      }
+      },
+      "furigana": [
+        {
+          "start": 0,
+          "end": 3,
+          "reading": "いっぱんてき"
+        },
+        {
+          "start": 13,
+          "end": 16,
+          "reading": "つうしんもと"
+        },
+        {
+          "start": 17,
+          "end": 20,
+          "reading": "つうしんさき"
+        },
+        {
+          "start": 24,
+          "end": 26,
+          "reading": "ばんごう"
+        },
+        {
+          "start": 29,
+          "end": 30,
+          "reading": "もと"
+        },
+        {
+          "start": 33,
+          "end": 35,
+          "reading": "つうしん"
+        },
+        {
+          "start": 36,
+          "end": 38,
+          "reading": "せいぎょ"
+        },
+        {
+          "start": 42,
+          "end": 43,
+          "reading": "たい"
+        },
+        {
+          "start": 69,
+          "end": 71,
+          "reading": "ないよう"
+        },
+        {
+          "start": 72,
+          "end": 74,
+          "reading": "けんさ"
+        },
+        {
+          "start": 76,
+          "end": 78,
+          "reading": "あくい"
+        },
+        {
+          "start": 81,
+          "end": 83,
+          "reading": "つうしん"
+        },
+        {
+          "start": 84,
+          "end": 86,
+          "reading": "しゃだん"
+        }
+      ]
     },
     {
       "id": "033",
@@ -1312,7 +1473,64 @@
             "flags": []
           }
         ]
-      }
+      },
+      "furigana": [
+        {
+          "start": 4,
+          "end": 8,
+          "reading": "しんにゅうけんち"
+        },
+        {
+          "start": 17,
+          "end": 21,
+          "reading": "しんにゅうぼうし"
+        },
+        {
+          "start": 33,
+          "end": 35,
+          "reading": "ふせい"
+        },
+        {
+          "start": 36,
+          "end": 38,
+          "reading": "つうしん"
+        },
+        {
+          "start": 39,
+          "end": 41,
+          "reading": "けんち"
+        },
+        {
+          "start": 43,
+          "end": 46,
+          "reading": "かんりしゃ"
+        },
+        {
+          "start": 47,
+          "end": 49,
+          "reading": "つうち"
+        },
+        {
+          "start": 53,
+          "end": 54,
+          "reading": "たい"
+        },
+        {
+          "start": 63,
+          "end": 65,
+          "reading": "つうしん"
+        },
+        {
+          "start": 66,
+          "end": 69,
+          "reading": "じどうてき"
+        },
+        {
+          "start": 70,
+          "end": 72,
+          "reading": "しゃだん"
+        }
+      ]
     },
     {
       "id": "034",
@@ -1689,7 +1907,69 @@
             "flags": []
           }
         ]
-      }
+      },
+      "furigana": [
+        {
+          "start": 5,
+          "end": 11,
+          "reading": "へいきんこしょうかんかく"
+        },
+        {
+          "start": 17,
+          "end": 23,
+          "reading": "へいきんしゅうふくじかん"
+        },
+        {
+          "start": 24,
+          "end": 25,
+          "reading": "あらわ"
+        },
+        {
+          "start": 31,
+          "end": 33,
+          "reading": "こしょう"
+        },
+        {
+          "start": 38,
+          "end": 42,
+          "reading": "かどうじかん"
+        },
+        {
+          "start": 43,
+          "end": 44,
+          "reading": "なが"
+        },
+        {
+          "start": 46,
+          "end": 48,
+          "reading": "こしょう"
+        },
+        {
+          "start": 52,
+          "end": 54,
+          "reading": "ふっきゅう"
+        },
+        {
+          "start": 59,
+          "end": 61,
+          "reading": "じかん"
+        },
+        {
+          "start": 62,
+          "end": 63,
+          "reading": "みじか"
+        },
+        {
+          "start": 72,
+          "end": 75,
+          "reading": "かどうりつ"
+        },
+        {
+          "start": 76,
+          "end": 77,
+          "reading": "たか"
+        }
+      ]
     },
     {
       "id": "035",
@@ -2120,7 +2400,86 @@
             "flags": []
           }
         ]
-      }
+      },
+      "titleFurigana": [
+        {
+          "start": 4,
+          "end": 8,
+          "reading": "たんまつたいおう"
+        }
+      ],
+      "furigana": [
+        {
+          "start": 27,
+          "end": 29,
+          "reading": "ふしん"
+        },
+        {
+          "start": 30,
+          "end": 32,
+          "reading": "きょどう"
+        },
+        {
+          "start": 33,
+          "end": 36,
+          "reading": "けいぞくてき"
+        },
+        {
+          "start": 37,
+          "end": 39,
+          "reading": "かんし"
+        },
+        {
+          "start": 41,
+          "end": 42,
+          "reading": "し"
+        },
+        {
+          "start": 42,
+          "end": 43,
+          "reading": "く"
+        },
+        {
+          "start": 48,
+          "end": 50,
+          "reading": "きょうい"
+        },
+        {
+          "start": 51,
+          "end": 53,
+          "reading": "けんち"
+        },
+        {
+          "start": 61,
+          "end": 63,
+          "reading": "かんせん"
+        },
+        {
+          "start": 65,
+          "end": 67,
+          "reading": "たんまつ"
+        },
+        {
+          "start": 68,
+          "end": 70,
+          "reading": "かくり"
+        },
+        {
+          "start": 71,
+          "end": 75,
+          "reading": "げんいんちょうさ"
+        },
+        {
+          "start": 86,
+          "end": 88,
+          "reading": "たいおう"
+        },
+        {
+          "start": 89,
+          "end": 91,
+          "reading": "しえん"
+        }
+      ]
     },
     {
       "id": "036",
@@ -2534,7 +2893,96 @@
             "flags": []
           }
         ]
-      }
+      },
+      "titleFurigana": [
+        {
+          "start": 8,
+          "end": 12,
+          "reading": "そうかんぶんせき"
+        }
+      ],
+      "furigana": [
+        {
+          "start": 6,
+          "end": 8,
+          "reading": "ふくすう"
+        },
+        {
+          "start": 19,
+          "end": 21,
+          "reading": "きき"
+        },
+        {
+          "start": 26,
+          "end": 28,
+          "reading": "しゅうしゅう"
+        },
+        {
+          "start": 34,
+          "end": 36,
+          "reading": "かんれん"
+        },
+        {
+          "start": 36,
+          "end": 37,
+          "reading": "づ"
+        },
+        {
+          "start": 39,
+          "end": 41,
+          "reading": "ぶんせき"
+        },
+        {
+          "start": 43,
+          "end": 44,
+          "reading": "し"
+        },
+        {
+          "start": 44,
+          "end": 45,
+          "reading": "く"
+        },
+        {
+          "start": 50,
+          "end": 52,
+          "reading": "ここ"
+        },
+        {
+          "start": 56,
+          "end": 58,
+          "reading": "かくにん"
+        },
+        {
+          "start": 64,
+          "end": 65,
+          "reading": "き"
+        },
+        {
+          "start": 65,
+          "end": 66,
+          "reading": "づ"
+        },
+        {
+          "start": 70,
+          "end": 72,
+          "reading": "いじょう"
+        },
+        {
+          "start": 73,
+          "end": 75,
+          "reading": "こうげき"
+        },
+        {
+          "start": 76,
+          "end": 78,
+          "reading": "ちょうこう"
+        },
+        {
+          "start": 79,
+          "end": 81,
+          "reading": "けんち"
+        }
+      ]
     },
     {
       "id": "037",
@@ -2944,7 +3392,96 @@
             "flags": []
           }
         ]
-      }
+      },
+      "titleFurigana": [
+        {
+          "start": 4,
+          "end": 10,
+          "reading": "じょうほうりゅうしゅつぼうし"
+        }
+      ],
+      "furigana": [
+        {
+          "start": 5,
+          "end": 7,
+          "reading": "そしき"
+        },
+        {
+          "start": 8,
+          "end": 12,
+          "reading": "きみつじょうほう"
+        },
+        {
+          "start": 13,
+          "end": 15,
+          "reading": "がいぶ"
+        },
+        {
+          "start": 16,
+          "end": 18,
+          "reading": "りゅうしゅつ"
+        },
+        {
+          "start": 22,
+          "end": 23,
+          "reading": "ふせ"
+        },
+        {
+          "start": 27,
+          "end": 28,
+          "reading": "し"
+        },
+        {
+          "start": 28,
+          "end": 29,
+          "reading": "く"
+        },
+        {
+          "start": 34,
+          "end": 35,
+          "reading": "たと"
+        },
+        {
+          "start": 38,
+          "end": 42,
+          "reading": "こきゃくじょうほう"
+        },
+        {
+          "start": 43,
+          "end": 44,
+          "reading": "ふく"
+        },
+        {
+          "start": 50,
+          "end": 52,
+          "reading": "がいぶ"
+        },
+        {
+          "start": 53,
+          "end": 55,
+          "reading": "そうしん"
+        },
+        {
+          "start": 62,
+          "end": 63,
+          "reading": "さい"
+        },
+        {
+          "start": 67,
+          "end": 69,
+          "reading": "つうしん"
+        },
+        {
+          "start": 70,
+          "end": 72,
+          "reading": "けんち"
+        },
+        {
+          "start": 75,
+          "end": 77,
+          "reading": "しゃだん"
+        }
+      ]
     },
     {
       "id": "038",
@@ -3300,7 +3837,66 @@
             "flags": []
           }
         ]
-      }
+      },
+      "titleFurigana": [
+        {
+          "start": 4,
+          "end": 8,
+          "reading": "きのうとうごう"
+        }
+      ],
+      "furigana": [
+        {
+          "start": 9,
+          "end": 13,
+          "reading": "しんにゅうぼうし"
+        },
+        {
+          "start": 19,
+          "end": 21,
+          "reading": "たいさく"
+        },
+        {
+          "start": 24,
+          "end": 26,
+          "reading": "ふくすう"
+        },
+        {
+          "start": 33,
+          "end": 35,
+          "reading": "きのう"
+        },
+        {
+          "start": 36,
+          "end": 37,
+          "reading": "ひと"
+        },
+        {
+          "start": 39,
+          "end": 41,
+          "reading": "せいひん"
+        },
+        {
+          "start": 44,
+          "end": 46,
+          "reading": "とうごう"
+        },
+        {
+          "start": 58,
+          "end": 61,
+          "reading": "にほんご"
+        },
+        {
+          "start": 64,
+          "end": 70,
+          "reading": "とうごうきょういかんり"
+        },
+        {
+          "start": 71,
+          "end": 72,
+          "reading": "よ"
+        }
+      ]
     },
     {
       "id": "039",
@@ -3725,7 +4321,91 @@
             "flags": []
           }
         ]
-      }
+      },
+      "titleFurigana": [
+        {
+          "start": 4,
+          "end": 6,
+          "reading": "こうかい"
+        }
+      ],
+      "furigana": [
+        {
+          "start": 0,
+          "end": 2,
+          "reading": "がいぶ"
+        },
+        {
+          "start": 3,
+          "end": 5,
+          "reading": "こうかい"
+        },
+        {
+          "start": 14,
+          "end": 16,
+          "reading": "しゃない"
+        },
+        {
+          "start": 23,
+          "end": 27,
+          "reading": "ちょくせつはいち"
+        },
+        {
+          "start": 31,
+          "end": 33,
+          "reading": "ふせい"
+        },
+        {
+          "start": 38,
+          "end": 40,
+          "reading": "えいきょう"
+        },
+        {
+          "start": 41,
+          "end": 43,
+          "reading": "ないぶ"
+        },
+        {
+          "start": 46,
+          "end": 47,
+          "reading": "およ"
+        },
+        {
+          "start": 59,
+          "end": 61,
+          "reading": "がいぶ"
+        },
+        {
+          "start": 68,
+          "end": 70,
+          "reading": "ないぶ"
+        },
+        {
+          "start": 77,
+          "end": 78,
+          "reading": "あいだ"
+        },
+        {
+          "start": 84,
+          "end": 85,
+          "reading": "よ"
+        },
+        {
+          "start": 88,
+          "end": 90,
+          "reading": "どくりつ"
+        },
+        {
+          "start": 98,
+          "end": 100,
+          "reading": "りょういき"
+        },
+        {
+          "start": 101,
+          "end": 102,
+          "reading": "もう"
+        }
+      ]
     },
     {
       "id": "040",
@@ -4119,7 +4799,84 @@
             "flags": []
           }
         ]
-      }
+      },
+      "furigana": [
+        {
+          "start": 5,
+          "end": 7,
+          "reading": "じょうほう"
+        },
+        {
+          "start": 12,
+          "end": 14,
+          "reading": "かんし"
+        },
+        {
+          "start": 22,
+          "end": 23,
+          "reading": "うえ"
+        },
+        {
+          "start": 24,
+          "end": 26,
+          "reading": "きょうい"
+        },
+        {
+          "start": 27,
+          "end": 29,
+          "reading": "けんち"
+        },
+        {
+          "start": 31,
+          "end": 33,
+          "reading": "そしき"
+        },
+        {
+          "start": 37,
+          "end": 39,
+          "reading": "いっぽう"
+        },
+        {
+          "start": 60,
+          "end": 62,
+          "reading": "はっせい"
+        },
+        {
+          "start": 64,
+          "end": 65,
+          "reading": "さい"
+        },
+        {
+          "start": 66,
+          "end": 68,
+          "reading": "ちょうさ"
+        },
+        {
+          "start": 69,
+          "end": 71,
+          "reading": "たいおう"
+        },
+        {
+          "start": 72,
+          "end": 76,
+          "reading": "かんけいぶしょ"
+        },
+        {
+          "start": 78,
+          "end": 80,
+          "reading": "ちょうせい"
+        },
+        {
+          "start": 83,
+          "end": 84,
+          "reading": "にな"
+        },
+        {
+          "start": 85,
+          "end": 87,
+          "reading": "そしき"
+        }
+      ]
     }
   ]
 }
